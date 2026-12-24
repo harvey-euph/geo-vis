@@ -1,0 +1,22 @@
+// @id: australia-area-codes
+// @nameZh: 澳洲電話區碼 (02/03/07/08)
+// @nameEn: Australia Area Codes (02/03/07/08)
+// @shortBadge: 📞 澳洲區碼
+// @defaultVisible: false
+// @goto: lat=-25.5&lon=134.0&ratio=3.5
+// @color.default: #1e2430
+// @color.c02: #ef4444
+// @color.c03: #22c55e
+// @color.c07: #f59e0b
+// @color.c08: #3b82f6
+Target,Color,Label
+*,default,
+AUS::*,c08,
+// 02: New South Wales & Australian Capital Territory
+AUS::New South Wales|AUS::Australian Capital Territory,c02,"02"
+// 03: Victoria & Tasmania
+AUS::Victoria|AUS::Tasmania,c03,"03"
+// 07: Queensland
+AUS::Queensland,c07,"07"
+// 08: Western Australia, South Australia & Northern Territory
+AUS::Western Australia|AUS::South Australia|AUS::Northern Territory,c08,"08"

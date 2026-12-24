@@ -1,0 +1,24 @@
+// @id: thailand-area-codes
+// @nameZh: 泰國電話區碼 (02/03X/04X/05X/07X)
+// @nameEn: Thailand Area Codes (02/03X/04X/05X/07X)
+// @shortBadge: 📞 泰國區碼
+// @defaultVisible: false
+// @goto: lat=13.2&lon=101.2&ratio=5.0
+// @color.default: #1e2430
+// @color.c02: #ef4444
+// @color.c03: #f59e0b
+// @color.c04: #22c55e
+// @color.c05: #6366f1
+// @color.c07: #0ea5e9
+Target,Color,Label
+*,default,
+// 02: Bangkok Metropolitan Region
+THA::Bangkok|THA::Nonthaburi Province|THA::Pathum Thani Province|THA::Samut Prakan Province,c02,"02"
+// 03X: Central, Western & Eastern Thailand (032–039)
+THA::Phetchaburi Province|THA::Prachuap Khiri Khan Province|THA::Ratchaburi Province|THA::Kanchanaburi Province|THA::Samut Songkhram Province|THA::Samut Sakhon Province|THA::Nakhon Pathom Province|THA::Phra Nakhon Si Ayutthaya Province|THA::Ang Thong Province|THA::Suphan Buri Province|THA::Lopburi Province|THA::Saraburi Province|THA::Sing Buri Province|THA::Nakhon Nayok Province|THA::Prachin Buri Province|THA::Sa Kaeo Province|THA::Chachoengsao Province|THA::Chon Buri Province|THA::Rayong Province|THA::Chanthaburi Province|THA::Trat Province,c03,"03X"
+// 04X: Northeast / Isan (042–045)
+THA::Bueng Kan Province|THA::Loei Province|THA::Mukdahan Province|THA::Nakhon Phanom Province|THA::Nong Bua Lam Phu Province|THA::Nong Khai Province|THA::Sakon Nakhon Province|THA::Udon Thani Province|THA::Kalasin|THA::Khon Kaen Province|THA::Maha Sarakham Province|THA::Roi Et Province|THA::Buri Ram Province|THA::Chaiyaphum Province|THA::Nakhon Ratchasima Province|THA::Surin Province|THA::Amnat Charoen Province|THA::Si Sa Ket Province|THA::Ubon Ratchathani Province|THA::Yasothon Province,c04,"04X"
+// 05X: Northern & Upper-Central Thailand (053–056)
+THA::Chiang Mai Province|THA::Chiang Rai Province|THA::Lamphun Province|THA::Mae Hong Son Province|THA::Lampang Province|THA::Nan Province|THA::Phayao Province|THA::Phrae Province|THA::Kamphaeng Phet Province|THA::Phitsanulok Province|THA::Sukhothai Province|THA::Tak Province|THA::Uttaradit Province|THA::Phichit Province|THA::Chai Nat Province|THA::Nakhon Sawan Province|THA::Phetchabun Province|THA::Uthai Thani Province,c05,"05X"
+// 07X: Southern Peninsula (073–077)
+THA::Narathiwat Province|THA::Pattani Province|THA::Yala Province|THA::Phatthalung Province|THA::Satun Province|THA::Songkhla Province|THA::Krabi Province|THA::Nakhon Si Thammarat Province|THA::Trang Province|THA::Phangnga Province|THA::Phuket Province|THA::Chumphon Province|THA::Ranong Province|THA::Surat Thani Province,c07,"07X"

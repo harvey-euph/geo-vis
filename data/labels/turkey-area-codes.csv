@@ -1,0 +1,18 @@
+// @id: turkey-area-codes
+// @nameZh: 土耳其電話區碼 (2XX/3XX/4XX)
+// @nameEn: Turkey Area Codes (2XX/3XX/4XX)
+// @shortBadge: 📞 土耳其區碼
+// @defaultVisible: false
+// @goto: lat=39.0&lon=35.2&ratio=5.2
+// @color.default: #1e2430
+// @color.c2xx: #0ea5e9
+// @color.c3xx: #f59e0b
+// @color.c4xx: #ef4444
+Target,Color,Label
+*,default,
+// 2XX: Western Turkey — Marmara & Aegean (23 provinces)
+TUR::İstanbul|TUR::Eskişehir|TUR::Bursa|TUR::Yalova|TUR::Bilecik|TUR::İzmir|TUR::Manisa|TUR::Antalya|TUR::Isparta|TUR::Burdur|TUR::Muğla|TUR::Aydın|TUR::Denizli|TUR::Kocaeli|TUR::Sakarya|TUR::Balıkesir|TUR::Çanakkale|TUR::Afyonkarahisar|TUR::Kütahya|TUR::Uşak|TUR::Tekirdağ|TUR::Edirne|TUR::Kırklareli,c2xx,"2XX"
+// 3XX: Central Anatolia, Mediterranean & West/Central Black Sea (29 provinces)
+TUR::Ankara|TUR::Kırıkkale|TUR::Adana|TUR::Mersin|TUR::Hatay|TUR::Osmaniye|TUR::Konya|TUR::Karaman|TUR::Gaziantep|TUR::Kahramanmaraş|TUR::Sivas|TUR::Kayseri|TUR::Yozgat|TUR::Tokat|TUR::Amasya|TUR::Samsun|TUR::Çorum|TUR::Kastamonu|TUR::Sinop|TUR::Karabük|TUR::Zonguldak|TUR::Bolu|TUR::Düzce|TUR::Çankırı|TUR::Bartın|TUR::Aksaray|TUR::Nevşehir|TUR::Kırşehir|TUR::Niğde,c3xx,"3XX"
+// 4XX: Eastern Anatolia, Southeast & Eastern Black Sea (29 provinces)
+TUR::Diyarbakır|TUR::Şanlıurfa|TUR::Adıyaman|TUR::Malatya|TUR::Elazığ|TUR::Bingöl|TUR::Tunceli|TUR::Van|TUR::Bitlis|TUR::Muş|TUR::Hakkâri|TUR::Erzurum|TUR::Erzincan|TUR::Ordu|TUR::Giresun|TUR::Gümüşhane|TUR::Bayburt|TUR::Trabzon|TUR::Rize|TUR::Artvin|TUR::Ağrı|TUR::Kars|TUR::Iğdır|TUR::Ardahan|TUR::Mardin|TUR::Siirt|TUR::Şırnak|TUR::Batman|TUR::Kilis,c4xx,"4XX"

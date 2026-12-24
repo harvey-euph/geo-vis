@@ -1,0 +1,24 @@
+// @id: france-area-codes
+// @nameZh: 法國電話區碼 (01–05)
+// @nameEn: France Area Codes (01-05)
+// @shortBadge: 📞 法國區碼
+// @defaultVisible: false
+// @goto: lat=46.6&lon=2.5&ratio=4.9
+// @color.default: #1e2430
+// @color.c01: #ef4444
+// @color.c02: #3b82f6
+// @color.c03: #22c55e
+// @color.c04: #f59e0b
+// @color.c05: #a855f7
+Target,Color,Label
+*,default,
+// 01: Île-de-France (8 départements)
+FRA::*::Paris|FRA::*::Seine-et-Marne|FRA::*::Yvelines|FRA::*::Essonne|FRA::*::Hauts-de-Seine|FRA::*::Seine-Saint-Denis|FRA::*::Val-de-Marne|FRA::*::Val-d'Oise,c01,"01"
+// 02: Northwest — Normandie, Bretagne, Pays de la Loire, Centre-Val de Loire (20 départements)
+FRA::*::Calvados|FRA::*::Eure|FRA::*::Manche|FRA::*::Orne|FRA::*::Seine-Maritime|FRA::*::Côtes d'Armor|FRA::*::Finistère|FRA::*::Ille-et-Vilaine|FRA::*::Morbihan|FRA::*::Loire-Atlantique|FRA::*::Maine-et-Loire|FRA::*::Mayenne|FRA::*::Sarthe|FRA::*::Vendée|FRA::*::Cher|FRA::*::Eure-et-Loir|FRA::*::Indre|FRA::*::Indre-et-Loire|FRA::*::Loir-et-Cher|FRA::*::Loiret,c02,"02"
+// 03: Northeast — Hauts-de-France, Grand Est, Bourgogne-Franche-Comté (23 départements)
+FRA::*::Aisne|FRA::*::Nord|FRA::*::Oise|FRA::*::Pas-de-Calais|FRA::*::Somme|FRA::*::Ardennes|FRA::*::Aube|FRA::*::Marne|FRA::*::Haute-Marne|FRA::*::Meurthe-et-Moselle|FRA::*::Meuse|FRA::*::Moselle|FRA::*::Bas-Rhin|FRA::*::Haut-Rhin|FRA::*::Vosges|FRA::*::Côte-d'Or|FRA::*::Doubs|FRA::*::Jura|FRA::*::Nièvre|FRA::*::Haute-Saône|FRA::*::Saône-et-Loire|FRA::*::Yonne|FRA::*::Territoire de Belfort,c03,"03"
+// 04: Southeast — Auvergne-Rhône-Alpes, PACA, Corse & Languedoc-Roussillon (25 départements)
+FRA::*::Ain|FRA::*::Allier|FRA::*::Ardèche|FRA::*::Cantal|FRA::*::Drôme|FRA::*::Isère|FRA::*::Loire|FRA::*::Haute-Loire|FRA::*::Puy-de-Dôme|FRA::*::Rhône|FRA::*::Savoie|FRA::*::Haute-Savoie|FRA::*::Alpes-de-Haute-Provence|FRA::*::Hautes-Alpes|FRA::*::Alpes-Maritimes|FRA::*::Bouches-du-Rhône|FRA::*::Var|FRA::*::Vaucluse|FRA::*::Corse-du-Sud|FRA::*::Haute-Corse|FRA::*::Aude|FRA::*::Gard|FRA::*::Hérault|FRA::*::Lozère|FRA::*::Pyrénées-Orientales,c04,"04"
+// 05: Southwest — Nouvelle-Aquitaine & Midi-Pyrénées (20 départements)
+FRA::*::Charente|FRA::*::Charente-Maritime|FRA::*::Corrèze|FRA::*::Creuse|FRA::*::Dordogne|FRA::*::Gironde|FRA::*::Landes|FRA::*::Lot-et-Garonne|FRA::*::Pyrénées-Atlantiques|FRA::*::Deux-Sèvres|FRA::*::Vienne|FRA::*::Haute-Vienne|FRA::*::Ariège|FRA::*::Aveyron|FRA::*::Haute-Garonne|FRA::*::Gers|FRA::*::Lot|FRA::*::Hautes-Pyrénées|FRA::*::Tarn|FRA::*::Tarn-et-Garonne,c05,"05"

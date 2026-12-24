@@ -2,6 +2,10 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation";
 import type maplibregl from "maplibre-gl";
 import type { DatasetMetadata, AdminFeature } from "@/lib/fgb-loader";
+import {
+  type ParsedLabelDataset,
+  resolveLabelDatasetIdFromParam,
+} from "@/lib/label-parser";
 import { formatTargetSegment, resolveUrlTarget } from "@/lib/target-resolver";
 import {
   getParentAdm1Id,
@@ -35,6 +39,9 @@ interface UseUrlStateOptions {
   setFocusedCountries?: (countries: string[]) => void;
   setMapMode?: (mode: MapMode) => void;
   setFlatProjection?: (flat: FlatProjectionId) => void;
+  selectedLabelDatasetId?: string;
+  setSelectedLabelDatasetId?: React.Dispatch<React.SetStateAction<string>>;
+  labelDatasets?: Map<string, ParsedLabelDataset>;
 }
 
 export function useUrlState({
@@ -54,6 +61,9 @@ export function useUrlState({
   setFocusedCountries,
   setMapMode,
   setFlatProjection,
+  selectedLabelDatasetId = "none",
+  setSelectedLabelDatasetId,
+  labelDatasets,
 }: UseUrlStateOptions) {
   const searchParams = useSearchParams();
 
@@ -110,6 +120,39 @@ export function useUrlState({
       hasCustomZoom,
     };
   }, [searchParams]);
+
+  // URL Initialization: Active label dataset (`?label=<datasetId>`)
+  const initialLabelParam = useMemo(() => {
+    const raw = searchParams.get("label") ?? searchParams.get("labels");
+    return raw ? raw.trim() : null;
+  }, [searchParams]);
+
+  // Last-event tracker:
+  // - "label": last user action was activating a label dataset -> URL records `?label=...` without lat/lon/ratio
+  // - "camera": last user action was dragging/zooming -> URL records lat/lon/ratio (keeping `label=...` if active)
+  const lastUrlEventRef = useRef<"camera" | "label">(
+    initialLabelParam &&
+      initialLabelParam.toLowerCase() !== "none" &&
+      !initialCamera.hasCustomCenter &&
+      !initialCamera.hasCustomZoom
+      ? "label"
+      : "camera"
+  );
+
+  // When initial URL provides BOTH `?label=...` and explicit `lat`/`lon`/`ratio`,
+  // honor the explicit URL coordinates on startup instead of letting `@goto` overwrite them.
+  const skipInitialGotoDatasetIdRef = useRef<string | null>(null);
+  const labelUrlInitializedRef = useRef<boolean>(false);
+  const initialLabelParamRef = useRef<string | null>(initialLabelParam);
+  initialLabelParamRef.current = initialLabelParam;
+
+  const selectedLabelDatasetIdRef = useRef<string>(selectedLabelDatasetId);
+  selectedLabelDatasetIdRef.current = selectedLabelDatasetId;
+
+  const labelDatasetsRef = useRef<Map<string, ParsedLabelDataset> | undefined>(
+    labelDatasets
+  );
+  labelDatasetsRef.current = labelDatasets;
 
   // Generate target string for URL sharing: spaces are always converted to '_' to avoid '%20'
   const currentTargetString = useMemo((): string | null => {
@@ -202,8 +245,17 @@ export function useUrlState({
       url.searchParams.set("target", currentTargetString);
     }
 
+    const activeLabelId = selectedLabelDatasetIdRef.current;
+    if (activeLabelId && activeLabelId !== "none") {
+      url.searchParams.set("label", activeLabelId);
+    }
+
     const map = mapRef.current;
-    if (map) {
+    const omitCameraForLabel =
+      lastUrlEventRef.current === "label" &&
+      Boolean(activeLabelId) &&
+      activeLabelId !== "none";
+    if (map && !omitCameraForLabel) {
       const center = map.getCenter();
       const geoCenter =
         unprojectLngLat(
@@ -272,6 +324,7 @@ export function useUrlState({
 
   const writebackUrl = useCallback(() => {
     if (typeof window === "undefined" || !isReadyForWritebackRef.current) return;
+    if (initialLabelParamRef.current && !labelUrlInitializedRef.current) return;
     const map = mapRef.current;
     if (!map || !mapReadyRef.current) return;
 
@@ -293,23 +346,46 @@ export function useUrlState({
         url.searchParams.delete("dev");
       }
 
-      // 3. Center coordinates (WGS84 unprojected) & Ratio (Zoom)
-      const center = map.getCenter();
-      const geoCenter =
-        unprojectLngLat(
-          center.lng,
-          center.lat,
-          mapModeRef.current,
-          flatProjectionRef.current
-        ) || [center.lng, center.lat];
-
-      if (Number.isFinite(geoCenter[0]) && Number.isFinite(geoCenter[1])) {
-        url.searchParams.set("lat", geoCenter[1].toFixed(4));
-        url.searchParams.set("lon", geoCenter[0].toFixed(4));
+      // 3. Active Label Dataset (`?label=...`)
+      const activeLabelId = selectedLabelDatasetIdRef.current;
+      if (activeLabelId && activeLabelId !== "none") {
+        url.searchParams.set("label", activeLabelId);
+      } else {
+        url.searchParams.delete("label");
       }
-      const zoomVal = map.getZoom();
-      if (Number.isFinite(zoomVal)) {
-        url.searchParams.set("ratio", zoomVal.toFixed(2));
+      url.searchParams.delete("labels");
+
+      // 4. Center coordinates (WGS84 unprojected) & Ratio (Zoom)
+      // Last-event rule: if the last event was opening a label dataset, keep URL clean as `?label=...`;
+      // if the last event was dragging/zooming (or closing labels), record `lat`, `lon`, `ratio`.
+      if (
+        lastUrlEventRef.current === "label" &&
+        activeLabelId &&
+        activeLabelId !== "none"
+      ) {
+        url.searchParams.delete("lat");
+        url.searchParams.delete("lon");
+        url.searchParams.delete("lng");
+        url.searchParams.delete("ratio");
+        url.searchParams.delete("zoom");
+      } else {
+        const center = map.getCenter();
+        const geoCenter =
+          unprojectLngLat(
+            center.lng,
+            center.lat,
+            mapModeRef.current,
+            flatProjectionRef.current
+          ) || [center.lng, center.lat];
+
+        if (Number.isFinite(geoCenter[0]) && Number.isFinite(geoCenter[1])) {
+          url.searchParams.set("lat", geoCenter[1].toFixed(4));
+          url.searchParams.set("lon", geoCenter[0].toFixed(4));
+        }
+        const zoomVal = map.getZoom();
+        if (Number.isFinite(zoomVal)) {
+          url.searchParams.set("ratio", zoomVal.toFixed(2));
+        }
       }
 
       // 4. Selected target: target 只要在有 selected 的情況就不該掉
@@ -382,6 +458,60 @@ export function useUrlState({
       writebackUrlRef.current();
     }, delayMs);
   }, []);
+
+  // Called when the user explicitly drags/zooms the map -> last event is camera
+  const notifyUserCameraMove = useCallback(
+    (delayMs = 150) => {
+      lastUrlEventRef.current = "camera";
+      scheduleWriteback(delayMs);
+    },
+    [scheduleWriteback]
+  );
+
+  // Called when the user activates/switches/closes a label dataset
+  const notifyLabelActivated = useCallback(
+    (nextDatasetId: string) => {
+      selectedLabelDatasetIdRef.current = nextDatasetId;
+      lastUrlEventRef.current =
+        nextDatasetId && nextDatasetId !== "none" ? "label" : "camera";
+      isReadyForWritebackRef.current = true;
+      scheduleWriteback(0);
+    },
+    [scheduleWriteback]
+  );
+
+  // Initialize active label dataset from URL `?label=...` once CSV manifest finishes loading
+  useEffect(() => {
+    if (labelUrlInitializedRef.current) return;
+    if (!labelDatasets || labelDatasets.size === 0) return;
+    labelUrlInitializedRef.current = true;
+
+    if (!initialLabelParam) return;
+    const resolvedId = resolveLabelDatasetIdFromParam(
+      initialLabelParam,
+      labelDatasets
+    );
+    if (!resolvedId || resolvedId === "none") return;
+
+    if (initialCamera.hasCustomCenter || initialCamera.hasCustomZoom) {
+      skipInitialGotoDatasetIdRef.current = resolvedId;
+      lastUrlEventRef.current = "camera";
+    } else {
+      skipInitialGotoDatasetIdRef.current = null;
+      lastUrlEventRef.current = "label";
+    }
+
+    selectedLabelDatasetIdRef.current = resolvedId;
+    setSelectedLabelDatasetId?.(resolvedId);
+    scheduleWriteback(50);
+  }, [
+    labelDatasets,
+    initialLabelParam,
+    initialCamera.hasCustomCenter,
+    initialCamera.hasCustomZoom,
+    setSelectedLabelDatasetId,
+    scheduleWriteback,
+  ]);
 
   // Initialize from URL target
   useEffect(() => {
@@ -576,17 +706,24 @@ export function useUrlState({
     scheduleWriteback,
   ]);
 
-  // Listen to map camera movements for live URL writeback (debounced)
+  // Listen to map camera movements for live URL writeback (debounced).
+  // Only genuine user interactions (with `originalEvent`) switch last-event mode to "camera".
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
-    const onMove = () => {
-      scheduleWriteback(300);
+    const onMove = (e?: { originalEvent?: Event }) => {
+      if (e?.originalEvent) {
+        lastUrlEventRef.current = "camera";
+        scheduleWriteback(300);
+      }
     };
 
-    const onMoveEnd = () => {
-      scheduleWriteback(100);
+    const onMoveEnd = (e?: { originalEvent?: Event }) => {
+      if (e?.originalEvent) {
+        lastUrlEventRef.current = "camera";
+        scheduleWriteback(100);
+      }
     };
 
     map.on("move", onMove);
@@ -672,6 +809,25 @@ export function useUrlState({
         lon >= -180 &&
         lon <= 180;
       const hasRatio = Number.isFinite(ratio) && ratio >= 0.5 && ratio <= 16;
+
+      // 2.5 Active label dataset (`?label=...`)
+      const labelParam = params.get("label") ?? params.get("labels");
+      const currentLabelMap = labelDatasetsRef.current;
+      const resolvedLabelId =
+        labelParam && currentLabelMap
+          ? resolveLabelDatasetIdFromParam(labelParam, currentLabelMap) || "none"
+          : "none";
+      if (resolvedLabelId !== "none" && (hasCoords || hasRatio)) {
+        skipInitialGotoDatasetIdRef.current = resolvedLabelId;
+      } else {
+        skipInitialGotoDatasetIdRef.current = null;
+      }
+      lastUrlEventRef.current =
+        resolvedLabelId !== "none" && !hasCoords && !hasRatio
+          ? "label"
+          : "camera";
+      selectedLabelDatasetIdRef.current = resolvedLabelId;
+      setSelectedLabelDatasetId?.(resolvedLabelId);
 
       // 3. Target resolution
       const targetParam = params.get("target");
@@ -800,5 +956,8 @@ export function useUrlState({
     handleCopyShareUrl,
     scheduleWriteback,
     writebackUrl,
+    notifyUserCameraMove,
+    notifyLabelActivated,
+    skipInitialGotoDatasetIdRef,
   };
 }

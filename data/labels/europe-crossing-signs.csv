@@ -3,6 +3,7 @@
 // @nameEn: Europe Pedestrian Crossing Signs
 // @shortBadge: 🚸 歐洲行人標誌
 // @defaultVisible: false
+// @goto: lat=51.5&lon=15.0&ratio=3.6
 // @imageSize: 1.05
 // @imageAspect: 1.0
 // @color.default: #1e2430

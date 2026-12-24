@@ -1,0 +1,36 @@
+// @id: south-korea-area-codes
+// @nameZh: 南韓電話區碼 (02–064)
+// @nameEn: South Korea Area Codes (02-064)
+// @shortBadge: 📞 南韓區碼
+// @defaultVisible: false
+// @goto: lat=36.0&lon=127.8&ratio=6.0
+// @color.default: #1e2430
+// @color.c02: #ef4444
+// @color.c03: #f97316
+// @color.c04: #facc15
+// @color.c05: #22c55e
+// @color.c06: #0ea5e9
+Target,Color,Label
+*,default,
+// 02: Seoul
+KOR::Seoul,c02,"02"
+// 03X: Capital Region & Gangwon
+KOR::Gyeonggi,c03,"031"
+KOR::Incheon,c03,"032"
+KOR::Gangwon,c03,"033"
+// 04X: Chungcheong (Central)
+KOR::South Chungcheong,c04,"041"
+KOR::Daejeon,c04,"042"
+KOR::North Chungcheong,c04,"043"
+KOR::Sejong,c04,"044"
+// 05X: Gyeongsang (Southeast)
+KOR::Busan,c05,"051"
+KOR::Ulsan,c05,"052"
+KOR::Daegu,c05,"053"
+KOR::North Gyeongsang,c05,"054"
+KOR::South Gyeongsang,c05,"055"
+// 06X: Jeolla (Southwest) & Jeju
+KOR::South Jeolla,c06,"061"
+KOR::Gwangju,c06,"062"
+KOR::North Jeolla,c06,"063"
+KOR::Jeju,c06,"064"

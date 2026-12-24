@@ -3,6 +3,7 @@
 // @nameEn: European Union Member States
 // @shortBadge: 🇪🇺 歐盟成員國
 // @defaultVisible: false
+// @goto: lat=51.5&lon=15.0&ratio=3.4
 // @color.default: #1e2430
 // @color.eu: #2563eb
 Target,Color,Label

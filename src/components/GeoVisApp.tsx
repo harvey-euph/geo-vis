@@ -11,6 +11,7 @@ import {
   type FlatProjectionId,
   type MapMode,
   type ProjectionModeId,
+  projectLngLat,
 } from "@/lib/projections";
 import type {
   DrilldownTarget,
@@ -380,7 +381,9 @@ export default function GeoVisApp() {
     currentShareTargetString,
     copiedUrl,
     handleCopyShareUrl,
-    scheduleWriteback,
+    notifyUserCameraMove,
+    notifyLabelActivated,
+    skipInitialGotoDatasetIdRef,
   } = useUrlState({
     metadata,
     mapRef,
@@ -398,7 +401,18 @@ export default function GeoVisApp() {
     setFocusedCountries,
     setMapMode,
     setFlatProjection,
+    selectedLabelDatasetId,
+    setSelectedLabelDatasetId,
+    labelDatasets,
   });
+
+  const handleSelectLabelDataset = useCallback(
+    (nextId: string) => {
+      setSelectedLabelDatasetId(nextId);
+      notifyLabelActivated(nextId);
+    },
+    [notifyLabelActivated]
+  );
 
   // Sync initial projection from URL if defined
   const initialProjAppliedRef = useRef<boolean>(false);
@@ -415,13 +429,75 @@ export default function GeoVisApp() {
     }
   }
 
-  const handleCameraMove = useCallback(() => {
-    scheduleWriteback(300);
-  }, [scheduleWriteback]);
+  const handleCameraMove = useCallback(
+    (isUserInteraction: boolean) => {
+      if (isUserInteraction) {
+        notifyUserCameraMove(300);
+      }
+    },
+    [notifyUserCameraMove]
+  );
 
-  const handleCameraMoveEnd = useCallback(() => {
-    scheduleWriteback(100);
-  }, [scheduleWriteback]);
+  const handleCameraMoveEnd = useCallback(
+    (isUserInteraction: boolean) => {
+      if (isUserInteraction) {
+        notifyUserCameraMove(100);
+      }
+    },
+    [notifyUserCameraMove]
+  );
+
+  // Auto-jump camera when activating a regional CSV dataset that declares `// @goto: lat=...&lon=...&ratio=...`
+  const lastGotoDatasetIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!activeLabelDataset) {
+      lastGotoDatasetIdRef.current = null;
+      return;
+    }
+    const dsId = activeLabelDataset.metadata.id;
+    // If initial URL provided BOTH `?label=...` and explicit `lat`/`lon`/`ratio`, honor the URL camera once
+    if (skipInitialGotoDatasetIdRef.current === dsId) {
+      skipInitialGotoDatasetIdRef.current = null;
+      lastGotoDatasetIdRef.current = dsId;
+      return;
+    }
+    const goto = activeLabelDataset.metadata.goto;
+    if (!goto || lastGotoDatasetIdRef.current === dsId) return;
+
+    const map = mapRef.current;
+    if (!map) return;
+
+    let cancelled = false;
+    const flyToDataset = () => {
+      if (cancelled) return;
+      const currentMap = mapRef.current;
+      if (!currentMap) return;
+      lastGotoDatasetIdRef.current = dsId;
+      const center = projectLngLat(
+        goto.lon,
+        goto.lat,
+        mapModeRef.current,
+        flatProjectionRef.current
+      );
+      currentMap.flyTo({
+        center,
+        ...(goto.ratio !== undefined ? { zoom: goto.ratio } : {}),
+        duration: 900,
+        essential: true,
+      });
+    };
+
+    if (mapReadyRef.current || map.loaded()) {
+      flyToDataset();
+    } else {
+      map.once("load", flyToDataset);
+    }
+
+    return () => {
+      cancelled = true;
+      map.off("load", flyToDataset);
+    };
+  }, [activeLabelDataset]);
 
   // Hook 7: MapLibre Map Instance Controller, Event Handlers & Layer Data Synchronization
   const {
@@ -571,7 +647,7 @@ export default function GeoVisApp() {
           showIso3Labels={showIso3Labels}
           setShowIso3Labels={setShowIso3Labels}
           selectedLabelDatasetId={selectedLabelDatasetId}
-          setSelectedLabelDatasetId={setSelectedLabelDatasetId}
+          setSelectedLabelDatasetId={handleSelectLabelDataset}
           labelDatasetList={labelDatasetList}
           mapMode={mapMode}
           interactionMode={interactionMode}

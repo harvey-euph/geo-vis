@@ -79,8 +79,8 @@ interface UseMapSyncOptions {
   setViewportGeoBbox: React.Dispatch<
     React.SetStateAction<[number, number, number, number]>
   >;
-  onCameraMove?: () => void;
-  onCameraMoveEnd?: () => void;
+  onCameraMove?: (isUserInteraction: boolean) => void;
+  onCameraMoveEnd?: (isUserInteraction: boolean) => void;
 }
 
 export function useMapSync({
@@ -435,13 +435,13 @@ export function useMapSync({
         console.warn("[MapSync] Load event source init error:", err);
       }
 
-      onCameraMoveEndRef.current?.();
+      onCameraMoveEndRef.current?.(false);
     });
 
-    const onCameraMove = () => {
+    const onCameraMove = (e?: { originalEvent?: Event }) => {
       setZoom(Number(map.getZoom().toFixed(2)));
       syncViewportBoundsRef.current(map);
-      onCameraMoveRef.current?.();
+      onCameraMoveRef.current?.(Boolean(e?.originalEvent));
     };
 
     map.on("move", onCameraMove);
@@ -449,9 +449,9 @@ export function useMapSync({
     map.on("pitch", onCameraMove);
     map.on("rotate", onCameraMove);
 
-    map.on("moveend", () => {
+    map.on("moveend", (e?: { originalEvent?: Event }) => {
       syncViewportBoundsRef.current(map);
-      onCameraMoveEndRef.current?.();
+      onCameraMoveEndRef.current?.(Boolean(e?.originalEvent));
       map.triggerRepaint();
     });
 

@@ -8,3 +8,4 @@
 - [soil-color.md](./soil-color.md) — 全球常見土壤顏色（對應 `data/labels/soil-color.csv`）的土壤學分類依據、Munsell 色系對照、11 大國 ADM1 區域拆解與全球指標地貌記錄。
 - [koppen-climate.md](./koppen-climate.md) — 全球柯本—蓋格氣候分類（對應 `data/labels/koppen-climate.csv`）的分類定義、Peel/Beck 標準色系對照、11 大國 ADM1 區域拆解與全球代表氣候事實。
 - [eu-blue-strip-plates.md](./eu-blue-strip-plates.md) — 類歐盟左側藍邊車牌（對應 `data/labels/eu-blue-strip-plates.csv`）的 3 層分類、歐洲以外與海外省陷阱，以及常見反例對照。
+- [roc-entry-difficulty.md](./roc-entry-difficulty.md) — ROC Taiwan 護照全球入境難度（對應 `data/labels/roc-entry-difficulty.csv`）以「手續複雜度 × 成功機率」評估的 6 級分層依據。

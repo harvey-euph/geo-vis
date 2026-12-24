@@ -1,0 +1,261 @@
+// @id: script-special-letters
+// @nameZh: 全球文字系與特殊字母
+// @nameEn: World Writing Systems & Distinctive Letters
+// @shortBadge: 🔤 文字與特殊字母
+// @defaultVisible: false
+// @color.default: #1e2430
+// @color.latin: #2b4c70
+// @color.cyrillic: #7a3444
+// @color.latin_cyrillic: #5d4278
+// @color.greek: #1e6b6b
+// @color.georgian: #9d174d
+// @color.armenian: #c2410c
+// @color.hebrew: #1d4ed8
+// @color.arabic: #3f6212
+// @color.thaana: #0891b2
+// @color.geez: #b45309
+// @color.hanzi_trad: #0284c7
+// @color.hanzi_simp: #b91c1c
+// @color.japanese: #be185d
+// @color.hangul: #4338ca
+// @color.devanagari: #b45309
+// @color.gujarati: #ca8a04
+// @color.gurmukhi: #d97706
+// @color.bengali: #15803d
+// @color.odia: #9a3412
+// @color.telugu: #0e7490
+// @color.kannada: #be123c
+// @color.malayalam: #047857
+// @color.tamil: #b91c1c
+// @color.sinhala: #c2410c
+// @color.meitei: #0f766e
+// @color.tibetan: #6d28d9
+// @color.urdu_jk: #4d7c0f
+// @color.burmese: #a16207
+// @color.thai: #7e22ce
+// @color.lao: #0f766e
+// @color.khmer: #be185d
+Target,Color,Label
+*,default,
+GRC,greek,"GRC: Δ Θ Λ Ξ Π\nΣ Φ Ψ Ω"
+CYP,greek,"GRC"
+GEO,georgian,"Georgian\nა ბ გ დ მ შ წ"
+ARM,armenian,"Armenian\nԱ Բ Գ Դ Շ Փ Օ"
+ISR,hebrew,"Hebrew\nא ב ג ד ה ש ת"
+SAU,arabic,"SAU: ا ب ت ح ع ق"
+EGY,arabic,"SAU"
+LBY,arabic,"SAU"
+TUN,arabic,"SAU"
+DZA,arabic,"SAU"
+MAR,arabic,"SAU + ⵣ ⵜ ⵎ"
+ESH,arabic,"SAU"
+MRT,arabic,"SAU"
+SDN,arabic,"SAU"
+YEM,arabic,"SAU"
+OMN,arabic,"SAU"
+ARE,arabic,"SAU"
+QAT,arabic,"SAU"
+BHR,arabic,"SAU"
+KWT,arabic,"SAU"
+IRQ,arabic,"SAU"
+SYR,arabic,"SAU"
+JOR,arabic,"SAU"
+LBN,arabic,"SAU"
+118,arabic,"SAU"
+129,arabic,"SAU"
+IRN,arabic,"SAU + پ چ ژ گ"
+PAK,arabic,"SAU + پ چ گ\nٹ ڈ ڑ ے ں"
+AFG,arabic,"SAU + پ چ ژ گ\nټ ډ ړ ښ ځ"
+MDV,thaana,"Thaana\nހ ށ ނ ރ ބ ޅ"
+ETH,geez,"ETH: ሀ ለ ሐ መ\nሰ ረ ሸ ቀ"
+ERI,geez,"ETH"
+TWN,hanzi_trad,"繁體漢字\nㄅ ㄆ ㄇ ㄈ"
+HKG,hanzi_trad,"繁體 + 嘅 喺 咗"
+MAC,hanzi_trad,"繁體 + PRT"
+CHN,hanzi_simp,"简体汉字\n国 体 龙 门"
+JPN,japanese,"かな + 漢字\nあ い の ア イ"
+KOR,hangul,"KOR: 한글\nㄱ ㄴ ㄹ ㅁ ㅅ ㅇ"
+PRK,hangul,"KOR"
+RUS,cyrillic,"ы э ъ ё"
+UKR,cyrillic,"ї є ґ і"
+BLR,cyrillic,"ў і ы ё"
+BGR,cyrillic,"ъ щ ю я"
+MKD,cyrillic,"ќ ѓ ѕ\nљ њ џ ј"
+KAZ,cyrillic,"ә ғ қ ң\nө ұ ү һ і"
+KGZ,cyrillic,"ң ө ү"
+TJK,cyrillic,"ғ ӣ қ ӯ ҳ ҷ"
+MNG,cyrillic,"ө ү"
+SRB,latin_cyrillic,"SRB: љ њ ћ ђ џ ј\nč ć đ š ž"
+BIH,latin_cyrillic,"SRB"
+MNE,latin_cyrillic,"SRB + ś ź"
+IND::Uttar Pradesh | IND::Madhya Pradesh | IND::Rājasthān | IND::Bihār | IND::Haryāna | IND::Himāchal Pradesh | IND::Uttarākhand | IND::Jhārkhand | IND::Chhattīsgarh | IND::Delhi | IND::Chandīgarh | IND::Mahārāshtra | IND::Goa,devanagari,"Devanagari\nक ख ग म र"
+IND::Sikkim,devanagari,
+IND::Andaman and Nicobar Islands,devanagari,
+NPL,devanagari,"Devanagari"
+IND::Gujarāt | IND::Dādra and Nagar Haveli and Damān and Diu,gujarati,"Gujarati\nક ખ ગ ણ મ"
+IND::Punjab,gurmukhi,"Gurmukhi\nਕ ਖ ਗ ਙ ਮ"
+BGD,bengali,"BGD: বাংলা\nক খ গ ব র"
+IND::West Bengal | IND::Tripura,bengali,"BGD"
+IND::Assam,bengali,"BGD + ৰ ৱ"
+IND::Odisha,odia,"Odia\nକ ଖ ଗ ଣ ମ"
+IND::Andhra Pradesh | IND::Telangāna,telugu,"Telugu\nక ఖ గ మ ర"
+IND::Karnātaka,kannada,"Kannada\nಕ ಖ ಗ ಮ ರ"
+IND::Kerala | IND::Lakshadweep,malayalam,"Malayalam\nക ഖ ഗ മ ള"
+IND::Tamil Nādu | IND::Puducherry,tamil,"Tamil\nக ங ச த ழ"
+LKA,sinhala,"Sinhala (ක ග ත න ළ)\n+ Tamil + ENG"
+IND::Manipur,meitei,"Meitei\nꯀ ꯁ ꯂ ꯃ"
+IND::Ladākh,tibetan,"Tibetan\nཀ ཁ ག ང"
+BTN,tibetan,"Tibetan"
+IND::Jammu and Kashmīr,urdu_jk,"Urdu / Deva.\nا ب پ ت"
+IND::Arunāchal Pradesh,latin,
+IND::Meghālaya,latin,
+IND::Mizoram,latin,
+IND::Nāgāland,latin,
+MMR,burmese,"Burmese\nက ခ ဂ င မ ဝ"
+THA,thai,"Thai\nก ข ค ง ป ่ ้"
+LAO,lao,"Lao\nກ ຂ ຄ ງ ບ ລ"
+KHM,khmer,"Khmer\nក ខ គ ង ប ម ស"
+ISL,latin,"þ ð æ ö"
+NOR,latin,"NOR: æ ø å"
+DNK,latin,"NOR"
+GRL,latin,"NOR"
+SWE,latin,"å ä ö"
+FIN,latin,"ä ö"
+EST,latin,"õ ä ö ü"
+LVA,latin,"ā ē ī ū\nģ ķ ļ ņ"
+LTU,latin,"ė ą ę į ų\nū č š ž"
+POL,latin,"ł ą ę ś\nć ń ó ź ż"
+DEU,latin,"DEU: ß ä ö ü"
+AUT,latin,"DEU"
+CHE,latin,"ä ö ü\né è à ç"
+LIE,latin,"ä ö ü"
+CZE,latin,"ř ě ů\nč š ž ď ť ň"
+SVK,latin,"ľ ĺ ŕ ô\nä č š ž"
+HUN,latin,"ő ű\nö ü á é"
+ROU,latin,"ROU: ă â î ș ț"
+MDA,latin,"ROU"
+FRA,latin,"FRA: é è ê ç œ"
+MCO,latin,"FRA"
+BEL,latin,"é è ê ç\në ï ij"
+LUX,latin,"ë é ä\nè ê ç"
+NLD,latin,"ij ë ï é"
+ESP,latin,"ESP: ñ ¿ ¡"
+AND,latin,"ç l·l\nà è ò"
+PRT,latin,"PRT: ã õ ç ê ô"
+ITA,latin,"ITA: à è é ì ò ù"
+SMR,latin,"ITA"
+VAT,latin,"ITA"
+MLT,latin,"ċ ġ ħ ż"
+HRV,latin,"č ć đ š ž"
+SVN,latin,"č š ž"
+ALB,latin,"ALB: ë ç"
+XKX,latin,"ALB"
+IRL,latin,"á é í ó ú"
+GBR,latin,
+TUR,latin,"ğ ş ı İ\nç ö ü"
+AZE,latin,"ə ğ ı İ\nç ö ş ü"
+TKM,latin,"ä ň ö ş\nü ý ž ç"
+UZB,latin,"oʻ gʻ"
+VNM,latin,"ă â đ ê\nô ơ ư"
+PHL,latin,"ñ"
+TLS,latin,"PRT"
+NZL,latin,"ā ē ī ō ū"
+WSM,latin,"WSM: ā ē ī ō ū ʻ"
+TON,latin,"WSM"
+MHL,latin,"ā ļ ṃ ṇ ō"
+IDN,latin,
+MYS,latin,
+BRN,latin,
+SGP,latin,
+AUS,latin,
+PNG,latin,
+FJI,latin,
+SLB,latin,
+VUT,latin,
+KIR,latin,
+TUV,latin,
+NRU,latin,
+FSM,latin,
+PLW,latin,
+USA,latin,
+CAN,latin,"FRA"
+MEX,latin,"ESP"
+GTM,latin,"ESP"
+SLV,latin,"ESP"
+HND,latin,"ESP"
+NIC,latin,"ESP"
+CRI,latin,"ESP"
+PAN,latin,"ESP"
+CUB,latin,"ESP"
+DOM,latin,"ESP"
+PRI,latin,"ESP"
+HTI,latin,"è ò é ç"
+COL,latin,"ESP"
+VEN,latin,"ESP"
+ECU,latin,"ESP"
+PER,latin,"ESP"
+BOL,latin,"ESP"
+CHL,latin,"ESP"
+ARG,latin,"ESP"
+URY,latin,"ESP"
+PRY,latin,"ESP + ã ẽ ĩ ỹ"
+BRA,latin,"PRT"
+BLZ,latin,
+BHS,latin,
+JAM,latin,
+BRB,latin,
+TTO,latin,
+GUY,latin,
+SUR,latin,
+ATG,latin,
+DMA,latin,
+GRD,latin,
+KNA,latin,
+LCA,latin,
+VCT,latin,
+117,latin,
+SEN,latin,"FRA + ñ ŋ"
+MLI,latin,"FRA"
+NER,latin,"FRA"
+BFA,latin,"FRA"
+CIV,latin,"FRA"
+GIN,latin,"FRA"
+TGO,latin,"FRA"
+BEN,latin,"FRA"
+CMR,latin,"FRA"
+GAB,latin,"FRA"
+COG,latin,"FRA"
+COD,latin,"FRA"
+CAF,latin,"FRA"
+TCD,latin,"FRA"
+MDG,latin,"FRA"
+RWA,latin,"FRA"
+BDI,latin,"FRA"
+DJI,latin,"FRA"
+COM,latin,"FRA"
+SYC,latin,"FRA"
+MUS,latin,"FRA"
+AGO,latin,"PRT"
+MOZ,latin,"PRT"
+GNB,latin,"PRT"
+CPV,latin,"PRT"
+STP,latin,"PRT"
+GNQ,latin,"ESP"
+NGA,latin,"ɓ ɗ ƙ\nẹ ọ ṣ"
+GHA,latin,"ɛ ɔ"
+ZAF,latin,"ë ï ê ô"
+KEN,latin,
+TZA,latin,
+UGA,latin,
+ZMB,latin,
+ZWE,latin,
+MWI,latin,
+BWA,latin,
+NAM,latin,
+LSO,latin,
+SWZ,latin,
+GMB,latin,
+SLE,latin,
+LBR,latin,
+SSD,latin,
+SOM,latin,

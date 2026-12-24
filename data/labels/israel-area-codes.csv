@@ -1,0 +1,24 @@
+// @id: israel-area-codes
+// @nameZh: 以色列電話區碼 (02/03/04/08/09)
+// @nameEn: Israel Area Codes (02/03/04/08/09)
+// @shortBadge: 📞 以色列區碼
+// @defaultVisible: false
+// @goto: lat=31.4&lon=35.0&ratio=6.6
+// @color.default: #1e2430
+// @color.c04: #22c55e
+// @color.c09: #facc15
+// @color.c03: #ef4444
+// @color.c02: #a855f7
+// @color.c08: #f97316
+Target,Color,Label
+*,default,
+// 04: Northern Israel & Haifa
+ISR::Northern District|ISR::Haifa,c04,"04"
+// 09 / 08: Central District (09 Sharon plain north / 08 Shephelah south)
+ISR::Central District,c09,"09/08"
+// 03: Tel Aviv Metro
+ISR::Tel Aviv,c03,"03"
+// 02: Jerusalem
+ISR::Jerusalem District,c02,"02"
+// 08: Southern Israel & Negev
+ISR::Southern District,c08,"08"

@@ -1,0 +1,30 @@
+// @id: indonesia-area-codes
+// @nameZh: 印尼電話區碼 (02–09 分島)
+// @nameEn: Indonesia Area Codes (02-09 by Island)
+// @shortBadge: 📞 印尼區碼
+// @defaultVisible: false
+// @goto: lat=-2.0&lon=118.0&ratio=4.0
+// @color.default: #1e2430
+// @color.c02: #ef4444
+// @color.c03: #f97316
+// @color.c04: #22c55e
+// @color.c05: #0ea5e9
+// @color.c06: #a855f7
+// @color.c07: #facc15
+// @color.c09: #14b8a6
+Target,Color,Label
+*,default,
+// 02: Western & Central Java (Jakarta 021, Bandung 022, Semarang 024, Yogyakarta 0274)
+IDN::Jakarta Special Capital Region|IDN::Banten|IDN::West Java|IDN::Central Java|IDN::Special Region of Yogyakarta,c02,"02"
+// 03: East Java, Bali & Nusa Tenggara (Surabaya 031, Denpasar 0361)
+IDN::East Java|IDN::Bali|IDN::West Nusa Tenggara|IDN::East Nusa Tenggara,c03,"03"
+// 04: Sulawesi (Makassar 0411, Manado 0431)
+IDN::North Sulawesi|IDN::Gorontalo|IDN::Central Sulawesi|IDN::West Sulawesi|IDN::South Sulawesi|IDN::Southeast Sulawesi,c04,"04"
+// 05: Kalimantan / Borneo (Banjarmasin 0511, Balikpapan 0542, Pontianak 0561)
+IDN::West Kalimantan|IDN::Central Kalimantan|IDN::South Kalimantan|IDN::East Kalimantan|IDN::North Kalimantan,c05,"05"
+// 06: Northern Sumatra & Aceh (Medan 061, Banda Aceh 0651)
+IDN::Aceh|IDN::North Sumatra,c06,"06"
+// 07: Central & Southern Sumatra (Palembang 0711, Bandar Lampung 0721, Padang 0751, Pekanbaru 0761, Batam 0778)
+IDN::West Sumatra|IDN::Riau|IDN::Riau Islands|IDN::Jambi|IDN::Bengkulu|IDN::South Sumatra|IDN::Bangka-Belitung Islands|IDN::Lampung,c07,"07"
+// 09: Maluku & Papua (Ambon 0911, Jayapura 0967)
+IDN::Maluku|IDN::North Maluku|IDN::West Papua|IDN::Papua,c09,"09"

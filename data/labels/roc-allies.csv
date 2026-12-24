@@ -1,0 +1,28 @@
+// @id: roc-allies
+// @nameZh: 現存中華民國邦交國 (12 國)
+// @nameEn: ROC (Taiwan) Diplomatic Allies (12)
+// @shortBadge: 🇹🇼 中華民國邦交國
+// @defaultVisible: false
+// @color.default: #1e2430
+// @color.taiwan: #0ea5e9
+// @color.ally: #22c55e
+Target,Color,Label
+*,default,
+// Taiwan (ROC)
+TWN,taiwan,"Taiwan"
+// Europe (1)
+VAT,ally,"Vatican City"
+// Africa (1)
+SWZ,ally,"Eswatini"
+// Latin America & Caribbean (7)
+BLZ,ally,"Belize"
+GTM,ally,"Guatemala"
+HTI,ally,"Haiti"
+PRY,ally,"Paraguay"
+KNA,ally,"Saint Kitts & Nevis"
+LCA,ally,"Saint Lucia"
+VCT,ally,"Saint Vincent"
+// Asia-Pacific (3)
+MHL,ally,"Marshall Islands"
+PLW,ally,"Palau"
+TUV,ally,"Tuvalu"

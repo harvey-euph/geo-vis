@@ -11,6 +11,27 @@
     { "file": "spain-provincial-roads.csv" },
     { "file": "europe-crossing-signs.csv" },
     { "file": "eu-members.csv" },
-    { "file": "eu-blue-strip-plates.csv" }
+    { "file": "eu-blue-strip-plates.csv" },
+    { "file": "phone-formats.csv" },
+    { "file": "france-area-codes.csv" },
+    { "file": "japan-area-codes.csv" },
+    { "file": "australia-area-codes.csv" },
+    { "file": "new-zealand-area-codes.csv" },
+    { "file": "thailand-area-codes.csv" },
+    { "file": "south-korea-area-codes.csv" },
+    { "file": "turkey-area-codes.csv" },
+    { "file": "italy-area-codes.csv" },
+    { "file": "indonesia-area-codes.csv" },
+    { "file": "argentina-area-codes.csv" },
+    { "file": "germany-area-codes.csv" },
+    { "file": "taiwan-area-codes.csv" },
+    { "file": "israel-area-codes.csv" },
+    { "file": "us-state-highways.csv" },
+    { "file": "roc-allies.csv" },
+    { "file": "roc-entry-difficulty.csv" },
+    { "file": "tld.csv" },
+    { "file": "calling-codes.csv" },
+    { "file": "script-special-letters.csv" },
+    { "file": "stop-sign-text.csv" }
   ]
 }

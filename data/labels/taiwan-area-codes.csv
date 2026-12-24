@@ -1,0 +1,38 @@
+// @id: taiwan-area-codes
+// @nameZh: 台灣電話區碼 (02–08)
+// @nameEn: Taiwan Area Codes (02-08)
+// @shortBadge: 📞 台灣區碼
+// @defaultVisible: false
+// @goto: lat=23.7&lon=120.9&ratio=6.8
+// @color.default: #1e2430
+// @color.c02: #ef4444
+// @color.c03: #f97316
+// @color.c04: #facc15
+// @color.c05: #22c55e
+// @color.c06: #0ea5e9
+// @color.c07: #6366f1
+// @color.c08: #c026d3
+Target,Color,Label
+*,default,
+// 02: Taipei, New Taipei & Keelung
+TWN::Taipei|TWN::New Taipei|TWN::Keelung,c02,"02"
+// 03 / 037 / 038 / 039: Taoyuan, Hsinchu, Miaoli, Hualien, Yilan
+TWN::Taoyuan|TWN::Hsinchu|TWN::Hsinchu County,c03,"03"
+TWN::Miaoli County,c03,"037"
+TWN::Hualien County,c03,"038"
+TWN::Yilan County,c03,"039"
+// 04 / 049: Taichung, Changhua & Nantou
+TWN::Taichung|TWN::Changhua County,c04,"04"
+TWN::Nantou County,c04,"049"
+// 05: Yunlin & Chiayi
+TWN::Yunlin County|TWN::Chiayi|TWN::Chiayi County,c05,"05"
+// 06: Tainan & Penghu
+TWN::Tainan,c06,"06"
+TWN::Penghu,c06,"06"
+// 07: Kaohsiung
+TWN::Kaohsiung,c07,"07"
+// 08 / 089 / 082 / 0836: Pingtung, Taitung, Kinmen & Matsu
+TWN::Pingtung County,c08,"08"
+TWN::Taitung County,c08,"089"
+TWN::Kinmen,c08,"082"
+TWN::Matsu Islands,c08,"0836"

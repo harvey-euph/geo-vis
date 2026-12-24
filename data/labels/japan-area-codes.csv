@@ -1,0 +1,36 @@
+// @id: japan-area-codes
+// @nameZh: 日本電話區碼 (01X–09X)
+// @nameEn: Japan Area Codes (01X-09X)
+// @shortBadge: 📞 日本區碼
+// @defaultVisible: false
+// @goto: lat=36.5&lon=138.0&ratio=4.5
+// @color.default: #1e2430
+// @color.c01: #0ea5e9
+// @color.c02: #6366f1
+// @color.c03: #ef4444
+// @color.c04: #f97316
+// @color.c05: #facc15
+// @color.c06: #ec4899
+// @color.c07: #22c55e
+// @color.c08: #14b8a6
+// @color.c09: #a855f7
+Target,Color,Label
+*,default,
+// 01X: Hokkaido & North Tohoku (Aomori, Iwate, Akita)
+JPN::Hokkaido|JPN::Aomori|JPN::Iwate|JPN::Akita,c01,"01X"
+// 02X: South Tohoku, North Kanto & Shinetsu (Miyagi, Yamagata, Fukushima, Ibaraki, Tochigi, Gunma, Niigata, Nagano)
+JPN::Miyagi|JPN::Yamagata|JPN::Fukushima|JPN::Ibaraki|JPN::Tochigi|JPN::Gunma|JPN::Niigata|JPN::Nagano,c02,"02X"
+// 03: Tokyo
+JPN::Tokyo,c03,"03"
+// 04X: Greater Tokyo Ring (Saitama, Chiba, Kanagawa)
+JPN::Saitama|JPN::Chiba|JPN::Kanagawa,c04,"04X"
+// 05X: Tokai / Chubu (Yamanashi, Shizuoka, Aichi, Gifu, Mie)
+JPN::Yamanashi|JPN::Shizuoka|JPN::Aichi Prefecture|JPN::Gifu Prefecture|JPN::Mie Prefecture,c05,"05X"
+// 06: Osaka
+JPN::Osaka Prefecture,c06,"06"
+// 07X: Kansai & Hokuriku (Toyama, Ishikawa, Fukui, Shiga, Kyoto, Hyogo, Nara, Wakayama)
+JPN::Toyama|JPN::Ishikawa Prefecture|JPN::Fukui Prefecture|JPN::Shiga|JPN::Kyoto Prefecture|JPN::Hyogo Prefecture|JPN::Nara Prefecture|JPN::Wakayama Prefecture,c07,"07X"
+// 08X: Chugoku & Shikoku (Tottori, Shimane, Okayama, Hiroshima, Yamaguchi, Tokushima, Kagawa, Ehime, Kochi)
+JPN::Tottori Prefecture|JPN::Shimane|JPN::Okayama Prefecture|JPN::Hiroshima|JPN::Yamaguchi|JPN::Tokushima Prefecture|JPN::Kagawa Prefecture|JPN::Ehime Prefecture|JPN::Kochi Prefecture,c08,"08X"
+// 09X: Kyushu & Okinawa
+JPN::Fukuoka Prefecture|JPN::Saga Prefecture|JPN::Nagasaki Prefecture|JPN::Kumamoto|JPN::Oita|JPN::Miyazaki Prefecture|JPN::Kagoshima Prefecture|JPN::Okinawa Prefecture,c09,"09X"

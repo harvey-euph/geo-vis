@@ -1,0 +1,229 @@
+// @id: stop-sign-text
+// @nameZh: 全球停止牌文字 (STOP / PARE / ALTO / 停)
+// @nameEn: Stop Sign Inscriptions Worldwide
+// @shortBadge: 🛑 停止牌文字
+// @defaultVisible: false
+// @color.default: #1e2430
+// @color.stop: #2c4969
+// @color.alto: #d97706
+// @color.pare: #15803d
+// @color.arret: #2563eb
+// @color.dur: #dc2626
+// @color.qif: #4d7c0f
+// @color.ist: #0f766e
+// @color.hand: #0284c7
+// @color.hanzi_ting: #b91c1c
+// @color.tomare: #be185d
+// @color.jeongji: #4338ca
+// @color.berhenti: #7e22ce
+// @color.se_asia: #c2410c
+// @color.other_local: #a16207
+Target,Color,Label
+*,default,
+CAN::*,stop,
+CAN::Manitoba,stop,STOP
+CAN::Quebec,arret,ARRÊT
+CAN::New Brunswick,arret,"STOP\nARRÊT"
+AFG,ist,ایست
+AGO,stop,STOP
+ALB,stop,STOP
+AND,stop,STOP
+ARE,qif,"قف\nSTOP"
+ARG,pare,PARE
+ARM,other_local,"ԿԱՆԳ\nSTOP"
+ATG,stop,STOP
+AUS,stop,STOP
+AUT,stop,STOP
+AZE,stop,STOP
+BDI,stop,STOP
+BEL,stop,STOP
+BEN,stop,STOP
+BFA,stop,STOP
+BGD,stop,STOP
+BGR,stop,STOP
+BHR,qif,"قف\nSTOP"
+BHS,stop,STOP
+BIH,stop,STOP
+BLR,stop,STOP
+BLZ,stop,STOP
+BOL,pare,PARE
+BRA,pare,PARE
+BRB,stop,STOP
+BRN,berhenti,BERHENTI
+BTN,stop,STOP
+BWA,stop,STOP
+CAF,stop,STOP
+CHE,stop,STOP
+CHL,pare,PARE
+CHN,hanzi_ting,停
+CIV,stop,STOP
+CMR,stop,STOP
+COD,stop,STOP
+COG,stop,STOP
+COL,pare,PARE
+COM,stop,STOP
+CPV,stop,STOP
+CRI,alto,ALTO
+CUB,pare,PARE
+CYP,stop,STOP
+CZE,stop,STOP
+DEU,stop,STOP
+DJI,stop,STOP
+DMA,stop,STOP
+DNK,stop,STOP
+DOM,pare,PARE
+DZA,qif,"قف\nSTOP"
+ECU,pare,PARE
+EGY,qif,"قف\nSTOP"
+ERI,stop,STOP
+ESH,qif,قف
+ESP,stop,STOP
+EST,stop,STOP
+ETH,other_local,"ቁም\nSTOP"
+FIN,stop,STOP
+FJI,stop,STOP
+FRA,stop,STOP
+FSM,stop,STOP
+GAB,stop,STOP
+GBR,stop,STOP
+GEO,stop,STOP
+GHA,stop,STOP
+GIN,stop,STOP
+GMB,stop,STOP
+GNB,stop,STOP
+GNQ,stop,STOP
+GRC,stop,STOP
+GRD,stop,STOP
+GRL,stop,STOP
+GTM,alto,ALTO
+GUY,stop,STOP
+HND,alto,ALTO
+HRV,stop,STOP
+HTI,arret,ARRÊT
+HUN,stop,STOP
+IDN,stop,STOP
+IND,stop,STOP
+IRL,stop,STOP
+IRN,ist,"ایست\nSTOP"
+IRQ,qif,"قف\nSTOP"
+ISL,stop,STOP
+ISR,hand,✋ (無文字)
+ITA,stop,STOP
+JAM,stop,STOP
+JOR,qif,"قف\nSTOP"
+JPN,tomare,▽ 止まれ
+KAZ,stop,STOP
+KEN,stop,STOP
+KGZ,stop,STOP
+KHM,se_asia,ឈប់
+KIR,stop,STOP
+KNA,stop,STOP
+KOR,jeongji,"정지\nSTOP"
+KWT,qif,"قف\nSTOP"
+LAO,se_asia,ຢຸດ
+LBN,qif,"قف\nSTOP"
+LBR,stop,STOP
+LBY,qif,قف
+LCA,stop,STOP
+LIE,stop,STOP
+LKA,stop,STOP
+LSO,stop,STOP
+LTU,stop,STOP
+LUX,stop,STOP
+LVA,stop,STOP
+MAR,qif,"قف\nSTOP"
+MCO,stop,STOP
+MDA,stop,STOP
+MDG,stop,STOP
+MDV,stop,STOP
+MEX,alto,ALTO
+MHL,stop,STOP
+MKD,stop,STOP
+MLI,stop,STOP
+MLT,stop,STOP
+MMR,se_asia,ရပ်
+MNE,stop,STOP
+MNG,other_local,ЗОГС
+MOZ,stop,STOP
+MRT,qif,قف
+MUS,stop,STOP
+MWI,stop,STOP
+MYS,berhenti,BERHENTI
+NAM,stop,STOP
+NER,stop,STOP
+NGA,stop,STOP
+NIC,alto,ALTO
+NLD,stop,STOP
+NOR,stop,STOP
+NPL,stop,STOP
+NRU,stop,STOP
+NZL,stop,STOP
+OMN,qif,"قف\nSTOP"
+PAK,other_local,"STOP\nروکیں"
+PAN,alto,ALTO
+PER,pare,PARE
+PHL,stop,STOP
+PLW,stop,STOP
+PNG,stop,STOP
+POL,stop,STOP
+PRK,jeongji,정지
+PRT,stop,STOP
+PRY,pare,PARE
+QAT,qif,"قف\nSTOP"
+ROU,stop,STOP
+RUS,stop,STOP
+RWA,stop,STOP
+SAU,qif,"قف\nSTOP"
+SDN,qif,قف
+SEN,stop,STOP
+SGP,stop,STOP
+SLB,stop,STOP
+SLE,stop,STOP
+SLV,alto,ALTO
+SMR,stop,STOP
+SOM,stop,STOP
+SRB,stop,STOP
+SSD,stop,STOP
+STP,stop,STOP
+SUR,stop,STOP
+SVK,stop,STOP
+SVN,stop,STOP
+SWE,stop,STOP
+SWZ,stop,STOP
+SYC,stop,STOP
+SYR,qif,قف
+TCD,stop,STOP
+TGO,stop,STOP
+THA,se_asia,หยุด
+TJK,stop,STOP
+TKM,stop,STOP
+TLS,stop,STOP
+TON,stop,STOP
+TTO,stop,STOP
+TUN,qif,"قف\nSTOP"
+TUR,dur,DUR
+TUV,stop,STOP
+TWN,hanzi_ting,停
+TZA,stop,STOP
+UGA,stop,STOP
+UKR,stop,STOP
+URY,pare,PARE
+USA,stop,STOP
+UZB,stop,STOP
+VAT,stop,STOP
+VCT,stop,STOP
+VEN,pare,PARE
+VNM,stop,STOP
+VUT,stop,STOP
+WSM,stop,STOP
+XKX,stop,STOP
+YEM,qif,قف
+ZAF,stop,STOP
+ZMB,stop,STOP
+ZWE,stop,STOP
+PRI,pare,PARE
+HKG,hanzi_ting,"STOP\n停"
+MAC,pare,"PARE\n停"
+117,stop,STOP
+118,hand,✋
+129,hand,✋

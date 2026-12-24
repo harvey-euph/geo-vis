@@ -1,0 +1,30 @@
+// @id: germany-area-codes
+// @nameZh: 德國電話區碼 (02–09)
+// @nameEn: Germany Area Codes (02-09)
+// @shortBadge: 📞 德國區碼
+// @defaultVisible: false
+// @goto: lat=51.2&lon=10.4&ratio=5.2
+// @color.default: #1e2430
+// @color.c02: #f97316
+// @color.c03: #ef4444
+// @color.c04: #0ea5e9
+// @color.c05: #22c55e
+// @color.c06: #a855f7
+// @color.c07: #facc15
+// @color.c08: #14b8a6
+Target,Color,Label
+*,default,
+// 02: West — Nordrhein-Westfalen (0221 Cologne, 0211 Düsseldorf, 0231 Dortmund)
+DEU::Nordrhein-Westfalen,c02,"02"
+// 03: East Germany (030 Berlin, 0341 Leipzig, 0351 Dresden)
+DEU::Berlin|DEU::Brandenburg|DEU::Mecklenburg-Vorpommern|DEU::Sachsen|DEU::Sachsen-Anhalt|DEU::Thüringen,c03,"03"
+// 04: Far North (040 Hamburg, 0421 Bremen, 0431 Kiel)
+DEU::Schleswig-Holstein|DEU::Hamburg|DEU::Bremen,c04,"04"
+// 05: North-Central (0511 Hanover, 0541 Osnabrück, 0551 Göttingen)
+DEU::Niedersachsen,c05,"05"
+// 06: Central-West (069 Frankfurt, 06131 Mainz, 0681 Saarbrücken)
+DEU::Hessen|DEU::Rheinland-Pfalz|DEU::Saarland,c06,"06"
+// 07: Southwest (0711 Stuttgart, 0761 Freiburg, 0721 Karlsruhe)
+DEU::Baden-Württemberg,c07,"07"
+// 08 / 09: Bavaria (089 Munich south / 0911 Nuremberg north)
+DEU::Bayern,c08,"08/09"

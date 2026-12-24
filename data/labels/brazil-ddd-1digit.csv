@@ -3,6 +3,7 @@
 // @nameEn: Brazil DDD (1st Digit 1X-9X)
 // @shortBadge: 📞 巴西 DDD 1X-9X
 // @defaultVisible: false
+// @goto: lat=-14.5&lon=-53.0&ratio=3.5
 // @color.default: #1e2430
 // @color.ddd1x: #ef4444
 // @color.ddd2x: #f97316

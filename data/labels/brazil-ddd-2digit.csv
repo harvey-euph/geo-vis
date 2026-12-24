@@ -3,6 +3,7 @@
 // @nameEn: Brazil DDD (2-Digit 11-99)
 // @shortBadge: 📞 巴西 DDD 兩碼
 // @defaultVisible: false
+// @goto: lat=-14.5&lon=-53.0&ratio=3.5
 // @color.default: #1e2430
 // @color.ddd1x: #ef4444
 // @color.ddd2x: #f97316

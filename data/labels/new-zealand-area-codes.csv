@@ -1,0 +1,25 @@
+// @id: new-zealand-area-codes
+// @nameZh: 紐西蘭電話區碼 (09→03)
+// @nameEn: New Zealand Area Codes (09-03)
+// @shortBadge: 📞 紐西蘭區碼
+// @defaultVisible: false
+// @goto: lat=-41.5&lon=173.0&ratio=4.6
+// @color.default: #1e2430
+// @color.c09: #ef4444
+// @color.c07: #f59e0b
+// @color.c06: #22c55e
+// @color.c04: #a855f7
+// @color.c03: #0ea5e9
+Target,Color,Label
+*,default,
+NZL::*,c03,
+// 09: Northland & Auckland
+NZL::Northland Region|NZL::Auckland Region,c09,"09"
+// 07: Waikato & Bay of Plenty
+NZL::Waikato Region|NZL::Bay of Plenty Region,c07,"07"
+// 06: Gisborne, Hawke's Bay, Taranaki & Manawatu-Wanganui
+NZL::Gisborne Region|NZL::Hawke's Bay Region|NZL::Taranaki Region|NZL::Manawatu-Wanganui Region,c06,"06"
+// 04: Greater Wellington
+NZL::Wellington Region,c04,"04"
+// 03: Entire South Island (+ Chatham Islands)
+NZL::West Coast Region|NZL::Canterbury Region|NZL::Otago Region|NZL::Southland Region|NZL::Tasman Region|NZL::Nelson Region|NZL::Marlborough Region,c03,"03"

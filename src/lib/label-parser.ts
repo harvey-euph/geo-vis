@@ -15,6 +15,8 @@
  *    - // @nameEn: National Flag
  *    - // @shortBadge: 🏳️ 國旗
  *    - // @imageSize: 1.0 (or iconSize)
+ *    - // @imageAspect: 1.0 (optional sprite width/height ratio; default 1.5)
+ *    - // @goto: lat=-14.5&lon=-53.0&ratio=3.5 (auto-fly camera when dataset activates)
  *    - // @color.default: #2b394d
  *    - // @color.<varName>: <cssColor>
  */
@@ -31,6 +33,12 @@ export interface ParsedLabelDef {
   alt?: string;
 }
 
+export interface LabelGotoCamera {
+  lat: number;
+  lon: number;
+  ratio?: number;
+}
+
 export interface LabelDatasetMetadata {
   id: string;
   nameZh: string;
@@ -38,6 +46,8 @@ export interface LabelDatasetMetadata {
   shortBadge: string;
   imageSize?: number;
   imageAspect?: number;
+  /** Optional auto-jump camera target (`// @goto: lat=...&lon=...&ratio=...`) */
+  goto?: LabelGotoCamera;
   textColor?: string;
   bgColor?: string;
   borderColor?: string;
@@ -266,6 +276,10 @@ export function extractAtomicTargets(node: TargetAstNode): string[] {
  * - ![alt](link) "text" -> Badge
  * - Plain string fallback -> Text
  */
+function unescapeLabelText(text: string): string {
+  return text.replace(/\\n/g, "\n").trim();
+}
+
 export function parseLabelContent(raw: string): ParsedLabelDef | null {
   const str = (raw || "").trim();
   if (!str) return null;
@@ -276,7 +290,7 @@ export function parseLabelContent(raw: string): ParsedLabelDef | null {
     return {
       type: "badge",
       imageUrl: badgeMatch1[2].trim(),
-      text: badgeMatch1[3].trim(),
+      text: unescapeLabelText(badgeMatch1[3]),
       alt: badgeMatch1[1].trim(),
     };
   }
@@ -287,7 +301,7 @@ export function parseLabelContent(raw: string): ParsedLabelDef | null {
     return {
       type: "badge",
       imageUrl: badgeMatch2[3].trim(),
-      text: badgeMatch2[1].trim(),
+      text: unescapeLabelText(badgeMatch2[1]),
       alt: badgeMatch2[2].trim(),
     };
   }
@@ -307,14 +321,14 @@ export function parseLabelContent(raw: string): ParsedLabelDef | null {
   if (textMatch) {
     return {
       type: "text",
-      text: textMatch[1].trim(),
+      text: unescapeLabelText(textMatch[1]),
     };
   }
 
   // 4. Fallback plain text
   return {
     type: "text",
-    text: str,
+    text: unescapeLabelText(str),
   };
 }
 
@@ -352,6 +366,72 @@ export function resolveColorValue(
 // -------------------------------------------------------------
 // 3. CSV Dataset & Metadata Header Parser
 // -------------------------------------------------------------
+
+/**
+ * Parses a `@goto` camera specification supporting:
+ * - URL query string: `lat=-14.5&lon=-53.0&ratio=3.5` (with optional leading `?` or full URL)
+ * - Space/comma-separated key=value pairs: `lat=-14.5 lon=-53.0 ratio=3.5`
+ * - Positional `lat, lon[, ratio]`: `-14.5, -53.0, 3.5`
+ * Accepts `lon` or `lng`, and `ratio` or `zoom`.
+ */
+export function parseGotoSpec(raw: string): LabelGotoCamera | undefined {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return undefined;
+
+  let lat = NaN;
+  let lon = NaN;
+  let ratio = NaN;
+
+  // 1. Key=value style (URL, query string, or space/comma separated `lat=... lon=... ratio=...`)
+  if (trimmed.includes("=")) {
+    let queryPart = trimmed;
+    const qIdx = queryPart.indexOf("?");
+    if (qIdx !== -1) {
+      queryPart = queryPart.slice(qIdx + 1);
+    }
+    const hashIdx = queryPart.indexOf("#");
+    if (hashIdx !== -1) {
+      queryPart = queryPart.slice(0, hashIdx);
+    }
+    // Allow spaces, commas, or semicolons between key=value pairs in addition to '&'
+    const normalized = queryPart.replace(/[,\s;]+/g, "&");
+    const params = new URLSearchParams(normalized);
+    const latStr = params.get("lat");
+    const lonStr = params.get("lon") ?? params.get("lng");
+    const ratioStr = params.get("ratio") ?? params.get("zoom");
+    if (latStr !== null) lat = parseFloat(latStr);
+    if (lonStr !== null) lon = parseFloat(lonStr);
+    if (ratioStr !== null) ratio = parseFloat(ratioStr);
+  } else {
+    // 2. Positional `lat, lon[, ratio]`
+    const nums = trimmed
+      .split(/[\s,]+/)
+      .map((s) => parseFloat(s))
+      .filter((n) => Number.isFinite(n));
+    if (nums.length >= 2) {
+      lat = nums[0];
+      lon = nums[1];
+      if (nums.length >= 3) ratio = nums[2];
+    }
+  }
+
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon) ||
+    lat < -90 ||
+    lat > 90 ||
+    lon < -180 ||
+    lon > 180
+  ) {
+    return undefined;
+  }
+
+  const out: LabelGotoCamera = { lat, lon };
+  if (Number.isFinite(ratio) && ratio >= 0.5 && ratio <= 16) {
+    out.ratio = Math.max(0.8, Math.min(14, ratio));
+  }
+  return out;
+}
 
 /**
  * Parses a complete CSV label file containing comment headers and Target,Color,Label rows.
@@ -403,6 +483,15 @@ export function parseLabelCsv(
           metadata[key] = parseFloat(val) || 1.0;
         } else if (key === "imageAspect" || key === "iconAspect") {
           metadata.imageAspect = parseFloat(val) || undefined;
+        } else if (key === "goto") {
+          const parsedGoto = parseGotoSpec(val);
+          if (parsedGoto) {
+            metadata.goto = parsedGoto;
+          } else {
+            console.warn(
+              `[LabelParser] Invalid @goto value "${val}" in dataset "${metadata.id}".`
+            );
+          }
         } else {
           metadata[key] = val;
         }
@@ -567,6 +656,33 @@ export async function loadLabelDatasetFromUrl(
     ds.metadata.id = overrideId;
   }
   return ds;
+}
+
+/**
+ * Resolves a URL `?label=` query parameter against loaded label datasets.
+ * Accepts exact dataset id, case-insensitive id, or filename with `.csv` suffix.
+ */
+export function resolveLabelDatasetIdFromParam(
+  rawParam: string | null | undefined,
+  datasets: Map<string, ParsedLabelDataset>
+): string | null {
+  const trimmed = (rawParam || "").trim();
+  if (!trimmed) return null;
+  if (trimmed.toLowerCase() === "none") return "none";
+
+  const stripped = trimmed.replace(/\.csv$/i, "");
+  if (datasets.has(stripped)) return stripped;
+
+  const lower = stripped.toLowerCase();
+  for (const [id, ds] of datasets.entries()) {
+    if (
+      id.toLowerCase() === lower ||
+      ds.metadata.id.toLowerCase() === lower
+    ) {
+      return id;
+    }
+  }
+  return null;
 }
 
 /**

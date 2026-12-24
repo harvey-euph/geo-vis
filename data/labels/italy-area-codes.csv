@@ -1,0 +1,34 @@
+// @id: italy-area-codes
+// @nameZh: 義大利電話區碼 (01X–09X)
+// @nameEn: Italy Area Codes (01X-09X)
+// @shortBadge: 📞 義大利區碼
+// @defaultVisible: false
+// @goto: lat=42.0&lon=12.5&ratio=4.9
+// @color.default: #1e2430
+// @color.c01: #3b82f6
+// @color.c02: #ef4444
+// @color.c04: #22c55e
+// @color.c05: #facc15
+// @color.c06: #f97316
+// @color.c07: #14b8a6
+// @color.c08: #a855f7
+// @color.c09: #ec4899
+Target,Color,Label
+*,default,
+// 01X: Northwest (Piemonte, Valle d'Aosta, Liguria)
+ITA::*::Piemonte|ITA::*::Valle d'Aosta|ITA::*::Liguria,c01,"01X"
+// 02 / 03X: Lombardia (02 Milan, 03X rest of Lombardia)
+ITA::*::Lombardia,c02,"02/03X"
+// 04X: Northeast (Veneto, Trentino-Alto Adige, Friuli Venezia Giulia)
+ITA::*::Veneto|ITA::*::Trentino-Alto Adige|ITA::*::Friuli Venezia Giulia,c04,"04X"
+// 05X: Emilia-Romagna & Toscana
+ITA::*::Emilia-Romagna|ITA::*::Toscana,c05,"05X"
+// 06: Lazio (Rome)
+ITA::*::Lazio,c06,"06"
+// 07X: Umbria, Marche & Sardegna (separate label for Sardegna so it sits clearly on the island)
+ITA::*::Umbria|ITA::*::Marche,c07,"07X"
+ITA::*::Sardegna,c07,"07X"
+// 08X: Southern Peninsula (Abruzzo, Molise, Campania, Puglia, Basilicata)
+ITA::*::Abruzzo|ITA::*::Molise|ITA::*::Campania|ITA::*::Puglia|ITA::*::Basilicata,c08,"08X"
+// 09X: Calabria & Sicilia
+ITA::*::Calabria|ITA::*::Sicilia,c09,"09X"

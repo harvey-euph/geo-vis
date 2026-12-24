@@ -11,6 +11,7 @@ import {
   listLabelAnchorAdm1Groups,
 } from "@/lib/label-anchors";
 import { matchFeature } from "@/lib/target-resolver";
+import { withBasePath } from "@/lib/base-path";
 import { type FlatProjectionId, type MapMode, projectLngLat } from "@/lib/projections";
 
 export type LabelType = "text" | "image" | "badge";
@@ -316,10 +317,9 @@ function patchSvgDimensions(svgText: string): {
   aspect: number;
 } {
   // Strip <foreignObject> (e.g. Adobe Illustrator metadata stubs in bg.svg / mk.svg)
-  // because Chromium/WebKit taints Canvas whenever an SVG contains <foreignObject>,
-  // and strip <!DOCTYPE ...> declarations to avoid parser quirks in Blob SVGs.
+  // because Chromium/WebKit taints Canvas whenever an SVG contains <foreignObject>.
+  // Keep <!DOCTYPE ...> intact so SVG entity definitions (like &ns_svg; in Adobe Illustrator SVGs) still resolve!
   const sanitized = svgText
-    .replace(/<!DOCTYPE\b[^>]*>/gi, "")
     .replace(/<foreignObject\b[^>]*\/>/gi, "")
     .replace(/<foreignObject\b[^>]*>[\s\S]*?<\/foreignObject>/gi, "");
 
@@ -421,23 +421,24 @@ async function decodeSvgToImageBitmap(svgText: string): Promise<ImageBitmap> {
  * via `image/svg+xml` Blob -> Image -> Canvas -> ImageBitmap.
  */
 export function loadLabelBitmap(url: string): Promise<ImageBitmap> {
-  const existing = labelBitmapInflight.get(url);
+  const fetchUrl = withBasePath(url);
+  const existing = labelBitmapInflight.get(fetchUrl);
   if (existing) return existing;
 
   const promise = (async () => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(url, {
+      const response = await fetch(fetchUrl, {
         mode: "cors",
         credentials: "omit",
         signal: controller.signal,
       });
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status} for ${url}`);
+        throw new Error(`HTTP ${response.status} for ${fetchUrl}`);
       }
       const contentType = (response.headers.get("content-type") || "").toLowerCase();
-      const urlPath = url.split("?")[0].toLowerCase();
+      const urlPath = fetchUrl.split("?")[0].toLowerCase();
       const looksSvg =
         urlPath.endsWith(".svg") || contentType.includes("image/svg");
 
@@ -458,16 +459,17 @@ export function loadLabelBitmap(url: string): Promise<ImageBitmap> {
   })();
 
   promise.catch(() => {
-    if (labelBitmapInflight.get(url) === promise) {
-      labelBitmapInflight.delete(url);
+    if (labelBitmapInflight.get(fetchUrl) === promise) {
+      labelBitmapInflight.delete(fetchUrl);
     }
   });
-  labelBitmapInflight.set(url, promise);
+  labelBitmapInflight.set(fetchUrl, promise);
   return promise;
 }
 
 /**
  * Renders a crisp Retina-scaled text badge (pill) to ImageData for MapLibre sprite.
+ * Supports multi-line text separated by `\n`.
  */
 export function renderTextLabel(config: RegionLabelConfig): LabelImageData {
   if (typeof document === "undefined") {
@@ -475,11 +477,21 @@ export function renderTextLabel(config: RegionLabelConfig): LabelImageData {
   }
 
   const pixelRatio = 2; // Crisp High-DPI display
-  const text = config.text || config.targetId || "";
+  const rawText = config.text || config.targetId || "";
+  const lines = rawText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+  if (lines.length === 0) lines.push(rawText);
 
-  const fontSize = 11;
+  const isMultiLine = lines.length > 1;
+  const fontSize = isMultiLine ? 10 : 11;
+  const lineHeight = 13;
   const paddingX = 6;
-  const heightCss = 19;
+  const paddingY = 4;
+  const heightCss = isMultiLine
+    ? Math.round(lines.length * lineHeight + paddingY * 2)
+    : 19;
   const radius = 4;
 
   const measureCanvas = document.createElement("canvas");
@@ -489,10 +501,14 @@ export function renderTextLabel(config: RegionLabelConfig): LabelImageData {
   }
 
   measureCtx.font = `bold ${fontSize * pixelRatio}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif`;
-  const metrics = measureCtx.measureText(text);
-  const textWidth = metrics.width / pixelRatio;
+  let maxTextWidth = 0;
+  for (const line of lines) {
+    const metrics = measureCtx.measureText(line);
+    const lw = metrics.width / pixelRatio;
+    if (lw > maxTextWidth) maxTextWidth = lw;
+  }
 
-  const widthCss = Math.max(30, Math.round(textWidth + paddingX * 2));
+  const widthCss = Math.max(30, Math.round(maxTextWidth + paddingX * 2));
 
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(widthCss * pixelRatio);
@@ -541,7 +557,14 @@ export function renderTextLabel(config: RegionLabelConfig): LabelImageData {
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 1;
 
-  ctx.fillText(text, w / 2, h / 2 + 0.5);
+  if (lines.length === 1) {
+    ctx.fillText(lines[0], w / 2, h / 2 + 0.5);
+  } else {
+    const startY = paddingY + lineHeight / 2 + 0.5;
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], w / 2, startY + i * lineHeight);
+    }
+  }
 
   ctx.restore();
 
