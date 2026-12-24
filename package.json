@@ -11,7 +11,7 @@
     "nginx:status": "./scripts/nginx-cmd status",
     "lint": "next lint",
     "check:anchors": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-label-anchors.mts",
-    "package:data": "tar -czf geo-data.tar.gz -C public/data adm0.fgb metadata.json by-country",
+    "package:data": "tar -cJf geo-data.tar.xz -C public/data adm0.fgb metadata.json by-country",
     "preprocess": "node --max-old-space-size=8192 scripts/preprocess-data.mjs"
   },
   "dependencies": {
