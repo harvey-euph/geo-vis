@@ -16,3 +16,4 @@ next-env.d.ts
 public/data/*.fgb
 public/data/by-country/
 public/data/metadata.json
+geo-data.tar.gz

@@ -31,6 +31,7 @@ import { useMapSync } from "@/components/hooks/useMapSync";
 import { useKeyboardShortcuts } from "@/components/hooks/useKeyboardShortcuts";
 import { getSelectedCountryGroups } from "@/lib/capital-manager";
 import { loadAllLabelDatasets, type ParsedLabelDataset } from "@/lib/label-parser";
+import { withBasePath } from "@/lib/base-path";
 import { buildDatasetRegionFillColors } from "@/lib/label-hierarchy-resolver";
 
 import { VertexTooltip } from "@/components/VertexTooltip";
@@ -128,7 +129,9 @@ export default function GeoVisApp() {
   useEffect(() => {
     let cancelled = false;
     async function initAllLabelDatasets() {
-      const datasets = await loadAllLabelDatasets("/data/labels/index.json");
+      const datasets = await loadAllLabelDatasets(
+        withBasePath("/data/labels/index.json")
+      );
       if (cancelled) return;
       const map = new Map<string, ParsedLabelDataset>();
       for (const ds of datasets) {

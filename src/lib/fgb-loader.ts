@@ -1,6 +1,7 @@
 import { geojson as fgbGeojson } from "flatgeobuf";
 import type { Feature, MultiPolygon, Polygon } from "geojson";
 import { cleanPolygonGeometry } from "./geometry-cleaner";
+import { withBasePath } from "./base-path";
 
 export type AdmLevel = "ADM0" | "ADM1" | "ADM2";
 
@@ -77,7 +78,9 @@ async function deserializeFgbUrl(url: string): Promise<AdminFeature[]> {
 
 export async function loadMetadata(): Promise<DatasetMetadata> {
   if (metadataCache) return metadataCache;
-  const res = await fetch("/data/metadata.json", { cache: "no-cache" });
+  const res = await fetch(withBasePath("/data/metadata.json"), {
+    cache: "no-cache",
+  });
   if (!res.ok) {
     throw new Error(`Failed to load metadata.json: ${res.status}`);
   }
@@ -91,11 +94,13 @@ export async function loadAdm0Features(): Promise<AdminFeature[]> {
   if (inFlightRequests.has(key)) {
     return inFlightRequests.get(key)!;
   }
-  const promise = deserializeFgbUrl("/data/adm0.fgb").then((feats) => {
-    adm0Cache = feats;
-    inFlightRequests.delete(key);
-    return feats;
-  });
+  const promise = deserializeFgbUrl(withBasePath("/data/adm0.fgb")).then(
+    (feats) => {
+      adm0Cache = feats;
+      inFlightRequests.delete(key);
+      return feats;
+    }
+  );
   inFlightRequests.set(key, promise);
   return promise;
 }
@@ -123,7 +128,9 @@ export async function loadCountrySubdivisions(
   }
 
   const fileName = level === "ADM1" ? "adm1.fgb" : "adm2.fgb";
-  const url = `/data/by-country/${encodeURIComponent(shapeGroup)}/${fileName}`;
+  const url = withBasePath(
+    `/data/by-country/${encodeURIComponent(shapeGroup)}/${fileName}`
+  );
 
   const promise = deserializeFgbUrl(url)
     .then((feats) => {

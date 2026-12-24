@@ -574,15 +574,21 @@ export async function loadLabelDatasetFromUrl(
  * Supports either `{ "datasets": [{ "file": "flags.csv" }] }` or a string array `["flags.csv"]`.
  */
 export async function loadAllLabelDatasets(
-  manifestUrl = "/data/labels/index.json"
+  manifestUrl?: string
 ): Promise<ParsedLabelDataset[]> {
-  const baseDir = manifestUrl.slice(0, manifestUrl.lastIndexOf("/") + 1);
+  const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");
+  const resolvedManifestUrl =
+    manifestUrl || `${basePath}/data/labels/index.json`;
+  const baseDir = resolvedManifestUrl.slice(
+    0,
+    resolvedManifestUrl.lastIndexOf("/") + 1
+  );
   let entries: LabelManifestEntry[] = [];
 
   try {
-    const res = await fetch(manifestUrl, { cache: "no-cache" });
+    const res = await fetch(resolvedManifestUrl, { cache: "no-cache" });
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status} for ${manifestUrl}`);
+      throw new Error(`HTTP ${res.status} for ${resolvedManifestUrl}`);
     }
     const raw = await res.json();
     const list = Array.isArray(raw) ? raw : Array.isArray(raw?.datasets) ? raw.datasets : [];
@@ -597,15 +603,19 @@ export async function loadAllLabelDatasets(
       }
     }
   } catch (err) {
-    console.warn(`[LabelParser] Failed loading manifest ${manifestUrl}, falling back to flags.csv:`, err);
+    console.warn(`[LabelParser] Failed loading manifest ${resolvedManifestUrl}, falling back to flags.csv:`, err);
     entries = [{ file: "flags.csv", id: "flags" }];
   }
 
   const results = await Promise.all(
     entries.map(async (entry) => {
-      const url = entry.file.startsWith("/") || /^https?:\/\//i.test(entry.file)
+      const url = /^https?:\/\//i.test(entry.file)
         ? entry.file
-        : `${baseDir}${entry.file}`;
+        : entry.file.startsWith("/")
+          ? basePath && !entry.file.startsWith(`${basePath}/`)
+            ? `${basePath}${entry.file}`
+            : entry.file
+          : `${baseDir}${entry.file}`;
       try {
         return await loadLabelDatasetFromUrl(url, entry.id);
       } catch (err) {

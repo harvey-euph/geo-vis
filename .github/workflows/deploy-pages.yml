@@ -1,0 +1,77 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Default to GitHub Release `data-v1` asset on this repo; can be overridden via repository variable GEO_DATA_TARBALL_URL.
+      GEO_DATA_TARBALL_URL: ${{ vars.GEO_DATA_TARBALL_URL || format('https://github.com/{0}/releases/download/data-v1/geo-data.tar.gz', github.repository) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download preprocessed FGB data (Option A)
+        run: |
+          mkdir -p public/data
+          echo "Downloading geo data from ${GEO_DATA_TARBALL_URL} ..."
+          if ! curl -fSL --retry 3 "${GEO_DATA_TARBALL_URL}" -o /tmp/geo-data.tar.gz; then
+            echo "::error::Failed to download geo-data.tar.gz from ${GEO_DATA_TARBALL_URL}."
+            echo "::error::Please create GitHub Release tag 'data-v1' and upload geo-data.tar.gz (generated via 'npm run package:data')."
+            exit 1
+          fi
+          tar -xzf /tmp/geo-data.tar.gz -C public/data
+          rm -f /tmp/geo-data.tar.gz
+          ls -lh public/data/adm0.fgb public/data/metadata.json
+          echo "by-country count: $(ls public/data/by-country | wc -l)"
+
+      - name: Run label & anchor checks
+        run: npm run check:anchors
+
+      - name: Build static site for GitHub Pages
+        env:
+          # Project site URL: https://<owner>.github.io/<repo>/
+          # Set repository variable NEXT_PUBLIC_BASE_PATH="" if using a custom domain at root.
+          NEXT_PUBLIC_BASE_PATH: ${{ vars.NEXT_PUBLIC_BASE_PATH != '' && vars.NEXT_PUBLIC_BASE_PATH || format('/{0}', github.event.repository.name) }}
+        run: npm run build
+
+      - name: Add .nojekyll for Next.js _next assets
+        run: touch out/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
