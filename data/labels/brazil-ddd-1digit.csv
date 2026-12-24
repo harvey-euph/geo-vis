@@ -1,0 +1,35 @@
+// @id: brazil-ddd-1digit
+// @nameZh: 巴西 DDD 區碼 (首碼 1X–9X)
+// @nameEn: Brazil DDD (1st Digit 1X-9X)
+// @shortBadge: 📞 巴西 DDD 1X-9X
+// @defaultVisible: false
+// @color.default: #1e2430
+// @color.ddd1x: #ef4444
+// @color.ddd2x: #f97316
+// @color.ddd3x: #facc15
+// @color.ddd4x: #22c55e
+// @color.ddd5x: #0ea5e9
+// @color.ddd6x: #6366f1
+// @color.ddd7x: #c026d3
+// @color.ddd8x: #f59e0b
+// @color.ddd9x: #14b8a6
+Target,Color,Label
+*,default,
+// 1X: São Paulo (11–19)
+BRA::Sao Paulo,ddd1x,"1X"
+// 2X: Rio de Janeiro (21/22/24) + Espírito Santo (27/28)
+BRA::Rio de Jeneiro|BRA::Espirito Santo,ddd2x,"2X"
+// 3X: Minas Gerais (31–35, 37–38)
+BRA::Minas Gerais,ddd3x,"3X"
+// 4X: Paraná (41–46) + Santa Catarina (47–49)
+BRA::Parana|BRA::Santa Catarina,ddd4x,"4X"
+// 5X: Rio Grande do Sul (51, 53–55)
+BRA::Rio Grande do Sul,ddd5x,"5X"
+// 6X: Center-West + Tocantins + Acre + Rondônia (61–69)
+BRA::Distrito Federal|BRA::Goias|BRA::Tocantins|BRA::Mato Grosso|BRA::Mato Grosso do Sul|BRA::Acre|BRA::Rondonia,ddd6x,"6X"
+// 7X: Bahia (71, 73–75, 77) + Sergipe (79)
+BRA::Bahia|BRA::Sergipe,ddd7x,"7X"
+// 8X: Northeast (81–89)
+BRA::Pernambuco|BRA::Alagoas|BRA::Paraiba|BRA::Rio Granda do Norte|BRA::Ceara|BRA::Piaui,ddd8x,"8X"
+// 9X: North + Maranhão (91–99)
+BRA::Para|BRA::Amazonas|BRA::Roraima|BRA::Amapa|BRA::Maranhao,ddd9x,"9X"

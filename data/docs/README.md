@@ -7,3 +7,4 @@
 - [driving-side.md](./driving-side.md) — 全球左右行駛方向（對應 `data/labels/driving-side.csv`）的殖民歷史脈絡、著名換邊事件年表與最容易搞錯的陷阱區域。
 - [soil-color.md](./soil-color.md) — 全球常見土壤顏色（對應 `data/labels/soil-color.csv`）的土壤學分類依據、Munsell 色系對照、11 大國 ADM1 區域拆解與全球指標地貌記錄。
 - [koppen-climate.md](./koppen-climate.md) — 全球柯本—蓋格氣候分類（對應 `data/labels/koppen-climate.csv`）的分類定義、Peel/Beck 標準色系對照、11 大國 ADM1 區域拆解與全球代表氣候事實。
+- [eu-blue-strip-plates.md](./eu-blue-strip-plates.md) — 類歐盟左側藍邊車牌（對應 `data/labels/eu-blue-strip-plates.csv`）的 3 層分類、歐洲以外與海外省陷阱，以及常見反例對照。

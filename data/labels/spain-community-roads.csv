@@ -1,0 +1,32 @@
+// @id: spain-community-roads
+// @nameZh: 西班牙自治區公路代號
+// @nameEn: Spain Community Roads
+// @shortBadge: 🛣️ 西班牙自治區路碼
+// @defaultVisible: false
+// @color.default: #1e2430
+// @color.none: #5a6370
+// @color.teal: #45b7b0
+// @color.yellow: #f2cb46
+// @color.green: #94c96b
+// @color.pink: #e091c5
+// @color.coral: #eb8f6d
+Target,Color,Label
+*,default,
+// Default grey for Autonomous Communities / Cities without a Community Road code
+// (País Vasco/Euskadi, Illes Balears, Canarias, Ceuta, Melilla)
+ESP::*,none,
+// Autonomous Communities with Community Road prefixes
+ESP::Galicia,teal,"AG"
+ESP::Principado de Asturias,yellow,"AS"
+ESP::Cantabria,green,"CA/S"
+ESP::Comunidad Foral de Navarra,green,"NA"
+ESP::La Rioja,teal,"LR"
+ESP::Aragón,yellow,"A"
+ESP::Cataluña/Catalunya,pink,"C"
+ESP::Castilla y León,pink,"CL"
+ESP::Comunidad de Madrid,coral,"M"
+ESP::Extremadura,yellow,"EX"
+ESP::Castilla-La Mancha,green,"CM"
+ESP::Comunitat Valenciana,teal,"CV"
+ESP::Región de Murcia,yellow,"RM/MU"
+ESP::Andalucía,coral,"A"

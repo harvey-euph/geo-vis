@@ -172,6 +172,33 @@ function alignFeaturesForUnion(
   );
 }
 
+const dissolvedGeometryCache = new Map<string, MultiPolygon | Polygon>();
+
+function snapFeaturesForFastUnion(
+  features: AdminFeature[]
+): polygonClipping.Geom[] {
+  const geoms: polygonClipping.Geom[] = [];
+  for (const f of features) {
+    if (!f || !f.geometry) continue;
+    const polys =
+      f.geometry.type === "Polygon"
+        ? [f.geometry.coordinates]
+        : f.geometry.coordinates;
+    geoms.push(
+      polys.map((poly) =>
+        poly.map((ring) => {
+          const snapped = snapRing(ring);
+          if (snapped.length > 0) {
+            snapped[snapped.length - 1] = snapped[0];
+          }
+          return snapped;
+        })
+      )
+    );
+  }
+  return geoms;
+}
+
 /**
  * Perform geometric union (dissolve) of multiple AdminFeature geometries,
  * eliminating shared internal borders.
@@ -182,8 +209,25 @@ export function computeDissolvedGeometry(
   if (features.length === 0) return undefined;
   if (features.length === 1) return features[0].geometry;
 
+  const cacheKey = features
+    .map((f) => f.properties?.shapeID || "")
+    .sort()
+    .join("|");
+  if (cacheKey) {
+    const cached = dissolvedGeometryCache.get(cacheKey);
+    if (cached) return cached;
+  }
+
   try {
-    const geoms = alignFeaturesForUnion(features);
+    // Use fast 1e-4 vertex snapping for ADM2 or large polygon batches (avoids O(V^2)
+    // T-junction alignment and preserves small municipalities); keep full T-junction
+    // alignment for small ADM0/ADM1 unions where coarse coastlines may have survey gaps.
+    const isLargeOrAdm2 =
+      features.length > 15 ||
+      features[0]?.properties?.shapeType === "ADM2";
+    const geoms = isLargeOrAdm2
+      ? snapFeaturesForFastUnion(features)
+      : alignFeaturesForUnion(features);
     if (geoms.length === 0) return undefined;
     const [first, ...rest] = geoms;
     const unioned = polygonClipping.union(first, ...rest);
@@ -193,16 +237,21 @@ export function computeDissolvedGeometry(
       poly.filter((ring, idx) => idx === 0 || ringUnsignedArea(ring) > 0.002)
     );
 
-    if (cleaned.length === 1) {
-      return {
-        type: "Polygon",
-        coordinates: cleaned[0],
-      };
+    const result: MultiPolygon | Polygon =
+      cleaned.length === 1
+        ? {
+            type: "Polygon",
+            coordinates: cleaned[0],
+          }
+        : {
+            type: "MultiPolygon",
+            coordinates: cleaned,
+          };
+
+    if (cacheKey) {
+      dissolvedGeometryCache.set(cacheKey, result);
     }
-    return {
-      type: "MultiPolygon",
-      coordinates: cleaned,
-    };
+    return result;
   } catch (err) {
     console.warn("Polygon union fallback to MultiPolygon:", err);
     const allPolys: number[][][][] = [];

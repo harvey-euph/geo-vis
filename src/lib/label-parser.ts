@@ -37,6 +37,7 @@ export interface LabelDatasetMetadata {
   nameEn: string;
   shortBadge: string;
   imageSize?: number;
+  imageAspect?: number;
   textColor?: string;
   bgColor?: string;
   borderColor?: string;
@@ -400,6 +401,8 @@ export function parseLabelCsv(
         const val = match[2].trim();
         if (key === "imageSize" || key === "iconSize") {
           metadata[key] = parseFloat(val) || 1.0;
+        } else if (key === "imageAspect" || key === "iconAspect") {
+          metadata.imageAspect = parseFloat(val) || undefined;
         } else {
           metadata[key] = val;
         }

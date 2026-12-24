@@ -1,0 +1,37 @@
+// @id: eu-members
+// @nameZh: 歐盟成員國
+// @nameEn: European Union Member States
+// @shortBadge: 🇪🇺 歐盟成員國
+// @defaultVisible: false
+// @color.default: #1e2430
+// @color.eu: #2563eb
+Target,Color,Label
+*,default,
+// 27 European Union Member States
+AUT,eu,
+BEL,eu,
+BGR,eu,
+HRV,eu,
+CYP,eu,
+CZE,eu,
+DNK,eu,
+EST,eu,
+FIN,eu,
+FRA,eu,
+DEU,eu,
+GRC,eu,
+HUN,eu,
+IRL,eu,
+ITA,eu,
+LVA,eu,
+LTU,eu,
+LUX,eu,
+MLT,eu,
+NLD,eu,
+POL,eu,
+PRT,eu,
+ROU,eu,
+SVK,eu,
+SVN,eu,
+ESP,eu,
+SWE,eu,

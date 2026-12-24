@@ -42,6 +42,8 @@ export interface RegionLabelConfig {
   borderColor?: string;
   /** Size scale for image/icon in CSS pixels (default: 20) */
   iconSize?: number;
+  /** Slot aspect ratio (width / height) for image sprites (default: 1.5 for flags; 1.0 for square icons) */
+  iconAspect?: number;
   /** Numeric placement priority for symbol collision detection (smaller number = placed first / higher priority) */
   sortKey?: number;
 }
@@ -269,26 +271,36 @@ const IMAGE_SLOT_PAD_CSS = 2;
 const labelImageInflight = new Map<string, Promise<LabelImageData>>();
 const labelBitmapInflight = new Map<string, Promise<ImageBitmap>>();
 
-export function getImageLabelPixelSize(iconSize?: number): {
+export function getImageLabelPixelSize(
+  iconSize?: number,
+  iconAspect?: number
+): {
   width: number;
   height: number;
 } {
   const cssH = iconSize || 20;
-  const cssW = Math.round(cssH * IMAGE_SLOT_ASPECT);
+  const aspect =
+    iconAspect && Number.isFinite(iconAspect) && iconAspect > 0
+      ? iconAspect
+      : IMAGE_SLOT_ASPECT;
+  const cssW = Math.round(cssH * aspect);
   return {
     width: Math.round((cssW + IMAGE_SLOT_PAD_CSS * 2) * LABEL_PIXEL_RATIO),
     height: Math.round((cssH + IMAGE_SLOT_PAD_CSS * 2) * LABEL_PIXEL_RATIO),
   };
 }
 
-function imageSlotInnerPx(iconSize?: number): {
+function imageSlotInnerPx(
+  iconSize?: number,
+  iconAspect?: number
+): {
   pad: number;
   innerW: number;
   innerH: number;
   width: number;
   height: number;
 } {
-  const { width, height } = getImageLabelPixelSize(iconSize);
+  const { width, height } = getImageLabelPixelSize(iconSize, iconAspect);
   const pad = IMAGE_SLOT_PAD_CSS * LABEL_PIXEL_RATIO;
   return {
     pad,
@@ -299,8 +311,114 @@ function imageSlotInnerPx(iconSize?: number): {
   };
 }
 
+function patchSvgDimensions(svgText: string): {
+  patched: string;
+  aspect: number;
+} {
+  // Strip <foreignObject> (e.g. Adobe Illustrator metadata stubs in bg.svg / mk.svg)
+  // because Chromium/WebKit taints Canvas whenever an SVG contains <foreignObject>,
+  // and strip <!DOCTYPE ...> declarations to avoid parser quirks in Blob SVGs.
+  const sanitized = svgText
+    .replace(/<!DOCTYPE\b[^>]*>/gi, "")
+    .replace(/<foreignObject\b[^>]*\/>/gi, "")
+    .replace(/<foreignObject\b[^>]*>[\s\S]*?<\/foreignObject>/gi, "");
+
+  const openTagMatch = sanitized.match(/<svg\b[^>]*>/i);
+  if (!openTagMatch) return { patched: sanitized, aspect: 1 };
+  const openTag = openTagMatch[0];
+
+  const vbMatch = openTag.match(/(?<=\s)viewBox\s*=\s*["']([^"']+)["']/i);
+  let vbW = 0;
+  let vbH = 0;
+  if (vbMatch) {
+    const nums = vbMatch[1]
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    if (nums.length === 4 && nums[2] > 0 && nums[3] > 0) {
+      vbW = nums[2];
+      vbH = nums[3];
+    }
+  }
+
+  // Anchor to whitespace so `stroke-width="..."` is never misread as `width="..."`
+  const wMatch = openTag.match(/(?<=\s)width\s*=\s*["']([\d.]+)(?:px)?["']/i);
+  const hMatch = openTag.match(/(?<=\s)height\s*=\s*["']([\d.]+)(?:px)?["']/i);
+  const attrW = wMatch ? parseFloat(wMatch[1]) : 0;
+  const attrH = hMatch ? parseFloat(hMatch[1]) : 0;
+
+  const baseW = vbW > 0 ? vbW : attrW > 0 ? attrW : 128;
+  const baseH = vbH > 0 ? vbH : attrH > 0 ? attrH : 128;
+  const aspect = baseW / baseH || 1;
+
+  // Ensure root <svg> has explicit pixel width/height and viewBox for crisp rasterization
+  let newTag = openTag;
+  const targetMax = 128;
+  const targetW = aspect >= 1 ? targetMax : Math.max(1, Math.round(targetMax * aspect));
+  const targetH = aspect >= 1 ? Math.max(1, Math.round(targetMax / aspect)) : targetMax;
+
+  if (!vbMatch && attrW > 0 && attrH > 0) {
+    newTag = newTag.replace(/>$/, ` viewBox="0 0 ${attrW} ${attrH}">`);
+  }
+  if (/(?<=\s)width\s*=/i.test(newTag)) {
+    newTag = newTag.replace(/(?<=\s)width\s*=\s*["'][^"']*["']/i, `width="${targetW}"`);
+  } else {
+    newTag = newTag.replace(/>$/, ` width="${targetW}">`);
+  }
+  if (/(?<=\s)height\s*=/i.test(newTag)) {
+    newTag = newTag.replace(/(?<=\s)height\s*=\s*["'][^"']*["']/i, `height="${targetH}"`);
+  } else {
+    newTag = newTag.replace(/>$/, ` height="${targetH}">`);
+  }
+
+  return {
+    patched:
+      sanitized.slice(0, openTagMatch.index!) +
+      newTag +
+      sanitized.slice(openTagMatch.index! + openTag.length),
+    aspect,
+  };
+}
+
+async function decodeSvgToImageBitmap(svgText: string): Promise<ImageBitmap> {
+  const { patched, aspect } = patchSvgDimensions(svgText);
+  const svgBlob = new Blob([patched], { type: "image/svg+xml;charset=utf-8" });
+  const objUrl = URL.createObjectURL(svgBlob);
+
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.decoding = "async";
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Failed to decode SVG image"));
+      el.src = objUrl;
+    });
+
+    const targetMax = 128;
+    const natW = img.naturalWidth || 0;
+    const natH = img.naturalHeight || 0;
+    const effAspect = natW > 0 && natH > 0 ? natW / natH : aspect;
+    const w = effAspect >= 1 ? targetMax : Math.max(1, Math.round(targetMax * effAspect));
+    const h = effAspect >= 1 ? Math.max(1, Math.round(targetMax / effAspect)) : targetMax;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("2D context unavailable for SVG rasterization");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, w, h);
+    return await createImageBitmap(canvas);
+  } finally {
+    URL.revokeObjectURL(objUrl);
+  }
+}
+
 /**
- * One in-flight decode per URL. `createImageBitmap` decodes off the main thread.
+ * One in-flight decode per URL. `createImageBitmap` decodes raster images off the main thread,
+ * while SVGs (including `raw.githubusercontent.com` served as `text/plain`) are safely rasterized
+ * via `image/svg+xml` Blob -> Image -> Canvas -> ImageBitmap.
  */
 export function loadLabelBitmap(url: string): Promise<ImageBitmap> {
   const existing = labelBitmapInflight.get(url);
@@ -318,7 +436,21 @@ export function loadLabelBitmap(url: string): Promise<ImageBitmap> {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status} for ${url}`);
       }
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      const urlPath = url.split("?")[0].toLowerCase();
+      const looksSvg =
+        urlPath.endsWith(".svg") || contentType.includes("image/svg");
+
+      if (looksSvg) {
+        const svgText = await response.text();
+        return await decodeSvgToImageBitmap(svgText);
+      }
+
       const blob = await response.blob();
+      if (blob.type.toLowerCase().includes("svg")) {
+        const svgText = await blob.text();
+        return await decodeSvgToImageBitmap(svgText);
+      }
       return await createImageBitmap(blob);
     } finally {
       clearTimeout(timer);
@@ -513,21 +645,36 @@ function drawContainedBitmap(
   ctx.drawImage(bitmap, x, y, w, h);
   ctx.restore();
 
-  // Crisp subtle outer dark rim + inner light hairline so flag boundaries pop clearly on any country tint
-  ctx.strokeStyle = "rgba(15, 23, 42, 0.78)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x - 0.5, y - 0.5, Math.max(0, w + 1), Math.max(0, h + 1));
+  // Only draw rectangular flag rim when all 4 corners are opaque (rectangular flags);
+  // skip the box for shaped/transparent icons (e.g. triangular/diamond road signs).
+  let isOpaqueRect = true;
+  if (w > 4 && h > 4) {
+    const c1 = ctx.getImageData(x + 1, y + 1, 1, 1).data[3];
+    const c2 = ctx.getImageData(x + w - 2, y + 1, 1, 1).data[3];
+    const c3 = ctx.getImageData(x + 1, y + h - 2, 1, 1).data[3];
+    const c4 = ctx.getImageData(x + w - 2, y + h - 2, 1, 1).data[3];
+    isOpaqueRect = c1 >= 200 && c2 >= 200 && c3 >= 200 && c4 >= 200;
+  }
 
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
+  if (isOpaqueRect) {
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.78)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - 0.5, y - 0.5, Math.max(0, w + 1), Math.max(0, h + 1));
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
+  }
 }
 
 /**
  * Synchronous stand-in painted at the exact pixel size of the finished flag.
  */
 export function renderImagePlaceholder(config: RegionLabelConfig): LabelImageData {
-  const { width, height, pad, innerW, innerH } = imageSlotInnerPx(config.iconSize);
+  const { width, height, pad, innerW, innerH } = imageSlotInnerPx(
+    config.iconSize,
+    config.iconAspect
+  );
   const surface = createSpriteCanvas(width, height);
   if (!surface) {
     return { width: 1, height: 1, data: new Uint8ClampedArray(4) };
@@ -560,7 +707,10 @@ export function renderImagePlaceholder(config: RegionLabelConfig): LabelImageDat
 export async function renderImageLabel(
   config: RegionLabelConfig
 ): Promise<LabelImageData> {
-  const { width, height, pad, innerW, innerH } = imageSlotInnerPx(config.iconSize);
+  const { width, height, pad, innerW, innerH } = imageSlotInnerPx(
+    config.iconSize,
+    config.iconAspect
+  );
   if (!config.imageUrl || typeof document === "undefined") {
     return renderImagePlaceholder(config);
   }

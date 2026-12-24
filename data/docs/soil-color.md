@@ -1,6 +1,6 @@
 # 全球常見土壤顏色依據與地理事實記錄 (Soil Color Facts)
 
-> 對應資料集：`data/labels/soil-color.csv`（共 525 筆：11 個大國 337 個 ADM1 + 其餘全球 188 個 ADM0）
+> 對應資料集：`data/labels/soil-color.csv`（涵蓋 15 個大國／狹長國 ADM1 細分 + 其餘全球 184 個 ADM0）
 
 ---
 
@@ -42,7 +42,7 @@
 
 ---
 
-## 3. 11 個大國 ADM1 土壤分布事實
+## 3. 15 個大國／狹長國 ADM1 土壤分布事實
 
 ### 1. 美國 (`USA`, 56 ADM1)
 - **東南紅黏土帶（Red Clay / Ultisols）**：`Georgia`（著名的 Georgia Red Clay）、`Alabama`、`South Carolina`、`North Carolina`、`Mississippi`、`Oklahoma`（二疊紀紅色頁岩／砂岩形成顯著紅土）；鄰近 `Virginia`、`Tennessee`、`Arkansas`、`Texas` 偏紅褐／赭紅。
@@ -108,6 +108,27 @@
 ### 11. 哈薩克 (`KAZ`, 16 ADM1)
 - **北部黑土糧倉**：`North Kazakhstan`、`Kostanay`、`Akmola`、`Astana` 為歐亞黑土草原帶延伸。
 - **中西部荒漠與裡海低地**：`Atyrau`、`Mangystau`、`Kyzylorda` 為淺黃沙漠砂土；`Karaganda`、`Aktobe`、`West Kazakhstan`、`Jambyl` 為灰白乾旱荒漠草原；`South Kazakhstan` 具風積黃土特徵。
+
+### 12. 智利 (`CHL`, 16 ADM1，使用 `CHL::*` 展開)
+- **北部阿塔卡馬沙漠**：`Arica y Parinacota`、`Tarapacá`、`Antofagasta` 為極端乾旱灰白鹽鹼荒漠 (`arid_pale`)；`Atacama`、`Coquimbo` 偏紅橘乾旱沙土 (`desert_orange`)。
+- **中部地中海谷地**：`Valparaíso`、`Santiago`、`O'Higgins`、`Maule`、`Ñuble`、`Biobío` 為暖褐地中海土壤 (`warm_brown`)。
+- **中南部火山湖區**：`La Araucanía`、`Los Ríos`、`Los Lagos` 分布智利極具代表性的 **Trumao 火山黑褐土 (`dark_volcanic`)**。
+- **極南巴塔哥尼亞**：`Aysén` 偏寒濕灰化土 (`podzol_grey`)，`Magallanes` 為亞南極苔原凍土 (`tundra`)。
+
+### 13. 印尼 (`IDN`, 34 ADM1，使用 `IDN::*` 展開)
+- **環太平洋火山弧**：爪哇全島、峇里、蘇門答臘火山帶、北蘇拉威西、北摩鹿加為極肥沃 **火山黑褐土 (`dark_volcanic`)**。
+- **古陸塊紅土帶**：加里曼丹（婆羅洲 5 省）、巴布亞（2 省）、廖內與邦加勿里洞屬於非火山古老地盾，以貧瘠高淋溶 **熱帶磚紅壤 (`red_laterite`)** 為主。
+- **東努沙登加拉與蘇拉威西南部**：乾季明顯且多石灰岩母質，偏赭紅土 (`red_ochre`)。
+
+### 14. 日本 (`JPN`, 47 ADM1，使用 `JPN::*` 展開)
+- **全國火山灰土基底**：北海道、東北、關東、中部與九州廣泛覆蓋 **黑ボク土 (`dark_volcanic`)**。
+- **非火山近畿／中國／四國**：大阪、京都、兵庫、奈良、和歌山、滋賀、岡山、廣島、山口與四國四縣以 **溫帶森林棕壤 (`brown_forest`)** 為主。
+- **沖繩特例**：`Okinawa Prefecture` 以亞熱帶酸性紅土「國頭マージ」(`red_laterite`) 著稱。
+
+### 15. 秘魯 (`PER`, 26 ADM1，使用 `PER::*` 展開)
+- **沿海沙漠帶 (Costa)**：`Tumbes` 至 `Ica` 呈淺黃海岸沙漠砂土 (`desert_sand`)，南部 `Arequipa`、`Moquegua`、`Tacna` 與高原 `Puno` 偏灰白乾旱荒漠 (`arid_pale`)。
+- **安地斯山區 (Sierra)**：中部高原各省為山地暖褐土 (`warm_brown`)。
+- **亞馬遜雨林帶 (Selva)**：`Loreto`、`Ucayali`、`Madre de Dios` 呈典型熱帶紅土 (`red_laterite`)，`San Martín`、`Amazonas` 偏赭紅土 (`red_ochre`)。
 
 ---
 

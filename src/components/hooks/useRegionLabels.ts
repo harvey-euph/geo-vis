@@ -178,37 +178,29 @@ export function useRegionLabels({
         rawFeaturesById,
         unionGroups,
         countryMetaMap,
-        imgSize
+        imgSize,
+        activeLabelDataset.metadata.imageAspect
       );
 
       csvConfigs.push(...built);
 
-      // Track all features and countries covered by the CSV label
+      // Track all features and countries covered by the final resolved CSV labels
+      // (after wildcard expansion and bottom-row-wins overrides)
+      const activeUnionIds = new Set<string>();
       for (const cfg of built) {
-        if (cfg.targetId) coveredFeatureIds.add(cfg.targetId);
+        if (cfg.targetId) {
+          coveredFeatureIds.add(cfg.targetId);
+          if (cfg.targetId.startsWith("union-")) {
+            activeUnionIds.add(cfg.targetId);
+          }
+        }
         if (cfg.shapeGroup && cfg.level === "ADM0") {
           coveredCountries.add(cfg.shapeGroup);
         }
       }
 
-      // Track atomic targets and union groups ONLY for rows that actually display a floating label
-      for (const item of activeLabelDataset.items) {
-        if (!item.labelDef) continue;
-        for (const spec of item.atomicTargets) {
-          const norm = spec.trim().toUpperCase();
-          if (!norm.includes("::")) {
-            coveredCountries.add(norm);
-          }
-        }
-      }
-
-      const labeledUnionIds = new Set(
-        activeLabelDataset.items
-          .filter((item) => item.labelDef !== null)
-          .map((item) => `union-${item.id}`)
-      );
       for (const ug of unionGroups) {
-        if (labeledUnionIds.has(ug.id)) {
+        if (activeUnionIds.has(ug.id)) {
           for (const mId of ug.memberIds) {
             coveredFeatureIds.add(mId);
           }

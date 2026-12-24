@@ -1,6 +1,6 @@
 # 全球柯本—蓋格氣候分類依據與事實記錄 (Köppen–Geiger Climate Facts)
 
-> 對應資料集：`data/labels/koppen-climate.csv`（共 525 筆：11 個大國 337 個 ADM1 + 其餘全球 188 個 ADM0；含底色與簡短 Köppen 代碼懸浮標籤）
+> 對應資料集：`data/labels/koppen-climate.csv`（涵蓋 15 個大國／狹長國 ADM1 細分 + 其餘全球 184 個 ADM0；含底色與簡短 Köppen 代碼懸浮標籤）
 
 ---
 
@@ -41,7 +41,7 @@
 
 ---
 
-## 3. 11 個大國 ADM1 氣候分布事實
+## 3. 15 個大國／狹長國 ADM1 氣候分布事實
 
 ### 1. 美國 (`USA`, 56 ADM1)
 - **東南副熱帶濕潤 (`Cfa`)**：`Florida`、`Georgia`、`Alabama`、`Mississippi`、`Louisiana`、`South Carolina`、`North Carolina`、`Tennessee`、`Arkansas`、`Virginia`、`Kentucky`、`Oklahoma`、`Texas`、`Maryland`、`Delaware`、`DC`。
@@ -104,6 +104,27 @@
 - 北部糧倉（`North Kazakhstan`、`Kostanay`、`Akmola`、`Astana`、`Pavlodar`、`East Kazakhstan`）：`Dfb` 溫帶大陸性。
 - 中部與西北部（`Karaganda`、`Aktobe`、`West Kazakhstan`、`Almaty Region`、`South Kazakhstan`、`Jambyl`）：`BSk` 溫帶半乾旱草原。
 - 裡海與鹹海盆地（`Atyrau`、`Mangystau`、`Kyzylorda`）：`BWk` 溫帶冷沙漠。
+
+### 12. 智利 (`CHL`, 16 ADM1，使用 `CHL::*` 展開)
+- **北部阿塔卡馬沙漠**：`Arica y Parinacota`、`Tarapacá`、`Antofagasta`、`Atacama` 為溫帶冷沙漠 (`BWk`)，`Coquimbo` 過渡為半乾旱 (`BSk`)。
+- **中部地中海型 (`Csa`)**：`Valparaíso`、`Santiago`、`O'Higgins`、`Maule`、`Ñuble`、`Biobío`。
+- **中南部溫帶海洋 (`Cfb`)**：`La Araucanía`、`Los Ríos`、`Los Lagos`、`Aysén`。
+- **極南端苔原 (`ET`)**：`Magallanes`。
+
+### 13. 印尼 (`IDN`, 34 ADM1，使用 `IDN::*` 展開)
+- **赤道雨林基底 (`Af`)**：蘇門答臘、加里曼丹、巴布亞、摩鹿加與蘇拉威西中北部。
+- **季風帶 (`Am`)**：爪哇全島（萬丹、雅加達、西／中／東爪哇、日惹）、峇里與蘇拉威西南部／東南部。
+- **乾季明顯之小巽他群島 (`Aw`)**：`West Nusa Tenggara`、`East Nusa Tenggara`。
+
+### 14. 日本 (`JPN`, 47 ADM1，使用 `JPN::*` 展開)
+- **副熱帶濕潤基底 (`Cfa`)**：本州大部、四國、九州。
+- **豪雪寒溫帶大陸性 (`Dfb`)**：`Hokkaido`、`Aomori`、`Iwate`、`Akita`、`Yamagata`、`Nagano`。
+- **熱帶島嶼 (`Af`)**：`Okinawa Prefecture`。
+
+### 15. 秘魯 (`PER`, 26 ADM1，使用 `PER::*` 展開)
+- **沿海沙漠 (`BWh` / `BWk` / `BSh`)**：秘魯涼流造成極端乾燥海岸（`Piura` 至 `Ica` 為 `BWh`，`Arequipa`／`Moquegua`／`Tacna` 為 `BWk`，最北 `Tumbes` 為 `BSh`）。
+- **安地斯高原 (`Cwb` / `ET`)**：中部山地各省屬副熱帶高原 (`Cwb`)，的喀喀湖所在 `Puno` 屬高寒苔原 (`ET`)。
+- **亞馬遜雨林 (`Af`)**：`Loreto`、`Ucayali`、`Madre de Dios`、`San Martín`、`Amazonas`。
 
 ---
 

@@ -393,7 +393,17 @@ KHM,aw,Aw
 CMR,am,Am
 CAF,aw,Aw
 TCD,bwh,BWh
-CHL,bwk,BWk
+CHL::*,csa,Csa
+CHL::RegiÃ³n de Arica y Parinacota,bwk,BWk
+CHL::RegiÃ³n de TarapacÃ¡,bwk,BWk
+CHL::RegiÃ³n de Antofagasta,bwk,BWk
+CHL::RegiÃ³n de Atacama,bwk,BWk
+CHL::RegiÃ³n de Coquimbo,bsk,BSk
+CHL::RegiÃ³n de La AraucanÃ­a,cfb,Cfb
+CHL::RegiÃ³n de Los RÃ­os,cfb,Cfb
+CHL::RegiÃ³n de Los Lagos,cfb,Cfb
+CHL::RegiÃ³n de AysÃ©n del Gral.IbaÃ±ez del Campo,cfb,Cfb
+CHL::RegiÃ³n de Magallanes y AntÃ¡rtica Chilena,et,ET
 COL,af,Af
 COM,af,Af
 COD,af,Af
@@ -434,14 +444,32 @@ HTI,aw,Aw
 HND,aw,Aw
 HUN,dfb,Dfb
 ISL,et,ET
-IDN,af,Af
+IDN::*,af,Af
+IDN::Banten,am,Am
+IDN::Jakarta Special Capital Region,am,Am
+IDN::West Java,am,Am
+IDN::Central Java,am,Am
+IDN::Special Region of Yogyakarta,am,Am
+IDN::East Java,am,Am
+IDN::Bali,am,Am
+IDN::South Sulawesi,am,Am
+IDN::Southeast Sulawesi,am,Am
+IDN::West Nusa Tenggara,aw,Aw
+IDN::East Nusa Tenggara,aw,Aw
 IRN,bsk,BSk
 IRQ,bwh,BWh
 IRL,cfb,Cfb
 ISR,csa,Csa
 ITA,csa,Csa
 JAM,aw,Aw
-JPN,cfa,Cfa
+JPN::*,cfa,Cfa
+JPN::Hokkaido,dfb,Dfb
+JPN::Aomori,dfb,Dfb
+JPN::Iwate,dfb,Dfb
+JPN::Akita,dfb,Dfb
+JPN::Yamagata,dfb,Dfb
+JPN::Nagano,dfb,Dfb
+JPN::Okinawa Prefecture,af,Af
 JOR,bwh,BWh
 KEN,bsh,BSh
 KIR,af,Af
@@ -491,7 +519,24 @@ PLW,af,Af
 PAN,am,Am
 PNG,af,Af
 PRY,cfa,Cfa
-PER,bwh,BWh
+PER::*,cwb,Cwb
+PER::Puno,et,ET
+PER::Tumbes,bsh,BSh
+PER::Piura,bwh,BWh
+PER::Lambayeque,bwh,BWh
+PER::La Libertad,bwh,BWh
+PER::Lima,bwh,BWh
+PER::El Callao,bwh,BWh
+PER::Municipalidad Metropolitana de Lima,bwh,BWh
+PER::Ica,bwh,BWh
+PER::Arequipa,bwk,BWk
+PER::Moquegua,bwk,BWk
+PER::Tacna,bwk,BWk
+PER::Loreto,af,Af
+PER::Ucayali,af,Af
+PER::Madre de Dios,af,Af
+PER::San Martín,af,Af
+PER::Amazonas,af,Af
 PHL,am,Am
 POL,dfb,Dfb
 PRT,csa,Csa

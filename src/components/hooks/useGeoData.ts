@@ -846,14 +846,18 @@ export function useGeoData({
   }, [adm0Features, subdivisionFeatures, activeRawFeatures, hierarchyVersion]);
 
   // Union groups defined in the active label dataset (e.g. A|B or (A|B)||(C|D))
+  // Bottom-row-wins: if a later row defines a union covering the same members, it replaces the earlier union.
   const datasetUnionGroups = useMemo((): RegionUnionGroup[] => {
     if (!showRegionLabels || !activeLabelDataset) return [];
-    const groups: RegionUnionGroup[] = [];
+    const bySignature = new Map<string, RegionUnionGroup>();
     for (const item of activeLabelDataset.items) {
       const grp = resolveAstToUnionGroup(item, rawFeaturesById, countryMetaMap);
-      if (grp) groups.push(grp);
+      if (grp) {
+        const sig = [...grp.memberIds].sort().join("|");
+        bySignature.set(sig, grp);
+      }
     }
-    return groups;
+    return Array.from(bySignature.values());
   }, [
     showRegionLabels,
     activeLabelDataset,

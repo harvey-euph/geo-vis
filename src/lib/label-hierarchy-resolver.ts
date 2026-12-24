@@ -40,7 +40,106 @@ import {
   computeCombinedBbox,
   computeDissolvedGeometry,
 } from "./union-engine";
-import { matchCountry, matchFeature, TARGET_ALIASES } from "./target-resolver";
+import { matchCountry, matchFeature, normalizeKey, TARGET_ALIASES } from "./target-resolver";
+
+interface FeatureLookupIndex {
+  byId: Map<string, AdminFeature>;
+  byLowerName: Map<string, AdminFeature>;
+  byNormName: Map<string, AdminFeature>;
+}
+
+const featureLookupCache = new WeakMap<AdminFeature[], FeatureLookupIndex>();
+
+function getFeatureLookupIndex(features: AdminFeature[]): FeatureLookupIndex {
+  let idx = featureLookupCache.get(features);
+  if (idx) return idx;
+  const byId = new Map<string, AdminFeature>();
+  const byLowerName = new Map<string, AdminFeature>();
+  const byNormName = new Map<string, AdminFeature>();
+  for (const f of features) {
+    const sid = f.properties.shapeID;
+    const sname = f.properties.shapeName || "";
+    if (sid) {
+      byId.set(sid, f);
+      byId.set(sid.toLowerCase(), f);
+    }
+    if (sname) {
+      const lower = sname.toLowerCase();
+      if (!byLowerName.has(lower)) byLowerName.set(lower, f);
+      const norm = normalizeKey(sname);
+      if (norm && !byNormName.has(norm)) byNormName.set(norm, f);
+    }
+  }
+  idx = { byId, byLowerName, byNormName };
+  featureLookupCache.set(features, idx);
+  return idx;
+}
+
+function fastMatchFeature(
+  query: string,
+  features: AdminFeature[]
+): AdminFeature | null {
+  if (!query || features.length === 0) return null;
+  const qTrim = query.trim();
+  const qLower = qTrim.toLowerCase();
+  const idx = getFeatureLookupIndex(features);
+
+  const exactId = idx.byId.get(qTrim) || idx.byId.get(qLower);
+  if (exactId) return exactId;
+
+  const qSpaces = qTrim.replace(/_+/g, " ").toLowerCase();
+  const byName = idx.byLowerName.get(qSpaces) || idx.byLowerName.get(qLower);
+  if (byName) return byName;
+
+  const qNorm = normalizeKey(qTrim);
+  if (qNorm) {
+    const byNorm = idx.byNormName.get(qNorm);
+    if (byNorm) return byNorm;
+  }
+
+  return matchFeature(query, features);
+}
+
+function fastMatchCountry(
+  query: string,
+  countryMetaMap: Map<string, CountryMeta>,
+  allCountries: CountryMeta[]
+): CountryMeta | null {
+  if (!query) return null;
+  const direct = countryMetaMap.get(query.trim().toUpperCase());
+  if (direct) return direct;
+  return matchCountry(query, allCountries);
+}
+
+function fastMatchAdm2(
+  countryGroup: string,
+  adm1Spec: string,
+  adm2Spec: string
+): AdminFeature | null {
+  const hierarchy = getCachedCountryHierarchy(countryGroup);
+  if (!hierarchy || hierarchy.adm2Features.length === 0) return null;
+
+  // 1. O(1) exact shapeID match across country ADM2 (unambiguous across states)
+  const qTrim = adm2Spec.trim();
+  const allAdm2Idx = getFeatureLookupIndex(hierarchy.adm2Features);
+  const byId = allAdm2Idx.byId.get(qTrim) || allAdm2Idx.byId.get(qTrim.toLowerCase());
+  if (byId) return byId;
+
+  // 2. If ADM1 is specified (not '*'), scope name matching to that ADM1's children
+  if (adm1Spec && adm1Spec !== "*") {
+    const adm1 = fastMatchFeature(adm1Spec, hierarchy.adm1Features);
+    if (adm1) {
+      const scoped = hierarchy.adm1ToAdm2.get(adm1.properties.shapeID);
+      if (scoped && scoped.length > 0) {
+        const hit = fastMatchFeature(adm2Spec, scoped);
+        if (hit) return hit;
+      }
+    }
+  }
+
+  // 3. Country-wide ADM2 fallback
+  return fastMatchFeature(adm2Spec, hierarchy.adm2Features);
+}
 
 export interface TargetHierarchyConstraints {
   /** Countries that must remain as a single ADM0 feature (no subdivision drilldown) */
@@ -74,6 +173,10 @@ export function normalizeTargetSpec(spec: string): string {
 
 /**
  * Parses target level and country shapeGroup from an atomic target spec.
+ * Supports wildcards:
+ * - `*` (all ADM0 countries)
+ * - `[ADM0]::*` (all ADM1 subdivisions of ADM0)
+ * - `[ADM0]::[ADM1]::*` or `[ADM0]::*::*` (ADM2 subdivisions of ADM0/ADM1)
  */
 export function getTargetSpecLevel(
   spec: string,
@@ -82,32 +185,52 @@ export function getTargetSpecLevel(
   countryCode: string | null;
   level: AdmLevel;
   parts: string[];
+  isWildcardCountry: boolean;
 } {
   const norm = normalizeTargetSpec(spec);
   const parts = norm.split("::").map((p) => p.trim());
-  if (parts.length === 0) {
-    return { countryCode: null, level: "ADM0", parts: [] };
+  if (parts.length === 0 || !parts[0]) {
+    return {
+      countryCode: null,
+      level: "ADM0",
+      parts: [],
+      isWildcardCountry: false,
+    };
   }
 
-  // Find country
-  const cMeta = matchCountry(parts[0], Array.from(countryMetaMap.values()));
+  const level: AdmLevel =
+    parts.length === 1 ? "ADM0" : parts.length === 2 ? "ADM1" : "ADM2";
+
+  if (parts[0] === "*") {
+    return {
+      countryCode: "*",
+      level,
+      parts,
+      isWildcardCountry: true,
+    };
+  }
+
+  // Find country (O(1) fast path for ISO3 shapeGroup codes like BRA, ESP, USA)
+  const directMeta = countryMetaMap.get(parts[0].toUpperCase());
+  const cMeta =
+    directMeta || matchCountry(parts[0], Array.from(countryMetaMap.values()));
   const countryCode = cMeta ? cMeta.shapeGroup : parts[0].toUpperCase();
 
-  if (parts.length === 1) {
-    return { countryCode, level: "ADM0", parts };
-  } else if (parts.length === 2) {
-    return { countryCode, level: "ADM1", parts };
-  } else {
-    return { countryCode, level: "ADM2", parts };
-  }
+  return {
+    countryCode,
+    level,
+    parts,
+    isWildcardCountry: false,
+  };
 }
 
 /**
- * Computes hierarchy view enforcement constraints for all active label targets in viewport:
- * 1. If Target is ADM0: country must be collapsed to ADM0 ("取消展開，將 Target 視為一體")
- * 2. If Target is ADM1: country must be expanded to ADM1 ("強制展開母區域，將 Target 顯示出來")
- *    and that ADM1 must not expand to ADM2 ("取消展開，將 Target 視為一體")
- * 3. If Target is ADM2: country and ADM1 must expand to ADM2 ("強制展開母區域，將 Target 顯示出來")
+ * Computes hierarchy view enforcement constraints for all active label targets.
+ * Uses bottom-row-wins semantics: rows appearing later in the CSV override earlier rows.
+ * Supports `*` wildcards:
+ * - `*` sets all countries to ADM0 (can be overridden below by `[ADM0]::*` or `[ADM0]::[ADM1]`).
+ * - `[ADM0]::*` or `[ADM0]::[ADM1]` expands that country to ADM1.
+ * - `[ADM0]::[ADM1]::*` or `[ADM0]::[ADM1]::[ADM2]` expands that country to ADM2.
  */
 export function computeTargetHierarchyConstraints(
   dataset: ParsedLabelDataset | null,
@@ -132,49 +255,64 @@ export function computeTargetHierarchyConstraints(
     countryMetaMap.set(c.shapeGroup, c);
   }
 
+  // Bottom-row-wins level map per country (ADM0 / ADM1 / ADM2)
+  const countryLevel = new Map<string, AdmLevel>();
+
   for (const item of dataset.items) {
     const atomicList = item.atomicTargets;
 
     for (const spec of atomicList) {
-      const { countryCode, level, parts } = getTargetSpecLevel(
-        spec,
-        countryMetaMap
-      );
+      const { countryCode, level, parts, isWildcardCountry } =
+        getTargetSpecLevel(spec, countryMetaMap);
       if (!countryCode) continue;
+
+      const hasExplicitSubdivision = spec.includes("::");
+
+      if (isWildcardCountry) {
+        // Bare `*` (or `*::*`): applies to every country in metadata (later rows can override)
+        for (const c of metadata.countries) {
+          countryLevel.set(c.shapeGroup, level);
+        }
+        continue;
+      }
 
       const cMeta = countryMetaMap.get(countryCode);
       if (!cMeta) continue;
 
-      const hasExplicitSubdivision = spec.includes("::");
-
-      // Global hierarchy constraint rules apply to all targets in the dataset:
       if (level === "ADM0") {
-        enforcedAdm0Countries.add(countryCode);
+        countryLevel.set(countryCode, "ADM0");
       } else if (level === "ADM1") {
         if (hasExplicitSubdivision) {
-          enforcedAdm1Countries.add(countryCode);
+          countryLevel.set(countryCode, "ADM1");
+          if (parts[1] && parts[1] !== "*") {
+            enforcedAdm1Kept.add(parts[1].toLowerCase());
+          }
         } else {
-          // Top-level alias without '::' (e.g. HKG or PRI): do not expand parent country
-          enforcedAdm0Countries.add(countryCode);
-        }
-        if (parts[1]) {
-          enforcedAdm1Kept.add(parts[1].toLowerCase());
+          // Top-level alias without '::' (e.g. HKG or PRI): do not expand parent country,
+          // and do not downgrade parent if an explicit ADM1/ADM2 row was already set.
+          if (!countryLevel.has(countryCode)) {
+            countryLevel.set(countryCode, "ADM0");
+          }
         }
       } else if (level === "ADM2") {
         if (hasExplicitSubdivision) {
-          enforcedAdm2Countries.add(countryCode);
-          enforcedAdm1Countries.add(countryCode);
-        } else {
-          enforcedAdm0Countries.add(countryCode);
+          countryLevel.set(countryCode, "ADM2");
+        } else if (!countryLevel.has(countryCode)) {
+          countryLevel.set(countryCode, "ADM0");
         }
       }
     }
   }
 
-  // Rule 1: An ADM0 constraint takes absolute precedence for keeping a whole country unified ("將 Target 視為一體")
-  for (const c of enforcedAdm0Countries) {
-    enforcedAdm1Countries.delete(c);
-    enforcedAdm2Countries.delete(c);
+  for (const [code, lvl] of countryLevel.entries()) {
+    if (lvl === "ADM0") {
+      enforcedAdm0Countries.add(code);
+    } else if (lvl === "ADM1") {
+      enforcedAdm1Countries.add(code);
+    } else if (lvl === "ADM2") {
+      enforcedAdm2Countries.add(code);
+      enforcedAdm1Countries.add(code);
+    }
   }
 
   return {
@@ -201,11 +339,14 @@ export function resolveAstToUnionGroup(
 
   const atomicTargets = item.atomicTargets;
   const matchedFeatures: AdminFeature[] = [];
+  const allCountries = Array.from(countryMetaMap.values());
 
   for (const spec of atomicTargets) {
     const norm = normalizeTargetSpec(spec);
     const parts = norm.split("::").map((p) => p.trim());
-    const country = matchCountry(parts[0], Array.from(countryMetaMap.values()));
+    if (parts.length === 0 || !parts[0] || parts[0] === "*") continue;
+
+    const country = fastMatchCountry(parts[0], countryMetaMap, allCountries);
     if (!country) continue;
 
     if (parts.length === 1) {
@@ -215,12 +356,29 @@ export function resolveAstToUnionGroup(
     } else {
       // ADM1 or ADM2
       const hierarchy = getCachedCountryHierarchy(country.shapeGroup);
-      if (hierarchy) {
-        if (parts.length === 2) {
-          const adm1 = matchFeature(parts[1], hierarchy.adm1Features);
-          if (adm1) matchedFeatures.push(adm1);
+      const adm1Feats =
+        hierarchy?.adm1Features ||
+        getCachedCountrySubdivisions(country.shapeGroup, "ADM1");
+      if (parts.length === 2 && adm1Feats) {
+        if (parts[1] === "*") {
+          matchedFeatures.push(...adm1Feats);
         } else {
-          const adm2 = matchFeature(parts[2], hierarchy.adm2Features);
+          const adm1 = fastMatchFeature(parts[1], adm1Feats);
+          if (adm1) matchedFeatures.push(adm1);
+        }
+      } else if (parts.length >= 3 && hierarchy) {
+        if (parts[2] === "*") {
+          if (parts[1] === "*") {
+            matchedFeatures.push(...hierarchy.adm2Features);
+          } else {
+            const adm1 = fastMatchFeature(parts[1], hierarchy.adm1Features);
+            if (adm1) {
+              const children = hierarchy.adm1ToAdm2.get(adm1.properties.shapeID);
+              if (children) matchedFeatures.push(...children);
+            }
+          }
+        } else {
+          const adm2 = fastMatchAdm2(country.shapeGroup, parts[1], parts[2]);
           if (adm2) matchedFeatures.push(adm2);
         }
       }
@@ -281,11 +439,35 @@ export function resolveAstToUnionGroup(
 }
 
 /**
- * Resolves region polygon fill colors from a parsed CSV dataset.
- * Keyed by:
- * - unionGroup.id (for union targets)
- * - feature shapeID (for ADM0 / ADM1 / ADM2 single targets)
- * - country shapeGroup (for pure ADM0 targets only, so territory aliases like HKG do not overwrite parent ADM0 fill)
+ * Helper to fetch cached ADM1 features for a country from either full hierarchy or ADM1-only cache.
+ */
+function getAdm1FeaturesForCountry(shapeGroup: string): AdminFeature[] | null {
+  return (
+    getCachedCountryHierarchy(shapeGroup)?.adm1Features ||
+    getCachedCountrySubdivisions(shapeGroup, "ADM1") ||
+    null
+  );
+}
+
+/**
+ * Helper to fetch cached ADM2 features for a country (optionally scoped to a specific ADM1 name).
+ */
+function getAdm2FeaturesForCountry(
+  shapeGroup: string,
+  adm1Spec: string
+): AdminFeature[] {
+  const hierarchy = getCachedCountryHierarchy(shapeGroup);
+  if (!hierarchy) return [];
+  if (adm1Spec === "*") return hierarchy.adm2Features;
+  const adm1 = fastMatchFeature(adm1Spec, hierarchy.adm1Features);
+  if (!adm1) return [];
+  return hierarchy.adm1ToAdm2.get(adm1.properties.shapeID) || [];
+}
+
+/**
+ * Resolves region polygon fill colors from a parsed CSV dataset using bottom-row-wins semantics.
+ * Later rows in `items` overwrite earlier rows for the same region.
+ * Supports `*` wildcards (`*`, `[ADM0]::*`, `[ADM0]::[ADM1]::*`, `[ADM0]::*::*`).
  */
 export function buildDatasetRegionFillColors(
   items: ParsedLabelItem[],
@@ -312,11 +494,35 @@ export function buildDatasetRegionFillColors(
     const upperTarget = item.rawTarget.trim().toUpperCase();
     const norm = normalizeTargetSpec(item.rawTarget);
     const parts = norm.split("::").map((p) => p.trim());
-    const country = matchCountry(parts[0], allCountries);
+    if (parts.length === 0 || !parts[0]) continue;
+
+    // 1. Bare `*` wildcard: apply fill color to all ADM0 countries
+    if (parts[0] === "*") {
+      if (parts.length === 1) {
+        for (const c of allCountries) {
+          colorMap.set(c.shapeID, item.fillColor);
+          colorMap.set(c.shapeGroup, item.fillColor);
+        }
+      } else if (parts.length === 2 && parts[1] === "*") {
+        for (const c of allCountries) {
+          colorMap.set(c.shapeID, item.fillColor);
+          colorMap.set(c.shapeGroup, item.fillColor);
+          const adm1Feats = getAdm1FeaturesForCountry(c.shapeGroup);
+          if (adm1Feats) {
+            for (const f of adm1Feats) {
+              colorMap.set(f.properties.shapeID, item.fillColor);
+            }
+          }
+        }
+      }
+      continue;
+    }
+
+    const country = fastMatchCountry(parts[0], countryMetaMap, allCountries);
     if (!country) continue;
 
+    // 2. Pure ADM0 target (e.g. `TWN`, `USA`)
     if (parts.length === 1) {
-      // Pure ADM0 target: color the country polygon (skip if it's a non-ADM0 territory pin)
       const pinned = getLabelAnchorCoord(upperTarget);
       const isNonAdm0TerritoryPin =
         Boolean(pinned) && upperTarget !== country.shapeGroup;
@@ -327,21 +533,39 @@ export function buildDatasetRegionFillColors(
       continue;
     }
 
-    // Subdivision target (ADM1 or ADM2, including aliases like HKG -> CHN::Hong Kong):
-    // only color the specific matched subdivision feature when loaded, never overwrite parent ADM0!
-    const hierarchy = getCachedCountryHierarchy(country.shapeGroup);
-    const adm1Feats =
-      hierarchy?.adm1Features ||
-      getCachedCountrySubdivisions(country.shapeGroup, "ADM1");
+    // 3. ADM1 wildcard (`[ADM0]::*`)
+    if (parts.length === 2 && parts[1] === "*") {
+      // Also set country-level fallback while adm1.fgb is loading
+      colorMap.set(country.shapeID, item.fillColor);
+      colorMap.set(country.shapeGroup, item.fillColor);
+      const adm1Feats = getAdm1FeaturesForCountry(country.shapeGroup);
+      if (adm1Feats) {
+        for (const f of adm1Feats) {
+          colorMap.set(f.properties.shapeID, item.fillColor);
+        }
+      }
+      continue;
+    }
 
-    const targetFeature =
-      parts.length === 2
-        ? adm1Feats
-          ? matchFeature(parts[1], adm1Feats)
-          : null
-        : hierarchy
-          ? matchFeature(parts[2], hierarchy.adm2Features)
-          : null;
+    // 4. ADM2 wildcard (`[ADM0]::[ADM1]::*` or `[ADM0]::*::*`)
+    if (parts.length >= 3 && parts[2] === "*") {
+      const adm2Feats = getAdm2FeaturesForCountry(country.shapeGroup, parts[1]);
+      for (const f of adm2Feats) {
+        colorMap.set(f.properties.shapeID, item.fillColor);
+      }
+      continue;
+    }
+
+    // 5. Concrete subdivision target (ADM1 or ADM2, including aliases like HKG -> CHN::Hong Kong)
+    let targetFeature: AdminFeature | null = null;
+    if (parts.length === 2) {
+      const adm1Feats = getAdm1FeaturesForCountry(country.shapeGroup);
+      if (adm1Feats) {
+        targetFeature = fastMatchFeature(parts[1], adm1Feats);
+      }
+    } else {
+      targetFeature = fastMatchAdm2(country.shapeGroup, parts[1], parts[2]);
+    }
 
     if (targetFeature) {
       colorMap.set(targetFeature.properties.shapeID, item.fillColor);
@@ -352,35 +576,67 @@ export function buildDatasetRegionFillColors(
 }
 
 /**
- * Builds active RegionLabelConfig list from parsed label dataset items in the viewport.
+ * Builds active RegionLabelConfig list from parsed label dataset items using bottom-row-wins semantics.
+ * Later rows targeting the same region override earlier rows (including clearing a floating label when
+ * the later row leaves its Label column empty). Supports `*` wildcards.
  */
 export function buildDatasetLabelConfigs(
   items: ParsedLabelItem[],
   rawFeaturesById: Map<string, AdminFeature>,
   unionGroups: RegionUnionGroup[],
   countryMetaMap: Map<string, CountryMeta>,
-  datasetImageSize = 22
+  datasetImageSize = 22,
+  datasetImageAspect?: number
 ): RegionLabelConfig[] {
-  const configs: RegionLabelConfig[] = [];
+  const configsByKey = new Map<string, RegionLabelConfig | null>();
   const unionMap = new Map<string, RegionUnionGroup>();
   for (const ug of unionGroups) {
     unionMap.set(ug.id, ug);
   }
+  const allCountries = Array.from(countryMetaMap.values());
+
+  const makeFeatureLabelConfig = (
+    item: ParsedLabelItem,
+    id: string,
+    targetId: string,
+    shapeGroup: string,
+    level: AdmLevel,
+    center: [number, number],
+    shapeName: string,
+    bbox: [number, number, number, number]
+  ): RegionLabelConfig | null => {
+    if (!item.labelDef) return null;
+    if (center[0] === 0 && center[1] === 0) return null;
+    return {
+      id,
+      targetId,
+      level,
+      center,
+      type: item.labelDef.type,
+      text: item.labelDef.text || item.labelDef.alt || shapeName,
+      imageUrl: item.labelDef.imageUrl,
+      shapeGroup,
+      shapeName,
+      iconSize: datasetImageSize,
+      iconAspect: datasetImageAspect,
+      sortKey: computeLabelSortKey(level, true, bbox),
+    };
+  };
 
   for (const item of items) {
-    // Label column is optional: skip floating sprite creation for color-only rows
-    if (!item.labelDef) continue;
-
     const unionGroup = unionMap.get(`union-${item.id}`);
 
     if (unionGroup) {
-      // 1. Label anchored to union group centroid
+      if (!item.labelDef) {
+        configsByKey.set(unionGroup.id, null);
+        continue;
+      }
+
       let center: [number, number] = [0, 0];
       if (unionGroup.dissolvedGeometry) {
         center = computeGeometryCentroid(unionGroup.dissolvedGeometry) ?? [0, 0];
       }
       if (center[0] === 0 && center[1] === 0) {
-        // Fallback to combined bbox center
         const present = unionGroup.memberIds
           .map((id) => rawFeaturesById.get(id))
           .filter((x): x is AdminFeature => Boolean(x));
@@ -391,7 +647,7 @@ export function buildDatasetLabelConfigs(
       }
 
       if (center[0] !== 0 || center[1] !== 0) {
-        configs.push({
+        configsByKey.set(unionGroup.id, {
           id: `label-union-${item.id}`,
           targetId: unionGroup.id,
           level: unionGroup.admLevel,
@@ -402,18 +658,112 @@ export function buildDatasetLabelConfigs(
           shapeGroup: unionGroup.shapeGroups.join(", "),
           shapeName: unionGroup.name,
           iconSize: datasetImageSize,
+          iconAspect: datasetImageAspect,
           sortKey: 50,
         });
       }
       continue;
     }
 
-    // 2. Single target label
     const norm = normalizeTargetSpec(item.rawTarget);
     const parts = norm.split("::").map((p) => p.trim());
-    const country = matchCountry(parts[0], Array.from(countryMetaMap.values()));
+    if (parts.length === 0 || !parts[0]) continue;
+
+    // 1. Bare `*` wildcard (all non-numeric ADM0 countries)
+    if (parts[0] === "*" && parts.length === 1) {
+      for (const c of allCountries) {
+        if (/^\d+$/.test(c.shapeGroup)) continue;
+        if (!item.labelDef) {
+          configsByKey.set(c.shapeID, null);
+          continue;
+        }
+        const feat =
+          rawFeaturesById.get(c.shapeID) ||
+          rawFeaturesById.get(c.shapeGroup) ||
+          null;
+        let center: [number, number] = feat
+          ? computeFeatureCentroid(feat)
+          : [0, 0];
+        if (center[0] === 0 && center[1] === 0 && c.bbox) {
+          center = [(c.bbox[0] + c.bbox[2]) / 2, (c.bbox[1] + c.bbox[3]) / 2];
+        }
+        const bbox = COUNTRY_PRIMARY_FIT_BBOX[c.shapeGroup] || c.bbox;
+        const cfg = makeFeatureLabelConfig(
+          item,
+          `label-item-${item.id}::${c.shapeID}`,
+          c.shapeID,
+          c.shapeGroup,
+          "ADM0",
+          center,
+          c.shapeName,
+          bbox
+        );
+        configsByKey.set(c.shapeID, cfg);
+      }
+      continue;
+    }
+
+    const country = fastMatchCountry(parts[0], countryMetaMap, allCountries);
     if (!country) continue;
 
+    // 2. ADM1 wildcard (`[ADM0]::*`)
+    if (parts.length === 2 && parts[1] === "*") {
+      // Expanding to ADM1 supersedes any earlier ADM0 label on this country
+      configsByKey.set(country.shapeID, null);
+      const adm1Feats = getAdm1FeaturesForCountry(country.shapeGroup);
+      if (adm1Feats) {
+        for (const f of adm1Feats) {
+          const sid = f.properties.shapeID;
+          if (!item.labelDef) {
+            configsByKey.set(sid, null);
+            continue;
+          }
+          const center = computeFeatureCentroid(f);
+          const bbox = computeFeatureBbox(f);
+          const cfg = makeFeatureLabelConfig(
+            item,
+            `label-item-${item.id}::${sid}`,
+            sid,
+            f.properties.shapeGroup || country.shapeGroup,
+            "ADM1",
+            center,
+            f.properties.shapeName || sid,
+            bbox
+          );
+          configsByKey.set(sid, cfg);
+        }
+      }
+      continue;
+    }
+
+    // 3. ADM2 wildcard (`[ADM0]::[ADM1]::*` or `[ADM0]::*::*`)
+    if (parts.length >= 3 && parts[2] === "*") {
+      configsByKey.set(country.shapeID, null);
+      const adm2Feats = getAdm2FeaturesForCountry(country.shapeGroup, parts[1]);
+      for (const f of adm2Feats) {
+        const sid = f.properties.shapeID;
+        if (!item.labelDef) {
+          configsByKey.set(sid, null);
+          continue;
+        }
+        const center = computeFeatureCentroid(f);
+        const bbox = computeFeatureBbox(f);
+        const cfg = makeFeatureLabelConfig(
+          item,
+          `label-item-${item.id}::${sid}`,
+          sid,
+          f.properties.shapeGroup || country.shapeGroup,
+          "ADM2",
+          center,
+          f.properties.shapeName || sid,
+          bbox
+        );
+        configsByKey.set(sid, cfg);
+      }
+      continue;
+    }
+
+    // 4. Concrete single target (ADM0, ADM1, ADM2, or territory pin like HKG)
     let targetFeature: AdminFeature | null = null;
     let level: AdmLevel = "ADM0";
 
@@ -423,34 +773,45 @@ export function buildDatasetLabelConfigs(
         rawFeaturesById.get(country.shapeGroup) ||
         null;
       level = "ADM0";
-    } else {
-      const hierarchy = getCachedCountryHierarchy(country.shapeGroup);
-      if (parts.length === 2) {
-        const adm1Feats =
-          hierarchy?.adm1Features ||
-          getCachedCountrySubdivisions(country.shapeGroup, "ADM1");
-        if (adm1Feats) {
-          targetFeature = matchFeature(parts[1], adm1Feats);
-          level = "ADM1";
-        }
-      } else if (hierarchy) {
-        targetFeature = matchFeature(parts[2], hierarchy.adm2Features);
-        level = "ADM2";
+    } else if (parts.length === 2) {
+      const adm1Feats = getAdm1FeaturesForCountry(country.shapeGroup);
+      if (adm1Feats) {
+        targetFeature = fastMatchFeature(parts[1], adm1Feats);
+        level = "ADM1";
       }
+    } else {
+      targetFeature = fastMatchAdm2(country.shapeGroup, parts[1], parts[2]);
+      level = "ADM2";
+    }
+
+    const upperTarget = item.rawTarget.trim().toUpperCase();
+    const pinned = getLabelAnchorCoord(upperTarget);
+    const territoryPin = Boolean(pinned) && upperTarget !== country.shapeGroup;
+
+    // For explicit subdivision targets (ADM1/ADM2) without a coordinate territory pin,
+    // wait until the subdivision feature is loaded rather than falling back to parent country ADM0.
+    if (parts.length >= 2 && !targetFeature && !territoryPin) {
+      continue;
+    }
+
+    const targetId = territoryPin
+      ? upperTarget
+      : (targetFeature?.properties.shapeID || country.shapeID);
+
+    // If this later row has an empty Label, clear any earlier row's floating label on this exact target
+    if (!item.labelDef) {
+      if (parts.length === 1 || targetFeature || territoryPin) {
+        configsByKey.set(targetId, null);
+      }
+      continue;
     }
 
     let center: [number, number] = [0, 0];
-    const upperTarget = item.rawTarget.trim().toUpperCase();
-    // A coordinate anchor on a code that is not this ADM0 (HKG -> Hong Kong)
-    // keeps that code as the label id. An ADM0 coordinate (GRL) only sets the point.
-    const pinned = getLabelAnchorCoord(upperTarget);
-    const territoryPin = Boolean(pinned) && upperTarget !== country.shapeGroup;
     if (pinned) {
       center = pinned;
     } else if (targetFeature) {
       center = computeFeatureCentroid(targetFeature);
     }
-    // Fallback to country bbox center if targetFeature geometry is not yet present
     if (center[0] === 0 && center[1] === 0 && country.bbox) {
       center = [
         (country.bbox[0] + country.bbox[2]) / 2,
@@ -463,37 +824,35 @@ export function buildDatasetLabelConfigs(
       const featBbox = computeFeatureBbox(targetFeature);
       if (featBbox) bbox = featBbox;
     }
-    const sortKey = computeLabelSortKey(level, true, bbox);
 
     if (center[0] !== 0 || center[1] !== 0) {
-      const targetId = territoryPin
-        ? upperTarget
-        : (targetFeature?.properties.shapeID || country.shapeID);
       const shapeGroup = territoryPin
         ? upperTarget
         : (targetFeature?.properties.shapeGroup || country.shapeGroup);
 
-      configs.push({
-        id: `label-item-${item.id}`,
+      // If an explicit ADM1/ADM2 target is specified, clear any earlier ADM0 wildcard label on its parent country
+      if (item.rawTarget.includes("::")) {
+        configsByKey.set(country.shapeID, null);
+      }
+
+      const cfg = makeFeatureLabelConfig(
+        item,
+        `label-item-${item.id}`,
         targetId,
+        shapeGroup,
         level,
         center,
-        type: item.labelDef.type,
-        text:
-          item.labelDef.text ||
-          item.labelDef.alt ||
-          targetFeature?.properties.shapeName ||
-          country.shapeName,
-        imageUrl: item.labelDef.imageUrl,
-        shapeGroup,
-        shapeName:
-          targetFeature?.properties.shapeName || country.shapeName,
-        iconSize: datasetImageSize,
-        sortKey,
-      });
+        targetFeature?.properties.shapeName || country.shapeName,
+        bbox
+      );
+      configsByKey.set(targetId, cfg);
     }
   }
 
+  const configs: RegionLabelConfig[] = [];
+  for (const cfg of configsByKey.values()) {
+    if (cfg) configs.push(cfg);
+  }
   return configs;
 }
 

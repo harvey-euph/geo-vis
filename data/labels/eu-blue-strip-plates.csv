@@ -1,0 +1,63 @@
+// @id: eu-blue-strip-plates
+// @nameZh: 類歐盟左側藍邊車牌
+// @nameEn: EU-Style Left Blue Strip License Plates
+// @shortBadge: 🚗 左側藍邊車牌
+// @defaultVisible: false
+// @color.default: #1e2430
+// @color.eu_official: #2563eb
+// @color.non_eu_standard: #06b6d4
+// @color.partial_optional: #f59e0b
+Target,Color,Label
+*,default,
+// 1. Official EU Member States (27) — standard EU blue Euroband on left
+// (FRA also covers overseas departments: French Guiana, Réunion, Martinique, Guadeloupe, Mayotte)
+AUT,eu_official,
+BEL,eu_official,
+BGR,eu_official,
+HRV,eu_official,
+CYP,eu_official,
+CZE,eu_official,
+DNK,eu_official,
+EST,eu_official,
+FIN,eu_official,
+FRA,eu_official,
+DEU,eu_official,
+GRC,eu_official,
+HUN,eu_official,
+IRL,eu_official,
+ITA,eu_official,
+LVA,eu_official,
+LTU,eu_official,
+LUX,eu_official,
+MLT,eu_official,
+NLD,eu_official,
+POL,eu_official,
+PRT,eu_official,
+ROU,eu_official,
+SVK,eu_official,
+SVN,eu_official,
+ESP,eu_official,
+SWE,eu_official,
+// 2. Non-EU Standard Left Blue Strip — Europe & Caucasus (10)
+NOR,non_eu_standard,
+ALB,non_eu_standard,
+BIH,non_eu_standard,
+SRB,non_eu_standard,
+MNE,non_eu_standard,
+MKD,non_eu_standard,
+XKX,non_eu_standard,
+MDA,non_eu_standard,
+TUR,non_eu_standard,
+GEO,non_eu_standard,
+// 3. Non-EU Standard Left Blue Strip — Outside Europe (Middle East & Caribbean) (4)
+ISR,non_eu_standard,
+LBN,non_eu_standard,
+IRN,non_eu_standard,
+CUB,non_eu_standard,
+// 4. Partial / Newer / Optional Left Blue Strip (4)
+// GBR (pre-Brexit / optional UK blue band), UKR (2015+ solid blue left band),
+// KOR (2020+ optional reflective KOR blue strip), SEN (2019+ white plate with SN blue strip)
+GBR,partial_optional,
+UKR,partial_optional,
+KOR,partial_optional,
+SEN,partial_optional,

@@ -1,0 +1,81 @@
+// @id: spain-provincial-roads
+// @nameZh: 西班牙省道代號
+// @nameEn: Spain Provincial Roads
+// @shortBadge: 🛣️ 西班牙省道路碼
+// @defaultVisible: false
+// @color.default: #1e2430
+// @color.none: #5a6370
+// @color.teal: #45b7b0
+// @color.yellow: #f2cb46
+// @color.green: #94c96b
+// @color.pink: #e091c5
+// @color.coral: #eb8f6d
+Target,Color,Label
+*,default,
+// Default grey for Ceuta & Melilla (no provincial road codes)
+ESP::*::*,none,
+// Galicia
+ESP::*::Coruna,teal,"AC/DP"
+ESP::*::Lugo,yellow,"LU/LU-P"
+ESP::*::Pontevedra,coral,"EP/PO"
+ESP::*::Ourense,pink,"OU"
+// Asturias & Cantabria
+ESP::*::Asturias,coral,"AS"
+ESP::*::Cantabria,green,"CA/S"
+// País Vasco / Euskadi
+ESP::*::Bizkaia,teal,"BI"
+ESP::*::Gipuzkoa,green,"GI"
+ESP::*::Alava,coral,"A"
+// Navarra & La Rioja
+ESP::*::Navarra,pink,"NA"
+"ESP::*::Rioja, La",yellow,"LR"
+// Aragón
+ESP::*::Huesca,teal,"HU/HU-V"
+ESP::*::Zaragoza,green,"CV/CHE"
+ESP::*::Teruel,coral,"TE/TE-V"
+// Cataluña / Catalunya
+ESP::*::Lleida,yellow,"LL/LV/LP"
+ESP::*::Girona,green,"GI/GIV/GIP"
+ESP::*::Barcelona,coral,"B/BV/BP"
+ESP::*::Tarragona,pink,"T/TV/TP"
+// Castilla y León
+ESP::*::Leon,teal,"LE"
+ESP::*::Palencia,coral,"P/PP"
+ESP::*::Burgos,pink,"BU/BU-P/BU-V"
+ESP::*::Zamora,green,"ZA/ZA-P"
+ESP::*::Valladolid,yellow,"VA/VP"
+ESP::*::Soria,teal,"SO/SO-P"
+ESP::*::Segovia,green,"SG/SG-V/SG/P"
+ESP::*::Salamanca,teal,"SA"
+ESP::*::Avila,pink,"AV/AV-P"
+// Comunidad de Madrid
+ESP::*::Madrid,coral,"M"
+// Extremadura
+ESP::*::Caceres,coral,"CC"
+ESP::*::Badajoz,yellow,"BA"
+// Castilla-La Mancha
+ESP::*::Guadalajara,pink,"GU"
+ESP::*::Toledo,green,"TO"
+ESP::*::Cuenca,yellow,"CUV"
+ESP::*::Ciudad Real,teal,"CR"
+ESP::*::Albacete,pink,"AB"
+// Comunitat Valenciana
+ESP::*::Castellon,teal,"CV"
+ESP::*::Valencia,teal,"CV"
+ESP::*::Alicante,teal,"CV"
+// Región de Murcia
+ESP::*::Murcia,yellow,"RM/MU"
+// Andalucía
+ESP::*::Huelva,teal,"HU/HF/HV"
+ESP::*::Sevilla,pink,"SE"
+ESP::*::Cordoba,coral,"CO/CP/CV"
+ESP::*::Jaen,green,"JA/JV/JF"
+ESP::*::Cadiz,green,"CA"
+ESP::*::Malaga,yellow,"MA"
+ESP::*::Granada,teal,"GR"
+ESP::*::Almeria,green,"AL/ALP"
+// Illes Balears (Mallorca: Ma, Menorca: Me, Eivissa/Formentera: EI/PM/PMV)
+"ESP::*::Balears, Illes",yellow,"Ma/Me/EI/PM/PMV"
+// Canarias (Tenerife/La Palma/La Gomera/El Hierro & Gran Canaria/Fuerteventura/Lanzarote)
+ESP::*::Santa Cruz de Tenerife,teal,"TF/LP/GM/CV/HI"
+"ESP::*::Palmas, Las",yellow,"GC/FV/LZ"

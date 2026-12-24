@@ -1,0 +1,55 @@
+// @id: europe-crossing-signs
+// @nameZh: 歐洲人行道告示牌
+// @nameEn: Europe Pedestrian Crossing Signs
+// @shortBadge: 🚸 歐洲行人標誌
+// @defaultVisible: false
+// @imageSize: 1.05
+// @imageAspect: 1.0
+// @color.default: #1e2430
+// @color.europe: #2d4466
+Target,Color,Label
+*,default,
+AND,europe,![AND](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/ad.svg)
+ALB,europe,![ALB](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/al.svg)
+AUT,europe,![AUT](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/at.svg)
+BIH,europe,![BIH](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/ba.svg)
+BEL,europe,![BEL](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/be.svg)
+BGR,europe,![BGR](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/bg.svg)
+BLR,europe,![BLR](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/by.svg)
+CHE,europe,![CHE](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/ch.svg)
+CYP,europe,![CYP](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/cy.svg)
+CZE,europe,![CZE](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/cz.svg)
+DEU,europe,![DEU](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/de.svg)
+DNK,europe,![DNK](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/dk.svg)
+EST,europe,![EST](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/ee.svg)
+ESP,europe,![ESP](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/es.svg)
+FIN,europe,![FIN](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/fi.svg)
+FRA,europe,![FRA](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/fr.svg)
+GBR,europe,![GBR](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/gb.svg)
+GRC,europe,![GRC](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/gr.svg)
+HRV,europe,![HRV](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/hr.svg)
+HUN,europe,![HUN](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/hu.svg)
+IRL,europe,![IRL](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/ie.svg)
+ISL,europe,![ISL](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/is.svg)
+ITA,europe,![ITA](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/it.svg)
+KAZ,europe,![KAZ](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/kz.svg)
+LTU,europe,![LTU](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/lt.svg)
+LUX,europe,![LUX](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/lu.svg)
+LVA,europe,![LVA](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/lv.svg)
+MDA,europe,![MDA](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/md.svg)
+MNE,europe,![MNE](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/me.svg)
+MKD,europe,![MKD](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/mk.svg)
+MLT,europe,![MLT](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/mt.svg)
+NLD,europe,![NLD](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/nl.svg)
+NOR,europe,![NOR](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/no.svg)
+POL,europe,![POL](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/pl.svg)
+PRT,europe,![PRT](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/pt.svg)
+ROU,europe,![ROU](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/ro.svg)
+SRB,europe,![SRB](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/rs.svg)
+RUS,europe,![RUS](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/ru.svg)
+SWE,europe,![SWE](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/se.svg)
+SVN,europe,![SVN](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/si.svg)
+SVK,europe,![SVK](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/sk.svg)
+SMR,europe,![SMR](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/sm.svg)
+TUR,europe,![TUR](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/tr.svg)
+UKR,europe,![UKR](https://raw.githubusercontent.com/harvey-euph/inter-geo-data/main/images/crossing/ua.svg)
