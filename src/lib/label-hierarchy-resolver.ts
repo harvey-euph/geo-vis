@@ -111,7 +111,6 @@ export function getTargetSpecLevel(
  */
 export function computeTargetHierarchyConstraints(
   dataset: ParsedLabelDataset | null,
-  viewportGeoBbox: [number, number, number, number],
   metadata: DatasetMetadata | null
 ): TargetHierarchyConstraints {
   const enforcedAdm0Countries = new Set<string>();
@@ -133,14 +132,8 @@ export function computeTargetHierarchyConstraints(
     countryMetaMap.set(c.shapeGroup, c);
   }
 
-  const centerLng = (viewportGeoBbox[0] + viewportGeoBbox[2]) / 2;
-  const centerLat = (viewportGeoBbox[1] + viewportGeoBbox[3]) / 2;
-
-  const viewportItemSet = new Set<ParsedLabelItem>();
-
   for (const item of dataset.items) {
     const atomicList = item.atomicTargets;
-    let itemInViewport = false;
 
     for (const spec of atomicList) {
       const { countryCode, level, parts } = getTargetSpecLevel(
@@ -151,11 +144,6 @@ export function computeTargetHierarchyConstraints(
 
       const cMeta = countryMetaMap.get(countryCode);
       if (!cMeta) continue;
-
-      // Track viewport intersection using country bbox
-      if (bboxesIntersect(cMeta.bbox, viewportGeoBbox)) {
-        itemInViewport = true;
-      }
 
       const hasExplicitSubdivision = spec.includes("::");
 
@@ -181,16 +169,7 @@ export function computeTargetHierarchyConstraints(
         }
       }
     }
-
-    if (itemInViewport) {
-      viewportItemSet.add(item);
-    }
   }
-
-  // Keep viewportLabelItems in stable dataset order to prevent churning label configs during map drag
-  const viewportLabelItems = dataset.items.filter((item) =>
-    viewportItemSet.has(item)
-  );
 
   // Rule 1: An ADM0 constraint takes absolute precedence for keeping a whole country unified ("將 Target 視為一體")
   for (const c of enforcedAdm0Countries) {
@@ -203,7 +182,7 @@ export function computeTargetHierarchyConstraints(
     enforcedAdm1Countries,
     enforcedAdm2Countries,
     enforcedAdm1Kept,
-    viewportLabelItems,
+    viewportLabelItems: dataset.items,
   };
 }
 

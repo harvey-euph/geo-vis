@@ -10,6 +10,7 @@ import {
   getLabelAnchorCoord,
   getLabelAnchorSpec,
 } from "../src/lib/label-anchors.ts";
+import { storiesForSubject } from "../src/lib/story-cards.ts";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -42,6 +43,32 @@ const centroidSrc = readFileSync(join(root, "src/lib/label-manager.ts"), "utf8")
 assert(
   !centroidSrc.includes("COUNTRY_PRIMARY_FIT_BBOX[shapeGroup]"),
   "label centroid still uses the camera fit box"
+);
+
+const norway = storiesForSubject({
+  id: "ADM0_NOR",
+  name: "Norway",
+  level: "ADM0",
+  parentName: "",
+  code: "NOR",
+  members: "",
+  adm1Count: 11,
+  adm2Count: 423,
+});
+assert(norway.length === 2, "country cards");
+assert(norway[0].body.includes("NOR") && norway[1].body.includes("11"), "country facts");
+
+const innlandet = storiesForSubject({
+  id: "adm1",
+  name: "Innlandet",
+  level: "ADM1",
+  parentName: "Norway",
+  code: "NOR",
+  members: "",
+});
+assert(
+  innlandet[0].body.includes("Innlandet") && innlandet[0].body.includes("Norway"),
+  "region card"
 );
 
 console.log("label anchors ok");

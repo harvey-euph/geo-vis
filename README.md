@@ -1,110 +1,123 @@
 # Geo-Vis (Geographic Visualization)
 
-Geo-Vis 是一套基於 **Next.js**、**MapLibre GL** 與 **FlatGeobuf (FGB)** 的高效能地理資訊視覺化系統。具備全球國家與多層級行政區（ADM0 / ADM1 / ADM2）階層下鑽、多種自訂地圖投影幾何變換、3D 真實宇宙星空背景，以及多區域 Union / Dissolve 拓撲合併等專業地理圖資功能。
+Geo-Vis 是一套基於 **Next.js 15**、**React 19**、**MapLibre GL** 與 **FlatGeobuf (FGB)** 的高效能地理資訊視覺化系統。具備全球國家與多層級行政區（ADM0 / ADM1 / ADM2）階層下鑽、五大投影幾何變換、3D 真實天文星空背景、雙軌標籤與碰撞偵測系統、首都高亮、選取資訊卡片，以及多區域 Union / Dissolve 拓撲合併與開發者除錯工具。
+
+---
+
+## 📊 現狀總覽與功能完成度 (Feature Status)
+
+目前核心地圖視覺化、互動下鑽、標籤引擎與靜態部署管線皆已達到可用且穩定狀態；部分內容與擴充性模組仍處於雛形或待補齊階段。
+
+| 模組 / 功能 | 完成度 | 狀態 | 說明與目前涵蓋範圍 |
+| :--- | :---: | :---: | :--- |
+| **五大投影系統與鏡頭校正** | **95%** | ✅ 穩定 | 支援 3D Globe、Equirectangular、Equal Earth、Natural Earth、Web Mercator；內建跨 180° 換日線與海外屬地本土對焦校正 (`bbox-helper.ts`)。 |
+| **全球多層級 FGB 圖資與串流** | **95%** | ✅ 穩定 | 涵蓋 **218 ADM0 / 3,224 ADM1 / 49,348 ADM2**；按國拆分按需載入、離開視窗自動回收、自動層級降級與 O(1) `Float64Array` 空間命中索引。 |
+| **互動下鑽與國家搜尋** | **95%** | ✅ 穩定 | 預設點擊廣域下鑽 (`wide-click`)，Dev 模式提供 6 種互動模式（點擊/懸停 × 廣域/局部、Zoom、Manual）；內建模糊搜尋與多選 (`Shift+Click`)。 |
+| **URL 初始化與即時雙向回寫** | **95%** | ✅ 穩定 | 支援 `proj`、`lat`、`lon`、`ratio`、`target`（`_` 取代空白無 `%20`）、`dev`；移動鏡頭或點選區域自動透過 `replaceState` 無刷新回寫。 |
+| **3D 真實天文星空背景** | **95%** | ✅ 穩定 | 獨立 Canvas 60/120fps 同步相機；含 **61 顆** BSC5/Hipparcos 亮星、**7 組**導航星座連線、銀河星塵帶與大氣雷利散射光暈。 |
+| **區域標籤、國旗與碰撞偵測** | **90%** | ✅ 可用 | 支援 ISO3 全層級補位 + CSV 資料集（含 `flags.csv` **206 筆**）；精準落點表 (`label-anchors.ts`)、視窗優先 32 併發下載、`updateImage` 原位替換與面積權重碰撞偵測。<br>🔸 *待擴充*：多份 CSV 動態掃描／自訂匯入清單 UI。 |
+| **多區域 Union / Dissolve 與 Dev 除錯** | **90%** | ✅ 可用 | 支援 `Separated / Grouped / Dissolved` 三態循環、4 組預設聯盟範本、多邊形頂點檢視器 (`P`)、異常跨度偵測與 2-opt 拓撲自動解結 (`T`)。 |
+| **國家首都高亮標示** | **80%** | ✅ 可用 | 內建 **123 國** `CAPITAL_MAP`（支援 ADM1 首都與 ADM2 隸屬首都雙層對應），選取國家時以琥珀金高亮並於 HUD 顯示 `★` 徽章。<br>🔸 *待擴充*：補齊剩餘中小型國家首都資料。 |
+| **選取資訊面板與短文卡片** | **45%** | 🚧 進行中 | 右側滑出式面板 (`SelectedInfoPanel`) 與互動式下鑽麵包屑已完成。<br>🔸 *待完成*：`story-cards.ts` 目前為**佔位短文**，尚未接入真實文章／知識卡片資料源。 |
+| **自動化測試覆蓋** | **35%** | 🚧 進行中 | 已有 `npm run check:anchors`（驗證關鍵標籤錨點與卡片輸出）與 TypeScript 型別檢查；尚未建置完整單元測試與 E2E 測試套件。 |
 
 ---
 
 ## 🏛️ 系統模組化架構 (System Architecture)
 
-為了保持系統的高可維護性、可讀性與測試便利性，前端應用已全面完成模組化拆分，將龐大的單一組件依功能職責細分至共用型別、圖層配置、客製 Hooks、展示元件與核心計算庫：
+前端採用高度模組化拆分，將地圖生命週期、資料串流、投影運算、空間索引、標籤精靈與 UI 檢視元件依職責獨立切分：
 
 ```text
 src/
 ├── app/                              # Next.js App Router 頁面進入點
+│   ├── globals.css
+│   ├── layout.tsx
 │   └── page.tsx
 ├── components/                       # UI 組件與地圖模組
 │   ├── GeoVisApp.tsx                 # 主應用協調器 (Top-level Coordinator)
-│   ├── TopNavigationBar.tsx          # 頂部控制列 (品牌、模式切換、下鑽路徑、國家搜尋)
-│   ├── OptionsWindow.tsx             # 浮動選項彈窗 (投影法清單、星空開關、URL 複製)
-│   ├── LeftHudInspector.tsx          # 左側 HUD (區域屬性、成員清單、頂點檢查、座標)
-│   ├── RightDevSidebar.tsx           # 右側 Dev 面板 (Union 群組管理清單、預設範本)
-│   ├── DevUnionToolbar.tsx           # 底部 Dev 工具列 (多選開關、頂點開關、三態循環)
+│   ├── TopNavigationBar.tsx          # 頂部控制列 (品牌/選項開關、Dev 模式切換、國家搜尋)
+│   ├── OptionsWindow.tsx             # 可拖曳浮動選項視窗 (投影、星空、ISO3/CSV 標籤、首都、URL 分享)
+│   ├── LeftHudInspector.tsx          # 左側 HUD (懸停區域屬性、首都徽章、成員清單、頂點檢查、座標)
+│   ├── SelectedInfoPanel.tsx         # 右側滑出式選取資訊面板 (互動式下鑽路徑麵包屑、短文卡片)
+│   ├── RightDevSidebar.tsx           # 右側 Dev 面板 (Union 群組管理清單、預設聯盟範本)
+│   ├── DevUnionToolbar.tsx           # 底部 Dev 工具列 (多選開關、頂點開關、拓撲修復、三態循環)
 │   ├── VertexTooltip.tsx             # 幾何頂點懸停資訊卡片與 JSON 複製 Toast
 │   ├── hooks/                        # 功能性客製 React Hooks
-│   │   ├── useMapSync.ts             # MapLibre 生命週期、事件綁定與 GPU 狀態同步
-│   │   ├── useGeoData.ts             # FlatGeobuf 非同步載入、視窗邊界判定與階層快取
+│   │   ├── useMapSync.ts             # MapLibre 生命週期、事件綁定、即時重繪與 GPU 狀態同步
+│   │   ├── useGeoData.ts             # FlatGeobuf 按需載入、視窗邊界判定、記憶體回收與階層約束
 │   │   ├── useInteractiveLayers.ts   # 投影後 GeoJSON 構建與 Float64Array 空間命中索引
+│   │   ├── useRegionLabels.ts        # ISO3/CSV 雙軌標籤、視窗優先下載與 updateImage 原位替換
 │   │   ├── useUnionManager.ts        # 多區域 Union 狀態機 (Separated / Grouped / Dissolved)
-│   │   ├── useUrlState.ts            # URL 參數初始化、目標解析與無 %20 分享連結
-│   │   ├── usePolygonVertices.ts     # 幾何頂點座標提取、內外環識別與異常跨度偵測
+│   │   ├── useUrlState.ts            # URL 參數初始化、目標尋路對焦與無 %20 即時回寫
+│   │   ├── usePolygonVertices.ts     # 幾何頂點座標提取、內外環識別與異常跨度 (>2°) 偵測
 │   │   ├── useStarfieldRender.ts     # 3D 天球天體 Canvas 渲染迴圈 (RAF 60/120fps)
 │   │   ├── useWindowDrag.ts          # 選項視窗 Pointer Capture 拖曳與碰撞遮擋偵測
-│   │   ├── useKeyboardShortcuts.ts   # 全域鍵盤快捷鍵 (ESC, P, T, U)
-│   │   └── useRegionLabels.ts        # ISO3 與 CSV 標籤、圖片下載完成即換上
+│   │   └── useKeyboardShortcuts.ts   # 全域鍵盤快捷鍵 (ESC, P, T, U)
 │   └── map/
-│       └── map-layers.ts             # MapLibre Sources 與 Style Layers 宣告清單
+│       └── map-layers.ts             # MapLibre Sources、Style Layers 與碰撞偵測配置清單
 ├── lib/                              # 底層核心演算法與資料處理模組
-│   ├── bbox-helper.ts                # 本土主大陸邊界校正、跨 180° 換日線與海外屬地最適化視角運算
-│   ├── label-anchors.ts              # ADM0 與屬地旗標的標籤落點（自身、ADM1、座標）
-│   ├── label-hierarchy-resolver.ts   # CSV 標籤的階層約束與聯集解析
-│   ├── label-manager.ts              # 標籤中心、排序與圖片精靈
-│   ├── label-parser.ts               # 標籤 CSV 與 target 運算式
-│   ├── point-in-polygon.ts           # 點在多邊形內（含洞），階層配對與滑鼠命中共用
-│   ├── capital-manager.ts            # 全球國家首都 (Capital: ADM0 -> ADM1) 映射
-│   ├── fgb-loader.ts                 # FlatGeobuf 區塊串流載入與 Bounding Box 碰撞運算
-│   ├── hierarchy-manager.ts          # 國家層級行政架構快取與下鑽層級展開演算法
-│   ├── projections.ts                # 多投影座標正逆轉換 (Equal Earth, Natural Earth 等)
+│   ├── bbox-helper.ts                # 本土主大陸邊界校正、跨 180° 換日線與海外屬地最適化對焦
+│   ├── capital-manager.ts            # 全球國家首都 (ADM0 -> ADM1 / ADM2) 映射與徽章解析
+│   ├── fgb-loader.ts                 # FlatGeobuf 區塊串流載入、Bounding Box 碰撞與幾何清洗
+│   ├── geometry-cleaner.ts           # 2-opt 滑動視窗多邊形自相交反折修復 (Auto-Untangler)
+│   ├── hierarchy-manager.ts          # 國家行政階層快取、父子歸屬配對與下鑽展開演算法
+│   ├── label-anchors.ts              # ADM0 與屬地旗標落點表（自身、指定 ADM1 預烤中心、固定座標）
+│   ├── label-hierarchy-resolver.ts   # CSV 標籤階層約束、聯集解析與面積優先權計算
+│   ├── label-manager.ts              # 標籤質心、對數面積 sortKey、Canvas 圖片精靈與快取
+│   ├── label-parser.ts               # 標籤 CSV 標頭、Markdown 標籤語法與 target 運算式解析器
+│   ├── point-in-polygon.ts           # 點在多邊形內（含內環洞），階層配對與滑鼠命中共用
+│   ├── projections.ts                # 五大投影正逆座標轉換、經緯網格與投影外框生成
 │   ├── spatial-index.ts              # O(1) 幾何邊界 Float64Array 射線檢測與命中測試
-│   ├── starfield.ts                  # BSC5 / Hipparcos 真實星表天球映射與銀河星塵渲染
-│   ├── target-resolver.ts            # URL 目標字串階層解析與底線/空白轉譯
-│   └── union-engine.ts               # 多區域幾何消界 (Dissolve)、邏輯群組與調色盤管理
+│   ├── starfield.ts                  # BSC5 / Hipparcos 真實星表天球映射、星座與銀河星塵
+│   ├── story-cards.ts                # 選取區域短文卡片產生器（目前為佔位內容，預留外部資料源介面）
+│   ├── target-resolver.ts            # URL 目標字串階層解析、別名對照與底線/空白轉譯
+│   └── union-engine.ts               # 多區域幾何消界 (Dissolve)、邏輯群組與預設聯盟範本
 └── types/
     └── geovis.ts                     # 共用 TypeScript 介面、常數與輔助函式定義
+
+public/data/
+├── metadata.json                     # 全球行政區統計與國家索引 (218 ADM0 / 3,224 ADM1 / 49,348 ADM2)
+├── adm0.fgb / adm1.fgb / adm2.fgb    # 預處理後之 FlatGeobuf 全域行政區界線
+├── by-country/{CODE}/adm{1,2}.fgb    # 按國家拆分之細部行政區 FGB（按需載入）
+└── labels/flags.csv                  # 國旗標籤資料集 (206 筆國家與屬地國旗)
+
+scripts/
+├── preprocess-data.mjs               # 原始圖資轉 FGB、直線保護簡化與按國拆分預處理腳本
+├── check-label-anchors.mts           # 關鍵標籤錨點與卡片邏輯驗證腳本
+└── nginx-cmd                         # 獨立 non-root Nginx 靜態服務控制腳本 (支援 Range & CORS)
 ```
 
 ---
 
-## 🧩 模組功能詳細說明
+## 🧩 核心功能詳解 (Core Features)
 
-### 1. 主協調元件 (`src/components/GeoVisApp.tsx`)
-- 作為最頂層的協調中樞（Coordinator），負責組合所有專用 Hooks 並將狀態注入 UI 元件。
-- 程式碼從原本近 5,000 行精簡至 500 多行，消除過去所有龐雜且混雜的副作用與樣式宣告。
+### 1. 區域標籤、國旗與碰撞偵測系統 (`useRegionLabels` / `label-*`)
+- **雙軌分離機制**：
+  - **ISO3 代碼**：作為全層級預設輔助機制；當同時開啟 CSV 標籤資料集時，僅於 CSV 未指向的區域自動補位顯示 ISO3。
+  - **CSV 資料集 (`public/data/labels/flags.csv`)**：支援 `@id`、`@nameZh`、`@imageSize` 等標頭、圖片／文字／複合徽章語法，以及聯集運算式（`|` 幾何消界、`||` 邏輯群組、`( )` 巢狀括號）。預設關閉，開啟圖層時才啟動外部圖片下載。
+- **精準落點校正 (`label-anchors.ts`)**：
+  - 針對形狀狹長、彎曲或跨海域導致質心落入海中或鄰國的國家（如 `NOR`、`VNM`、`HRV`、`HTI`、`ISR`、`SOM`、`TJK`、`MHL`）指定內部 ADM1 錨點與首幀預烤座標；對 `GRL`、`TUV` 與非 ADM0 獨立旗標（`HKG`、`MAC`、`PRI`、`NCL`、`ATF`、`FLK`、`PSE`）指定精準座標。
+- **高效能串流載入與原位更新**：
+  - 依 3D 球面可視半球（前側螢幕內 $\rightarrow$ 前側螢幕外 $\rightarrow$ 球體背面）與螢幕中心距離動態排序下載佇列，轉動視角時自動重排。
+  - 32 併發下載並快取於會話記憶體；先以同尺寸佔位精靈佔位，下載完成即透過 MapLibre `updateImage()` 原位替換像素，無需反覆重建 GeoJSON 瓦片。
+- **碰撞偵測與面積優先權 (`map-layers.ts` / `computeLabelSortKey`)**：
+  - 啟用 MapLibre 原生 `icon-allow-overlap: false`、`icon-ignore-placement: false` 與 `icon-padding: 3`。
+  - 透過 `symbol-sort-key` 依「Union 群組 ＞ CSV ADM0 ＞ ISO3 ADM0 ＞ ADM1 ＞ ADM2」搭配對數面積權重排序：遠距視角自動隱藏高密度重疊小國，放大地圖時平滑浮現。
 
-### 2. 客製 Hooks 模組 (`src/components/hooks/`)
-- **`useMapSync`**：
-  - 封裝 MapLibre GL 實例建立、導航控制項、相機事件（`move`, `zoom`, `pitch`, `rotate`）。
-  - 提供超高效能的 `mousemove` 檢測，結合 GPU `feature-state` 實現零延遲高亮與選取。
-  - 處理點擊（單選、多選累加、背景點擊取消、頂點除錯複製）、雙擊直接下鑽。
-  - 自動同步圖層資料來源 (`active-regions`, `context-adm0`, `polygon-vertices` 等)。
-- **`useGeoData`**：
-  - 自動並行載入 `metadata.json` 與基礎 `adm0.fgb` 圖資。
-  - 依據當前視窗地理邊界 (`viewportGeoBbox`) 與縮放倍率，動態取得最近國家的 ADM1 / ADM2 分割資料。
-  - 提供自動階層降級機制（若某國無 ADM2 則自動保持 ADM1，避免區域消失）。
-  - 管理全域圖資快取與 `rawFeaturesById` 索引。
-- **`useInteractiveLayers`**：
-  - 將原始地理資料與 Union 群組結合，構建出互動圖資。
-  - 將幾何圖資依當前投影法即時轉換為螢幕投影座標。
-  - 建立 O(1) 的 `SpatialHitIndex`（Float64Array 記憶體緊湊佈局）以供滑鼠即時碰撞測試。
-- **`useUnionManager`**：
-  - 實作三態 Union 狀態機：
-    1. **Separated (獨立)**：個別行政區保留各自邊界。
-    2. **Grouped (邏輯群組)**：保留內部界線，但連動同組選取與高亮。
-    3. **Dissolved (幾何消界)**：消除成員多邊形相鄰內界，融合成單一巨型多邊形。
-  - 管理預設示範群組（如北歐五國 Scandinavia、比荷盧 Benelux、波羅的海等）。
-- **`useUrlState`**：
-  - 負責網址列參數的解析與初始化（`proj`, `lat`, `lon`, `ratio`, `target`, `dev`）。
-  - 目標自動尋路與相機自動飛躍對齊（Auto-fit Bounding Box）。
-  - 產生符合規範的分享網址（自動將空格轉化為 `_`，杜絕 `%20`）。
-- **`usePolygonVertices`**：
-  - 僅針對目前已選取的區域計算所有多邊形外環與內環頂點。
-  - 進行經緯度鄰近點跨度分析，若發現 > 2° 之跳躍點自動標示異常警告。
-- **`useStarfieldRender`**：
-  - 獨立管理 3D 宇宙背景之 Canvas 渲染迴圈。
-  - 依據裝置 DPR 自動縮放 Canvas 解析度。
-  - 與 MapLibre 相機經緯度、方位角（Bearing）、俯仰角（Pitch）維持 60/120 FPS 嚴格同步。
-- **`useWindowDrag`**：
-  - 支援滑鼠/觸控指標捕捉（Pointer Capture），拖曳流暢無延遲。
-  - 包含視窗防出界邊界限制與滑鼠碰撞遮蔽判斷（避免拖曳時意外觸發地圖圖層 Hover）。
-- **`useKeyboardShortcuts`**：
-  - 集中管理全域鍵盤熱鍵事件，確保輸入框獲得焦點時自動略過熱鍵。
+### 2. 多層級互動下鑽與選取資訊面板 (`useGeoData` / `SelectedInfoPanel`)
+- **按需串流與記憶體管理**：初始載入 `metadata.json` 與 `adm0.fgb`，僅於視窗進入或點選國家時非同步拉取該國 `adm1.fgb` / `adm2.fgb`，離開後自動釋放未使用的細部圖資。
+- **選取資訊面板 (`SelectedInfoPanel`)**：點選區域或群組後由右側滑出，提供可點擊返回上層的互動式下鑽路徑麵包屑，並顯示該區域之短文卡片（`story-cards.ts` 目前為佔位短文，後續將接入外部文章來源）。
+- **國家首都高亮 (`capital-manager.ts`)**：選取國家時自動以琥珀金（`#d97706` 填色、`#fbbf24` 邊框）標示首都本身（如台北、東京、華盛頓特區）或首都所屬之一級行政區（如烏干達中部區、英國英格蘭、加拿大安大略省），下鑽至 ADM2 時再精準標示首都本體。
 
-### 3. UI 展示元件 (`src/components/`)
-- **`TopNavigationBar`**：整合選項開關按鈕、互動模式選擇器（Local Hover / Wide Hover / Click / Zoom / Manual）、目前展開階層麵包屑中心，以及國家模糊搜尋下拉框。
-- **`OptionsWindow`**：可拖曳懸浮視窗，包含五大投影法切換清單、3D 星空細項（恆星名稱、銀河星塵帶、大氣光暈）、拓撲工具開關與 URL 分享卡片。
-- **`LeftHudInspector`**：顯示當前滑鼠懸停行政區名稱、ISO 代碼、所屬國家、成員清單、幾何頂點詳細屬性與游標即時經緯度。
-- **`RightDevSidebar`**：提供開發者直覺管理所有已建立的 Union 目標，並可一鍵套用範本或解散群組。
-- **`DevUnionToolbar`**：底部快捷操作列，整合多選模式開關、頂點圖層切換、自動拓撲修復開關，以及一鍵循環三態 Union 按鈕（快捷鍵 `U`）。
-- **`VertexTooltip`**：滑鼠移入頂點時彈出浮動卡片，顯示 WGS84 座標、前點/後點跨度，點擊即可複製 JSON 除錯資料。
+### 3. 多投影變換與 3D 天文星空 (`projections.ts` / `starfield.ts`)
+- 內建五大投影即時無縫切換，搭配自動投影轉換之經緯網格（Graticule）與投影邊界外框（Envelope）。
+- 3D 地球視角下提供獨立 Canvas 星空引擎：依據真實赤經赤緯呈現 61 顆亮星（含光譜色溫與視星等）、7 個主要導航星座連線、帶狀銀河星塵與大裂縫暗星雲，以及可開關的雷利散射大氣輝光。
+
+### 4. 開發者拓撲與 Union 工具 (`useUnionManager` / `geometry-cleaner.ts`)
+- 在 URL 加上 `?dev=true` 即可啟用開發者模式：
+  - **三態 Union 循環**：選取 2 個以上區域可循環切換 `Separated`（獨立）$\rightarrow$ `Grouped`（邏輯連動群組）$\rightarrow$ `Dissolved`（`polygon-clipping` 幾何消界融合），並提供 4 組預設聯盟（北歐五國、荷比盧、伊比利半島、波羅的海三國）。
+  - **幾何頂點檢視 (`usePolygonVertices`)**：顯示已選取區域的外環/內環頂點、標示 >2° 異常跨度跳點，點擊頂點可一鍵複製完整除錯 JSON。
+  - **拓撲自動解結 (`geometry-cleaner.ts`)**：2-opt 局部自相交反折修復演算法，可在執行期切換開關檢視差異。
 
 ---
 
@@ -113,7 +126,6 @@ src/
 Geo-Vis 支援從網址 URL Query Parameters 快速初始化投影法、視角座標、倍率與選取目標。
 
 ### 1. 投影模式 (`proj`)
-設定地圖投影與渲染模式。
 
 | ENUM 值 | 投影名稱 | 說明 |
 | :--- | :--- | :--- |
@@ -123,10 +135,7 @@ Geo-Vis 支援從網址 URL Query Parameters 快速初始化投影法、視角�
 | `naturalEarth` | **Natural Earth 自然地球投影** | 折衷偽圓柱投影，外觀圓潤平滑，形狀與面積呈現高度均衡（相容 `natural-earth`、`natural_earth`）。 |
 | `mercator` | **Web Mercator 正軸等角圓柱投影** | 標準網路地圖等角投影，保持局部角度與方向正確。 |
 
----
-
 ### 2. 視角中心與縮放倍率 (`lat`, `lon`, `ratio`)
-直接將地圖視角移動至指定經緯度與縮放倍率。
 
 | 參數 | 類型 / 範圍 | 說明 |
 | :--- | :--- | :--- |
@@ -134,58 +143,38 @@ Geo-Vis 支援從網址 URL Query Parameters 快速初始化投影法、視角�
 | `lon` | 浮點數 (`-180` ~ `180`) | 經度座標（Longitude，亦支援別名 `lng`） |
 | `ratio` | 浮點數 (`0.8` ~ `14`) | 縮放倍率（Zoom Ratio，亦支援別名 `zoom`） |
 
-- 若同時提供 `lat` 與 `lon`，系統會自動轉換至目前投影座標系並將鏡頭移動至指定座標。
-- **初始化視角規則**：
-  - **只有 `target`（無指定 `lat`/`lon`）**：相機會自動跳動並平滑縮放至該目標區域之邊界範圍（Bounding Box）。
-  - **同時提供 `target` 與指定座標（`lat`、`lon`）**：系統會高亮選取該目標（Select Target），並將鏡頭精確移動至指定的經緯度與倍率（`ratio`）。
-
----
+- **只有 `target`（無指定 `lat`/`lon`）**：相機會自動平滑飛躍並縮放至該目標區域之邊界範圍（對跨 180° 換日線與擁極遠海外屬地之國家自動對焦主大陸）。
+- **同時提供 `target` 與 `lat`/`lon`**：高亮選取目標並將鏡頭精確移動至指定座標與倍率。
 
 ### 3. 目標行政區選取與定位 (`target`)
-以階層式字串語法快速定位並高亮選取特定行政區，並自動將鏡頭平滑對焦至該區域範圍（Bounding Box）。
 
-#### 語法格式
 ```text
 target=ADM0[::ADM1][::ADM2]
 ```
 
-> **重點規範：空白字元請以底線 `_` 取代**
-> 為避免網址中出現難看的 `%20`，名稱中的空白字元 `' '` 需轉為 `'_'`（例如 `TWN::Hsinchu_County`）。Parser 在解析時會自動將 `_` 轉換對照至真實名稱，兩者皆能完美相容匹配。
+> **命名規範**：為避免網址出現 `%20`，名稱中的空白字元一律以底線 `_` 取代（例如 `TWN::Hsinchu_County`），解析器會自動轉譯比對。
 
-- **第一層 (ADM0)**：國家 ISO3 代碼、國家英文名稱或 shapeID（如 `TWN`、`Taiwan`、`United_States`、`ADM0_TWN`，不分大小寫）。
-- **第二層 (ADM1，選填)**：一級行政區名稱、slug 或 shapeID（如 `TWN::Hsinchu_County`、`USA::California`、`USA::New_York`）。
+- **第一層 (ADM0)**：國家 ISO3 代碼、英文名稱或 shapeID（如 `TWN`、`Taiwan`、`United_States`、`ADM0_TWN`，不分大小寫）。
+- **第二層 (ADM1，選填)**：一級行政區名稱、slug 或 shapeID（如 `TWN::Hsinchu_County`、`USA::California`）。
 - **第三層 (ADM2，選填)**：二級行政區名稱、slug 或 shapeID（如 `TWN::Hsinchu_County::Zhubei_City`）。
-- **跨層速查**：亦支援直接輸入 `target=TWN::Zhubei_City` 或 `target=TWN::::Zhubei_City`，系統將自動解析其所屬之上層 ADM1。
-- **跨 180° 國際換日線與海外領土相機最適化對焦 (Mainland Landmass Auto-Fit)**：針對邊界跨越 180° 換日線或擁有極遠海外屬地的國家（如 `USA` 美國、`RUS` 俄羅斯、`FRA` 法國、`GBR` 英國、`NZL` 紐西蘭、`NOR` 挪威、`NLD` 荷蘭、`FJI` 斐濟等），系統會自動以本土主大陸（如美國本土 48 州 CONUS、法國本土 Hexagone）之最適邊界進行相機對焦，避免因少數極端極地外島或海外屬地導致鏡頭過度縮小（Zoom 1.0）或中心飄移至非洲／大西洋。
-- **國家首都與首都所屬 ADM1 區域 (Capital & Enclosing Region) 專屬高亮**：當選取任一國家（ADM0，如點擊地圖或輸入 `target=TWN`、`target=USA`、`target=UGA`）時，系統會自動比對 `CAPITAL_MAP` 進行專屬琥珀金配色（`#d97706` 填色、`#fbbf24` 邊界線）高亮標示：
-  - **首都本身即為 ADM1 者**：如台灣台北市（Taipei）、美國華盛頓特區（District of Columbia）、日本東京都（Tokyo）等，直接標記為 `★ 國家首都`。
-  - **首都在圖資架構上隸屬於較大一級行政區者**：如**烏干達（Uganda）**首都坎帕拉（Kampala）隸屬於中部區（Central Region）、英國倫敦（London）隸屬於英格蘭（England）、加拿大渥太華（Ottawa）隸屬於安大略省（Ontario）等，系統在選取國家時會精準高亮標示**首都所屬之 ADM1 區域**（HUD 顯示 `★ 首都所屬區域 (首都: 坎帕拉 Kampala)`）；若下鑽至二級行政區（ADM2）時，則精準標示首都本體。
-
----
+- **跨層速查**：亦支援 `target=TWN::Zhubei_City` 或 `target=TWN::::Zhubei_City`，自動反查所屬 ADM1。
 
 ### 4. 開發者模式 (`dev`)
-開啟進階拓撲控制、多邊形頂點檢視器（Polygon Points）、Union/Dissolve 循環工具列與手動除錯選項。
 
 | 參數 | 值 | 說明 |
 | :--- | :--- | :--- |
-| `dev` | `true` 或 `1` | 開啟開發者模式（Dev Mode） |
+| `dev` | `true` 或 `1` | 開啟開發者模式（互動模式切換、Union 面板與工具列、頂點檢視、拓撲修復） |
 
----
-
-### 5. URL 即時回寫功能 (Live URL State Writeback)
-
-系統內建全自動 URL 即時雙向回寫機制（Live URL Writeback）：
-- **座標與倍率即時回寫**：相機平移、縮放、旋轉或俯仰時，系統會自動將相機中心經緯度（轉換回 WGS84 未投影經緯度）與當前 Zoom 倍率即時回寫至網址列（`lat`、`lon`、`ratio`），並採用 300ms/100ms 防抖動（Debounce），避免頻繁觸發瀏覽器限制。
-- **目標區域動態寫入**：當點擊選取任何國家（ADM0）、省/縣市（ADM1）或二級行政區（ADM2）時，網址列會自動同步更新為對應的階層式目標（例如 `target=TWN::Hsinchu_County`，空格一律轉換為 `_`，杜絕難看的 `%20`）。
-- **取消選取自動清除**：點擊海面、再次點擊取消選取或按下 <kbd>ESC</kbd> 清除選取時，`target` 參數會自動從網址列移除，維持乾淨的視角座標網址。
-- **投影與模式聯動**：切換投影法（如 Globe 轉 Equal Earth 等）或開發者模式時，網址參數同步即時連動。
-- **零頁面刷新**：底層透過 `window.history.replaceState` 實現，完全不觸發 Next.js 頁面重新渲染或網路重載，操作極致流暢。
+### 5. URL 即時回寫 (Live URL State Writeback)
+- 相機移動/縮放時自動將 WGS84 經緯度與倍率回寫至 `lat`、`lon`、`ratio`（具防抖動節流）。
+- 點擊選取或下鑽區域時自動同步 `target`；取消選取或按 <kbd>ESC</kbd> 時自動移除 `target`。
+- 透過 `window.history.replaceState` 實現，完全不觸發頁面重載。
 
 ---
 
 ## ⌨️ 快捷鍵清單 (Keyboard Shortcuts)
 
-在網頁任意處（未聚焦於輸入框時）可直接使用鍵盤快捷鍵進行高效操作：
+在網頁任意處（未聚焦於輸入框時）可直接操作：
 
 | 快捷鍵 | 動作說明 | 作用範圍 |
 | :--- | :--- | :--- |
@@ -211,16 +200,25 @@ target=ADM0[::ADM1][::ADM2]
 
 ---
 
-## 🛠️ 開發與建置指令
+## 🛠️ 開發、驗證與建置指令
 
 ### 啟動本機開發伺服器
 ```bash
 npm run dev
 ```
 
-### 檢查 TypeScript 型別
+### 驗證型別與標籤錨點
 ```bash
+# TypeScript 靜態型別檢查
 npx tsc --noEmit
+
+# 驗證 ADM0/ADM1 標籤落點與短文卡片邏輯
+npm run check:anchors
+```
+
+### 原始地理圖資預處理 (產生 `public/data/*.fgb` 與 `metadata.json`)
+```bash
+npm run preprocess
 ```
 
 ### 生產環境靜態匯出建置 (`out/`)
@@ -230,14 +228,13 @@ npm run build
 
 ### Nginx 服務控制 (自建獨立 non-root 執行緒，支援 HTTP Range 與 CORS)
 ```bash
-# 啟動 Nginx（若已啟動會自動重啟載入最新 out/ 靜態資源）
-./scripts/nginx-cmd start
-# 或使用 npm 指令：
+# 啟動或重啟 Nginx 以載入最新 out/ 靜態資源
 npm run nginx:start
+# 或 ./scripts/nginx-cmd start
 
 # 檢查 Nginx 運行狀態
-./scripts/nginx-cmd status
+npm run nginx:status
 
 # 停止 Nginx
-./scripts/nginx-cmd stop
+npm run nginx:stop
 ```

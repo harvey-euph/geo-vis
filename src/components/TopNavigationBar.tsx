@@ -12,12 +12,10 @@ import {
   ZoomIn,
   Sliders,
   CircleDot,
-  Pin,
   X,
-  ChevronRight,
   Search,
 } from "lucide-react";
-import type { CountryMeta, AdminFeature, AdmLevel } from "@/lib/fgb-loader";
+import type { CountryMeta, AdmLevel } from "@/lib/fgb-loader";
 import type { DrilldownTarget, InteractionMode } from "@/types/geovis";
 
 export interface TopNavigationBarProps {
@@ -39,15 +37,8 @@ export interface TopNavigationBarProps {
   clearAllSelection: () => void;
   setAdmMode: (mode: "auto" | AdmLevel) => void;
   mapRef: React.MutableRefObject<maplibregl.Map | null>;
-  pinnedDrilldown: DrilldownTarget | null;
-  setPinnedDrilldown: (target: DrilldownTarget | null) => void;
-  hoverDrilldown: DrilldownTarget | null;
-  clickDrilldown: DrilldownTarget | null;
   setClickDrilldown: (target: DrilldownTarget | null) => void;
-  focusedCountries: string[];
-  setFocusedCountries: (countries: string[]) => void;
   countryMetaMap: Map<string, CountryMeta>;
-  rawFeaturesById: Map<string, AdminFeature>;
   setSelectedTargetIds: (ids: Set<string>) => void;
   countrySearch: string;
   setCountrySearch: (search: string) => void;
@@ -78,15 +69,8 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = ({
   clearAllSelection,
   setAdmMode,
   mapRef,
-  pinnedDrilldown,
-  setPinnedDrilldown,
-  hoverDrilldown,
-  clickDrilldown,
   setClickDrilldown,
-  focusedCountries,
-  setFocusedCountries,
   countryMetaMap,
-  rawFeaturesById,
   setSelectedTargetIds,
   countrySearch,
   setCountrySearch,
@@ -151,7 +135,7 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = ({
         </div>
       </div>
 
-      {/* Center: Interaction Mode Switcher & Drill-down Breadcrumb */}
+      {/* Center: Interaction Mode Switcher & Country Search */}
       <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl border border-slate-700/60 bg-slate-900/85 p-2 shadow-2xl backdrop-blur-md">
         {/* Dev Mode Only: Interaction Mode Switcher & Scope Options */}
         {isDevMode && (
@@ -376,157 +360,6 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = ({
             <div className="h-5 w-px bg-slate-700/70" />
           </>
         )}
-
-        {/* Drill-down Breadcrumb / Active Centers */}
-        <div className="flex items-center gap-1 text-xs">
-          {/* Pinned Center in hover modes */}
-          {(interactionMode === "local-hover" ||
-            interactionMode === "wide-hover") &&
-            pinnedDrilldown && (
-              <div className="flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 text-emerald-300 ring-1 ring-emerald-500/40">
-                <Pin className="h-3 w-3 text-emerald-400" />
-                <span className="font-medium text-emerald-400">固定展開:</span>
-                <span className="font-semibold">
-                  {countryMetaMap.get(pinnedDrilldown.shapeGroup)?.shapeName ||
-                    pinnedDrilldown.shapeGroup}
-                </span>
-                {pinnedDrilldown.adm1Id && (
-                  <>
-                    <span className="text-emerald-500">&gt;</span>
-                    <span>
-                      {rawFeaturesById.get(pinnedDrilldown.adm1Id)?.properties
-                        .shapeName || pinnedDrilldown.adm1Id}
-                    </span>
-                  </>
-                )}
-                {pinnedDrilldown.adm2Id && (
-                  <>
-                    <span className="text-emerald-500">&gt;</span>
-                    <span>
-                      {rawFeaturesById.get(pinnedDrilldown.adm2Id)?.properties
-                        .shapeName || pinnedDrilldown.adm2Id}
-                    </span>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPinnedDrilldown(null);
-                    setSelectedTargetIds(new Set());
-                  }}
-                  title="取消固定"
-                  className="ml-1 rounded p-0.5 text-emerald-300 hover:bg-emerald-500/30 hover:text-white"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-            )}
-
-          {/* Hovered Center in hover modes */}
-          {(interactionMode === "local-hover" ||
-            interactionMode === "wide-hover") &&
-            hoverDrilldown && (
-              <div className="flex items-center gap-1 rounded-lg bg-violet-500/15 px-2.5 py-1 text-violet-300 ring-1 ring-violet-500/40">
-                <Sparkles className="h-3 w-3 text-violet-400" />
-                <span className="font-medium text-violet-400">即時懸停:</span>
-                <span className="font-semibold">
-                  {countryMetaMap.get(hoverDrilldown.shapeGroup)?.shapeName ||
-                    hoverDrilldown.shapeGroup}
-                </span>
-                {hoverDrilldown.adm1Id && (
-                  <>
-                    <span className="text-violet-400">&gt;</span>
-                    <span>
-                      {rawFeaturesById.get(hoverDrilldown.adm1Id)?.properties
-                        .shapeName || hoverDrilldown.adm1Id}
-                    </span>
-                  </>
-                )}
-                {hoverDrilldown.adm2Id && (
-                  <>
-                    <span className="text-violet-400">&gt;</span>
-                    <span>
-                      {rawFeaturesById.get(hoverDrilldown.adm2Id)?.properties
-                        .shapeName || hoverDrilldown.adm2Id}
-                    </span>
-                  </>
-                )}
-              </div>
-            )}
-
-          {/* Click Drilldown Center in click modes */}
-          {(interactionMode === "local-click" ||
-            interactionMode === "wide-click") &&
-            clickDrilldown && (
-              <div className="flex items-center gap-1 rounded-lg bg-emerald-500/15 px-2.5 py-1 text-emerald-300 ring-1 ring-emerald-500/40">
-                <MousePointerClick className="h-3 w-3 text-emerald-400" />
-                <span className="font-medium text-emerald-400">點選展開:</span>
-                <span className="font-semibold">
-                  {countryMetaMap.get(clickDrilldown.shapeGroup)?.shapeName ||
-                    clickDrilldown.shapeGroup}
-                </span>
-                {clickDrilldown.adm1Id && (
-                  <>
-                    <span className="text-emerald-500">&gt;</span>
-                    <span>
-                      {rawFeaturesById.get(clickDrilldown.adm1Id)?.properties
-                        .shapeName || clickDrilldown.adm1Id}
-                    </span>
-                  </>
-                )}
-                {clickDrilldown.adm2Id && (
-                  <>
-                    <span className="text-emerald-500">&gt;</span>
-                    <span>
-                      {rawFeaturesById.get(clickDrilldown.adm2Id)?.properties
-                        .shapeName || clickDrilldown.adm2Id}
-                    </span>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setClickDrilldown(null);
-                    setSelectedTargetIds(new Set());
-                  }}
-                  title="收合"
-                  className="ml-1 rounded p-0.5 text-emerald-300 hover:bg-emerald-500/30 hover:text-white"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-            )}
-
-          {/* Focused Countries in zoom / manual */}
-          {(interactionMode === "zoom" || interactionMode === "manual") &&
-            focusedCountries.length > 0 && (
-              <>
-                <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
-                <div className="flex items-center gap-1 rounded-lg bg-sky-500/15 px-2.5 py-1 text-sky-300 ring-1 ring-sky-500/30">
-                  <span className="font-semibold">
-                    下鑽焦點:{" "}
-                    {focusedCountries
-                      .slice(0, 3)
-                      .map(
-                        (sg) => countryMetaMap.get(sg)?.shapeName || sg
-                      )
-                      .join(", ")}
-                    {focusedCountries.length > 3
-                      ? ` +${focusedCountries.length - 3}`
-                      : ""}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setFocusedCountries([])}
-                    title="清除國家下鑽鎖定，改回依視窗載入"
-                    className="ml-1 rounded p-0.5 text-sky-300 hover:bg-sky-500/30 hover:text-white"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              </>
-            )}
-        </div>
 
         {/* Quick Country Search & Drill-down Jumper */}
         <div className="relative">

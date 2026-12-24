@@ -307,12 +307,22 @@ export function loadLabelBitmap(url: string): Promise<ImageBitmap> {
   if (existing) return existing;
 
   const promise = (async () => {
-    const response = await fetch(url, { mode: "cors", credentials: "omit" });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status} for ${url}`);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(url, {
+        mode: "cors",
+        credentials: "omit",
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} for ${url}`);
+      }
+      const blob = await response.blob();
+      return await createImageBitmap(blob);
+    } finally {
+      clearTimeout(timer);
     }
-    const blob = await response.blob();
-    return createImageBitmap(blob);
   })();
 
   promise.catch(() => {
@@ -445,11 +455,29 @@ function readCanvasSprite(
   };
 }
 
+const scratchCanvasCache = new Map<
+  string,
+  { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D }
+>();
+
 function createSpriteCanvas(
   width: number,
   height: number
 ): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
   if (typeof document === "undefined") return null;
+  const key = `${width}x${height}`;
+  const cached = scratchCanvasCache.get(key);
+  if (cached) {
+    cached.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    cached.ctx.clearRect(0, 0, width, height);
+    cached.ctx.shadowColor = "transparent";
+    cached.ctx.shadowBlur = 0;
+    cached.ctx.shadowOffsetX = 0;
+    cached.ctx.shadowOffsetY = 0;
+    cached.ctx.imageSmoothingEnabled = true;
+    cached.ctx.imageSmoothingQuality = "high";
+    return cached;
+  }
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -457,7 +485,11 @@ function createSpriteCanvas(
   if (!ctx) return null;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  return { canvas, ctx };
+  const surface = { canvas, ctx };
+  if (scratchCanvasCache.size < 32) {
+    scratchCanvasCache.set(key, surface);
+  }
+  return surface;
 }
 
 function drawContainedBitmap(

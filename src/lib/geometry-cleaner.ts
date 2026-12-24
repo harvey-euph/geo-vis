@@ -117,25 +117,23 @@ export function cleanPolygonGeometry<G extends Polygon | MultiPolygon>(
   geometry: G,
   maxWindow: number = 15
 ): G {
-  if (geometry.type === "Polygon") {
-    const coordinates = geometry.coordinates.map(
-      (ring) => untangleRing(ring, maxWindow).pts
-    );
-    return {
-      ...geometry,
-      coordinates,
-    };
+  if (geometry.type !== "Polygon" && geometry.type !== "MultiPolygon") {
+    return geometry;
   }
 
-  if (geometry.type === "MultiPolygon") {
-    const coordinates = geometry.coordinates.map((poly) =>
-      poly.map((ring) => untangleRing(ring, maxWindow).pts)
-    );
-    return {
-      ...geometry,
-      coordinates,
-    };
-  }
+  let changed = false;
+  const cleanRing = (ring: Position[]): Position[] => {
+    const result = untangleRing(ring, maxWindow);
+    if (result.untangledCount === 0) return ring;
+    changed = true;
+    return result.pts;
+  };
 
-  return geometry;
+  const coordinates =
+    geometry.type === "Polygon"
+      ? geometry.coordinates.map(cleanRing)
+      : geometry.coordinates.map((poly) => poly.map(cleanRing));
+
+  if (!changed) return geometry;
+  return { ...geometry, coordinates } as G;
 }

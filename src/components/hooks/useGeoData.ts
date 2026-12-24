@@ -10,13 +10,16 @@ import {
   loadCountrySubdivisions,
   loadMetadata,
   loadMultipleCountrySubdivisions,
+  retainCountrySubdivisionCache,
 } from "@/lib/fgb-loader";
 import {
   buildDrilldownFeaturesForCountry,
   getAllCachedCountryHierarchies,
   getCachedCountryHierarchy,
   loadCountryHierarchy,
+  retainCountryHierarchies,
 } from "@/lib/hierarchy-manager";
+import { listLabelAnchorAdm1Groups } from "@/lib/label-anchors";
 import {
   type DrilldownTarget,
   type InteractionMode,
@@ -80,6 +83,7 @@ export function useGeoData({
   }, [interactionMode, manualAdmLevel, admMode, zoom]);
 
   // Target view hierarchy constraints (enforce Target entity view rules)
+  // Independent of viewportGeoBbox so panning/zooming never churns active features or label downloads.
   const hierarchyConstraints = useMemo((): TargetHierarchyConstraints => {
     if (!showRegionLabels || !activeLabelDataset) {
       return {
@@ -90,12 +94,8 @@ export function useGeoData({
         viewportLabelItems: [],
       };
     }
-    return computeTargetHierarchyConstraints(
-      activeLabelDataset,
-      viewportGeoBbox,
-      metadata
-    );
-  }, [showRegionLabels, activeLabelDataset, viewportGeoBbox, metadata]);
+    return computeTargetHierarchyConstraints(activeLabelDataset, metadata);
+  }, [showRegionLabels, activeLabelDataset, metadata]);
 
 
   // Map country code -> CountryMeta
@@ -271,6 +271,58 @@ export function useGeoData({
     ADM2: new Map(),
   });
 
+  function readSessionSubdivisions(
+    level: "ADM1" | "ADM2",
+    codes: string[]
+  ): AdminFeature[] {
+    const cache = accumulatedSubdivisionsRef.current[level];
+    const out: AdminFeature[] = [];
+    for (const code of codes) {
+      const feats = cache.get(code);
+      if (feats && feats.length > 0) out.push(...feats);
+    }
+    return out;
+  }
+
+  // shortcut: countries you leave are dropped and fetched again next visit, so the session does not keep the world
+  useEffect(() => {
+    const keep = new Set<string>(activeSubdivisionCountries);
+    if (clickDrilldown?.shapeGroup) keep.add(clickDrilldown.shapeGroup);
+    if (pinnedDrilldown?.shapeGroup) keep.add(pinnedDrilldown.shapeGroup);
+    if (hoverDrilldown?.shapeGroup) keep.add(hoverDrilldown.shapeGroup);
+    for (const code of hierarchyConstraints.enforcedAdm1Countries) keep.add(code);
+    for (const code of hierarchyConstraints.enforcedAdm2Countries) keep.add(code);
+    for (const code of listLabelAnchorAdm1Groups()) keep.add(code);
+
+    let dropped = false;
+    for (const level of ["ADM1", "ADM2"] as const) {
+      const cache = accumulatedSubdivisionsRef.current[level];
+      for (const code of [...cache.keys()]) {
+        if (!keep.has(code)) {
+          cache.delete(code);
+          dropped = true;
+        }
+      }
+    }
+    if (retainCountrySubdivisionCache(keep)) dropped = true;
+    if (retainCountryHierarchies(keep)) dropped = true;
+    if (!dropped) return;
+    if (effectiveAdmLevel === "ADM1" || effectiveAdmLevel === "ADM2") {
+      setSubdivisionFeatures(
+        readSessionSubdivisions(effectiveAdmLevel, activeSubdivisionCountries)
+      );
+    }
+    setHierarchyVersion((v) => v + 1);
+  }, [
+    activeSubdivisionCountries,
+    clickDrilldown,
+    pinnedDrilldown,
+    hoverDrilldown,
+    hierarchyConstraints,
+    effectiveAdmLevel,
+    setHierarchyVersion,
+  ]);
+
   // Load ADM1 / ADM2 subdivisions when activeSubdivisionCountries or effectiveAdmLevel changes
   useEffect(() => {
     let cancelled = false;
@@ -292,9 +344,10 @@ export function useGeoData({
       }
     }
 
-    // Immediately display everything accumulated in session cache (0ms instant display)
-    if (cacheMap.size > 0 && !cancelled) {
-      setSubdivisionFeatures(Array.from(cacheMap.values()).flat());
+    if (!cancelled) {
+      setSubdivisionFeatures(
+        readSessionSubdivisions(subLevel, activeSubdivisionCountries)
+      );
     }
 
     if (activeSubdivisionCountries.length === 0) {
@@ -374,8 +427,9 @@ export function useGeoData({
             }
 
             if (!cancelled) {
-              // Immediately display each country's subdivisions as soon as downloaded!
-              setSubdivisionFeatures(Array.from(cacheMap.values()).flat());
+              setSubdivisionFeatures(
+                readSessionSubdivisions(subLevel, activeSubdivisionCountries)
+              );
             }
           } catch (err) {
             console.warn(`[useGeoData] Failed to load subdivisions for ${code}:`, err);
@@ -601,20 +655,32 @@ export function useGeoData({
     let finalFeatures = rawFeatures;
 
     // Rule 1: Target is ADM0: "如果原本顯示的是 Target 的下轄區域，則必須取消展開，將 Target 視為一體"
+    // Only rewrite finalFeatures when an enforced ADM0 country is actually expanded; otherwise keep reference stable!
     if (hierarchyConstraints.enforcedAdm0Countries.size > 0) {
       const adm0Set = hierarchyConstraints.enforcedAdm0Countries;
-      finalFeatures = finalFeatures.filter(
-        (f) => !adm0Set.has(f.properties.shapeGroup)
-      );
-      for (const sg of adm0Set) {
-        const adm0Feat = adm0Features.find(
-          (f) => f.properties.shapeGroup === sg
+      const expandedToCollapse = new Set<string>();
+      for (const f of finalFeatures) {
+        if (
+          f.properties.shapeType !== "ADM0" &&
+          adm0Set.has(f.properties.shapeGroup)
+        ) {
+          expandedToCollapse.add(f.properties.shapeGroup);
+        }
+      }
+      if (expandedToCollapse.size > 0) {
+        finalFeatures = finalFeatures.filter(
+          (f) => !expandedToCollapse.has(f.properties.shapeGroup)
         );
-        if (adm0Feat) {
-          finalFeatures.push({
-            ...adm0Feat,
-            properties: { ...adm0Feat.properties, drilldownRole: "base" as const },
-          });
+        for (const sg of expandedToCollapse) {
+          const adm0Feat = adm0Features.find(
+            (f) => f.properties.shapeGroup === sg
+          );
+          if (adm0Feat) {
+            finalFeatures.push({
+              ...adm0Feat,
+              properties: { ...adm0Feat.properties, drilldownRole: "base" as const },
+            });
+          }
         }
       }
     }

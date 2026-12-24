@@ -16,6 +16,7 @@ export interface CountrySubdivisionHierarchy {
 const hierarchyCache = new Map<string, CountrySubdivisionHierarchy>();
 const inFlightHierarchy = new Map<string, Promise<CountrySubdivisionHierarchy>>();
 const allSubdivisionsById = new Map<string, AdminFeature>();
+let retainedHierarchyGroups: Set<string> | null = null;
 
 function getRepresentativePoint(geom: AdminFeature["geometry"]): [number, number] {
   if (!geom || !geom.coordinates) return [0, 0];
@@ -138,11 +139,13 @@ export async function loadCountryHierarchy(
         adm2ToAdm1,
       };
 
+      inFlightHierarchy.delete(shapeGroup);
+      if (retainedHierarchyGroups && !retainedHierarchyGroups.has(shapeGroup)) {
+        return hierarchy;
+      }
       for (const f of adm1) allSubdivisionsById.set(f.properties.shapeID, f);
       for (const f of adm2) allSubdivisionsById.set(f.properties.shapeID, f);
-
       hierarchyCache.set(shapeGroup, hierarchy);
-      inFlightHierarchy.delete(shapeGroup);
       return hierarchy;
     } catch (err) {
       inFlightHierarchy.delete(shapeGroup);
@@ -162,6 +165,24 @@ export function getSubdivisionFeatureById(
 
 export function getAllCachedCountryHierarchies(): CountrySubdivisionHierarchy[] {
   return Array.from(hierarchyCache.values());
+}
+
+/** Drop hierarchy geometries for countries outside `keep`. Returns true if any were dropped. */
+export function retainCountryHierarchies(keep: Set<string>): boolean {
+  retainedHierarchyGroups = keep;
+  let dropped = false;
+  for (const [code, hierarchy] of hierarchyCache) {
+    if (keep.has(code)) continue;
+    for (const feature of hierarchy.adm1Features) {
+      allSubdivisionsById.delete(feature.properties.shapeID);
+    }
+    for (const feature of hierarchy.adm2Features) {
+      allSubdivisionsById.delete(feature.properties.shapeID);
+    }
+    hierarchyCache.delete(code);
+    dropped = true;
+  }
+  return dropped;
 }
 
 /**

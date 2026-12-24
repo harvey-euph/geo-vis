@@ -316,7 +316,8 @@ export function useRegionLabels({
     return buildProjectedLabelFC(labelConfigs, mapMode, flatProjection);
   }, [showRegionLabels, showIso3Labels, labelConfigs, mapMode, flatProjection]);
 
-  const runIdRef = useRef(0);
+  // Track sprite IDs whose final real image has already been uploaded to the current MapLibre style
+  const publishedIdsRef = useRef<Set<string>>(new Set());
 
   // 3. Register sprites, then swap in each image the moment its download finishes.
   //    iconId stays on label.id. MapLibre updateImage replaces pixels in place
@@ -326,13 +327,29 @@ export function useRegionLabels({
     if (!map) return;
     if (!showRegionLabels && !showIso3Labels) return;
 
-    const runId = ++runIdRef.current;
     let stopped = false;
 
+    const isMapStyleReady = () =>
+      Boolean(
+        mapReadyRef.current ||
+          map.getSource("region-labels") ||
+          map.isStyleLoaded() ||
+          map.loaded()
+      );
+
     const publishImage = (id: string, image: LabelImageData) => {
-      if (runIdRef.current !== runId) return;
       const current = mapRef.current;
-      if (!current || !current.hasImage(id)) return;
+      if (!current) return;
+      if (!current.hasImage(id)) {
+        try {
+          current.addImage(id, image, { pixelRatio: LABEL_PIXEL_RATIO });
+          publishedIdsRef.current.add(id);
+          current.triggerRepaint();
+        } catch (err) {
+          console.warn(`[RegionLabels] Late addImage failed ${id}:`, err);
+        }
+        return;
+      }
       const existing = current.getImage(id);
       if (
         existing.data.width !== image.width ||
@@ -348,12 +365,14 @@ export function useRegionLabels({
         height: image.height,
         data: image.data,
       });
+      publishedIdsRef.current.add(id);
       current.triggerRepaint();
     };
 
-    const installSprite = (id: string, image: LabelImageData) => {
+    const installSprite = (id: string, image: LabelImageData, isFinal: boolean) => {
       if (!map.hasImage(id)) {
         map.addImage(id, image, { pixelRatio: LABEL_PIXEL_RATIO });
+        if (isFinal) publishedIdsRef.current.add(id);
         return;
       }
       const existing = map.getImage(id);
@@ -363,15 +382,16 @@ export function useRegionLabels({
       ) {
         map.removeImage(id);
         map.addImage(id, image, { pixelRatio: LABEL_PIXEL_RATIO });
+        if (isFinal) publishedIdsRef.current.add(id);
         return;
       }
-      const cached = getCachedLabelImage(id);
-      if (cached) {
+      if (isFinal && !publishedIdsRef.current.has(id)) {
         map.updateImage(id, {
-          width: cached.width,
-          height: cached.height,
-          data: cached.data,
+          width: image.width,
+          height: image.height,
+          data: image.data,
         });
+        publishedIdsRef.current.add(id);
       }
     };
 
@@ -383,15 +403,21 @@ export function useRegionLabels({
               map.addImage(config.id, renderTextLabel(config), {
                 pixelRatio: LABEL_PIXEL_RATIO,
               });
+              publishedIdsRef.current.add(config.id);
             }
             continue;
           }
           const cached = getCachedLabelImage(config.id);
-          installSprite(config.id, cached ?? renderPendingLabelSprite(config));
+          if (cached) {
+            installSprite(config.id, cached, true);
+          } else if (!map.hasImage(config.id)) {
+            installSprite(config.id, renderPendingLabelSprite(config), false);
+          }
         } catch (err) {
           console.warn(`[RegionLabels] Sprite register failed ${config.id}:`, err);
         }
       }
+      map.triggerRepaint();
     };
 
     const pending = labelConfigs.filter(
@@ -403,9 +429,8 @@ export function useRegionLabels({
     prioritizeLabelDownloads(map, pending, mapMode);
 
     const queue = pending;
-    // Flag files are tiny and the host is HTTP/2. A short pool leaves on-screen
-    // icons waiting behind the cap; 32 covers a globe view in the first wave
-    // without opening an unbounded number of decodes for a huge dataset.
+    // Flag files are tiny and the host is HTTP/2. 32 covers a full globe view
+    // in the first wave without opening an unbounded number of decodes.
     const concurrency = Math.min(32, queue.length);
 
     const worker = async () => {
@@ -436,14 +461,15 @@ export function useRegionLabels({
     let started = false;
     const start = () => {
       if (stopped || started) return;
-      if (!map.isStyleLoaded() && !map.loaded()) {
+      if (!isMapStyleReady()) {
+        map.once("style.load", start);
         map.once("load", start);
         return;
       }
       started = true;
       map.on("move", onMove);
-      // Fetches begin before placeholder canvases, and the first await yields
-      // so registerSprites() still finishes before any sprite swap.
+      // Kick off HTTP/2 fetches immediately, then register placeholders synchronously
+      // before any fetch Promise resolves.
       if (concurrency > 0) {
         void Promise.all(Array.from({ length: concurrency }, () => worker()));
       }
@@ -455,6 +481,7 @@ export function useRegionLabels({
     return () => {
       stopped = true;
       if (moveTimer) clearTimeout(moveTimer);
+      map.off("style.load", start);
       map.off("load", start);
       map.off("move", onMove);
     };
@@ -467,9 +494,18 @@ export function useRegionLabels({
 
     let stopped = false;
 
+    const isMapStyleReady = () =>
+      Boolean(
+        mapReadyRef.current ||
+          map.getSource("region-labels") ||
+          map.isStyleLoaded() ||
+          map.loaded()
+      );
+
     const applyData = () => {
       if (stopped) return;
-      if (!map.isStyleLoaded() && !map.loaded()) {
+      if (!isMapStyleReady()) {
+        map.once("style.load", applyData);
         map.once("load", applyData);
         return;
       }
@@ -484,13 +520,20 @@ export function useRegionLabels({
           visible ? "visible" : "none"
         );
       }
-      src.setData(visible ? projectedLabelFC : EMPTY_FC);
+      const p = src.setData(visible ? projectedLabelFC : EMPTY_FC, true);
+      map.triggerRepaint();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          if (!stopped) map.triggerRepaint();
+        }).catch(() => {});
+      }
     };
 
     applyData();
 
     return () => {
       stopped = true;
+      map.off("style.load", applyData);
       map.off("load", applyData);
     };
   }, [

@@ -45,12 +45,14 @@ let adm0Cache: AdminFeature[] | null = null;
 const adm1ByCountryCache = new Map<string, AdminFeature[]>();
 const adm2ByCountryCache = new Map<string, AdminFeature[]>();
 const inFlightRequests = new Map<string, Promise<AdminFeature[]>>();
+// null until the view says which countries to hold. Others are not cached.
+let retainedSubdivisionGroups: Set<string> | null = null;
 
 async function deserializeFgbUrl(url: string): Promise<AdminFeature[]> {
-  const versionTag = metadataCache?.generatedAt
-    ? `?v=${encodeURIComponent(metadataCache.generatedAt)}`
-    : "";
-  const response = await fetch(`${url}${versionTag}`, { cache: "no-cache" });
+  // Version is part of the URL, so the browser can keep the file on disk until the dataset changes.
+  const meta = await loadMetadata();
+  const versionTag = `?v=${encodeURIComponent(meta.generatedAt)}`;
+  const response = await fetch(`${url}${versionTag}`, { cache: "force-cache" });
   if (!response.ok) {
     if (response.status === 404) return [];
     throw new Error(`Failed to fetch ${url}: ${response.status}`);
@@ -60,12 +62,13 @@ async function deserializeFgbUrl(url: string): Promise<AdminFeature[]> {
   const iter = fgbGeojson.deserialize(buffer) as AsyncIterable<AdminFeature>;
   for await (const feat of iter) {
     if (feat && feat.geometry) {
-      const rawGeometry = feat.geometry;
-      const cleanedGeometry = cleanPolygonGeometry(rawGeometry);
+      const source = feat.geometry;
+      const geometry = cleanPolygonGeometry(source);
       features.push({
         ...feat,
-        rawGeometry,
-        geometry: cleanedGeometry,
+        geometry,
+        // shortcut: the untouched ring is shared; rawGeometry exists only if untangle rewrote it
+        ...(geometry !== source ? { rawGeometry: source } : {}),
       });
     }
   }
@@ -124,19 +127,45 @@ export async function loadCountrySubdivisions(
 
   const promise = deserializeFgbUrl(url)
     .then((feats) => {
-      cache.set(shapeGroup, feats);
       inFlightRequests.delete(key);
+      if (
+        retainedSubdivisionGroups &&
+        !retainedSubdivisionGroups.has(shapeGroup)
+      ) {
+        return feats;
+      }
+      cache.set(shapeGroup, feats);
       return feats;
     })
     .catch((err) => {
       console.warn(`Could not load ${url}:`, err);
       inFlightRequests.delete(key);
-      cache.set(shapeGroup, []);
+      if (
+        !retainedSubdivisionGroups ||
+        retainedSubdivisionGroups.has(shapeGroup)
+      ) {
+        cache.set(shapeGroup, []);
+      }
       return [];
     });
 
   inFlightRequests.set(key, promise);
   return promise;
+}
+
+/** Drop subdivision geometries for countries outside `keep`. Returns true if any were dropped. */
+export function retainCountrySubdivisionCache(keep: Set<string>): boolean {
+  retainedSubdivisionGroups = keep;
+  let dropped = false;
+  for (const cache of [adm1ByCountryCache, adm2ByCountryCache]) {
+    for (const code of [...cache.keys()]) {
+      if (!keep.has(code)) {
+        cache.delete(code);
+        dropped = true;
+      }
+    }
+  }
+  return dropped;
 }
 
 export async function loadMultipleCountrySubdivisions(

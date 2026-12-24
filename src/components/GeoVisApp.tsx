@@ -38,6 +38,7 @@ import { TopNavigationBar } from "@/components/TopNavigationBar";
 import { DevUnionToolbar } from "@/components/DevUnionToolbar";
 import { LeftHudInspector } from "@/components/LeftHudInspector";
 import { RightDevSidebar } from "@/components/RightDevSidebar";
+import { SelectedInfoPanel } from "@/components/SelectedInfoPanel";
 
 export default function GeoVisApp() {
   const searchParams = useSearchParams();
@@ -597,15 +598,8 @@ export default function GeoVisApp() {
         clearAllSelection={clearAllSelection}
         setAdmMode={setAdmMode}
         mapRef={mapRef}
-        pinnedDrilldown={pinnedDrilldown}
-        setPinnedDrilldown={setPinnedDrilldown}
-        hoverDrilldown={hoverDrilldown}
-        clickDrilldown={clickDrilldown}
         setClickDrilldown={setClickDrilldown}
-        focusedCountries={focusedCountries}
-        setFocusedCountries={setFocusedCountries}
         countryMetaMap={countryMetaMap}
-        rawFeaturesById={rawFeaturesById}
         setSelectedTargetIds={setSelectedTargetIds}
         countrySearch={countrySearch}
         setCountrySearch={setCountrySearch}
@@ -659,6 +653,24 @@ export default function GeoVisApp() {
         interactiveFeaturesCount={projectedInteractiveFC.features.length}
         verticesCount={projectedVerticesFC.features.length}
         onCopyVertexDebugInfo={handleCopyVertexDebugInfo}
+      />
+
+      <SelectedInfoPanel
+        selectedTargetIds={selectedTargetIds}
+        rawFeaturesById={rawFeaturesById}
+        unionGroups={allUnionGroups}
+        countryMetaMap={countryMetaMap}
+        isDevMode={isDevMode}
+        onClose={clearAllSelection}
+        interactionMode={interactionMode}
+        pinnedDrilldown={pinnedDrilldown}
+        setPinnedDrilldown={setPinnedDrilldown}
+        hoverDrilldown={hoverDrilldown}
+        clickDrilldown={clickDrilldown}
+        setClickDrilldown={setClickDrilldown}
+        focusedCountries={focusedCountries}
+        setFocusedCountries={setFocusedCountries}
+        setSelectedTargetIds={setSelectedTargetIds}
       />
 
       {/* RIGHT SIDEBAR: DEV MODE TOOLS (UNION MANAGER & PRESETS) */}
