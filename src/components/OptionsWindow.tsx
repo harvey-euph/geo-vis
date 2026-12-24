@@ -27,6 +27,7 @@ import {
   unprojectLngLat,
 } from "@/lib/projections";
 import type { InteractionMode } from "@/types/geovis";
+import type { ParsedLabelDataset } from "@/lib/label-parser";
 
 export interface OptionsWindowProps {
   optionsWindowRef: React.RefObject<HTMLDivElement | null>;
@@ -55,6 +56,7 @@ export interface OptionsWindowProps {
   setShowIso3Labels: React.Dispatch<React.SetStateAction<boolean>>;
   selectedLabelDatasetId?: string;
   setSelectedLabelDatasetId?: (id: string) => void;
+  labelDatasetList?: ParsedLabelDataset[];
   mapMode: MapMode;
   interactionMode: InteractionMode;
   setInteractionMode: (mode: InteractionMode) => void;
@@ -97,6 +99,7 @@ export const OptionsWindow: React.FC<OptionsWindowProps> = ({
   setShowIso3Labels,
   selectedLabelDatasetId = "none",
   setSelectedLabelDatasetId,
+  labelDatasetList = [],
   mapMode,
   interactionMode,
   setInteractionMode,
@@ -441,21 +444,29 @@ export const OptionsWindow: React.FC<OptionsWindowProps> = ({
                   <span>🚫</span>
                   <span>無 (None)</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedLabelDatasetId?.("flags");
-                    mapRef.current?.triggerRepaint();
-                  }}
-                  className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 transition cursor-pointer ${
-                    selectedLabelDatasetId === "flags"
-                      ? "bg-sky-600 text-white font-bold shadow-sm"
-                      : "bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800"
-                  }`}
-                >
-                  <span>🏳️</span>
-                  <span>國旗 (flags.csv)</span>
-                </button>
+                {labelDatasetList.map((ds) => {
+                  const id = ds.metadata.id;
+                  const active = selectedLabelDatasetId === id;
+                  const label = ds.metadata.shortBadge || ds.metadata.nameZh || id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedLabelDatasetId?.(id);
+                        mapRef.current?.triggerRepaint();
+                      }}
+                      title={`${ds.metadata.nameZh || id} (${ds.items.length} 筆)`}
+                      className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 transition cursor-pointer truncate ${
+                        active
+                          ? "bg-sky-600 text-white font-bold shadow-sm"
+                          : "bg-slate-900 text-slate-400 hover:text-slate-200 border border-slate-800"
+                      }`}
+                    >
+                      <span className="truncate">{label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>

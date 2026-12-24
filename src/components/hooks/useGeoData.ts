@@ -111,38 +111,60 @@ export function useGeoData({
 
   // Pre-load hierarchy for active drilldown countries and enforced subdivision targets
   useEffect(() => {
-    const groups = new Set<string>();
-    if (pinnedDrilldown) groups.add(pinnedDrilldown.shapeGroup);
-    if (hoverDrilldown) groups.add(hoverDrilldown.shapeGroup);
-    if (clickDrilldown) groups.add(clickDrilldown.shapeGroup);
-    for (const sg of hierarchyConstraints.enforcedAdm1Countries) groups.add(sg);
-    for (const sg of hierarchyConstraints.enforcedAdm2Countries) groups.add(sg);
+    const fullHierarchyGroups = new Set<string>();
+    if (pinnedDrilldown) fullHierarchyGroups.add(pinnedDrilldown.shapeGroup);
+    if (hoverDrilldown) fullHierarchyGroups.add(hoverDrilldown.shapeGroup);
+    if (clickDrilldown) fullHierarchyGroups.add(clickDrilldown.shapeGroup);
+    for (const sg of hierarchyConstraints.enforcedAdm2Countries) {
+      fullHierarchyGroups.add(sg);
+    }
+
+    const adm1OnlyGroups = new Set<string>();
+    for (const sg of hierarchyConstraints.enforcedAdm1Countries) {
+      if (!fullHierarchyGroups.has(sg)) adm1OnlyGroups.add(sg);
+    }
 
     const centerLng = (viewportGeoBbox[0] + viewportGeoBbox[2]) / 2;
     const centerLat = (viewportGeoBbox[1] + viewportGeoBbox[3]) / 2;
 
-    const sortedGroups = Array.from(groups).sort((a, b) => {
-      const metaA = countryMetaMap.get(a);
-      const metaB = countryMetaMap.get(b);
-      if (!metaA || !metaB) return 0;
-      const aCx = (metaA.bbox[0] + metaA.bbox[2]) / 2;
-      const aCy = (metaA.bbox[1] + metaA.bbox[3]) / 2;
-      const bCx = (metaB.bbox[0] + metaB.bbox[2]) / 2;
-      const bCy = (metaB.bbox[1] + metaB.bbox[3]) / 2;
-      const dA = (aCx - centerLng) ** 2 + (aCy - centerLat) ** 2;
-      const dB = (bCx - centerLng) ** 2 + (bCy - centerLat) ** 2;
-      return dA - dB;
-    });
+    const sortByDist = (list: string[]) =>
+      list.sort((a, b) => {
+        const metaA = countryMetaMap.get(a);
+        const metaB = countryMetaMap.get(b);
+        if (!metaA || !metaB) return 0;
+        const aCx = (metaA.bbox[0] + metaA.bbox[2]) / 2;
+        const aCy = (metaA.bbox[1] + metaA.bbox[3]) / 2;
+        const bCx = (metaB.bbox[0] + metaB.bbox[2]) / 2;
+        const bCy = (metaB.bbox[1] + metaB.bbox[3]) / 2;
+        const dA = (aCx - centerLng) ** 2 + (aCy - centerLat) ** 2;
+        const dB = (bCx - centerLng) ** 2 + (bCy - centerLat) ** 2;
+        return dA - dB;
+      });
 
-    for (const sg of sortedGroups) {
+    for (const sg of sortByDist(Array.from(fullHierarchyGroups))) {
       if (!getCachedCountryHierarchy(sg)) {
         loadCountryHierarchy(sg)
           .then(() => {
-            // As each country's hierarchy downloads, trigger update immediately
             setHierarchyVersion((v) => v + 1);
           })
           .catch((err) => {
             console.warn(`Could not load hierarchy for ${sg}:`, err);
+          });
+      }
+    }
+
+    // For ADM1-only label datasets (e.g. soil-color.csv), load only adm1.fgb without heavy adm2.fgb!
+    for (const sg of sortByDist(Array.from(adm1OnlyGroups))) {
+      const hasAdm1 =
+        Boolean(getCachedCountryHierarchy(sg)?.adm1Features.length) ||
+        Boolean(getCachedCountrySubdivisions(sg, "ADM1")?.length);
+      if (!hasAdm1) {
+        loadCountrySubdivisions(sg, "ADM1")
+          .then(() => {
+            setHierarchyVersion((v) => v + 1);
+          })
+          .catch((err) => {
+            console.warn(`Could not load ADM1 subdivisions for ${sg}:`, err);
           });
       }
     }
@@ -686,30 +708,41 @@ export function useGeoData({
     }
 
     // Rule 2: Target is ADM1: "如果原本顯示的是 Target 的母區域，則強制展開母區域，將 Target 顯示出來"
+    // Only swap out a country's ADM0 polygon once its ADM1 features are cached (prevents flicker while loading).
     if (hierarchyConstraints.enforcedAdm1Countries.size > 0) {
       const adm1Set = hierarchyConstraints.enforcedAdm1Countries;
-      finalFeatures = finalFeatures.filter(
-        (f) =>
-          !(
-            adm1Set.has(f.properties.shapeGroup) &&
-            f.properties.shapeType === "ADM0"
-          )
-      );
+      const readyToExpand = new Map<string, AdminFeature[]>();
+
       for (const sg of adm1Set) {
         const hasSubdivisions = finalFeatures.some(
           (f) =>
             f.properties.shapeGroup === sg && f.properties.shapeType !== "ADM0"
         );
-        if (!hasSubdivisions) {
-          const hierarchy = getCachedCountryHierarchy(sg);
-          if (hierarchy && hierarchy.adm1Features.length > 0) {
-            finalFeatures.push(
-              ...hierarchy.adm1Features.map((f) => ({
-                ...f,
-                properties: { ...f.properties, drilldownRole: "base" as const },
-              }))
-            );
-          }
+        if (hasSubdivisions) continue;
+
+        const adm1Feats =
+          getCachedCountryHierarchy(sg)?.adm1Features ||
+          getCachedCountrySubdivisions(sg, "ADM1");
+        if (adm1Feats && adm1Feats.length > 0) {
+          readyToExpand.set(sg, adm1Feats);
+        }
+      }
+
+      if (readyToExpand.size > 0) {
+        finalFeatures = finalFeatures.filter(
+          (f) =>
+            !(
+              f.properties.shapeType === "ADM0" &&
+              readyToExpand.has(f.properties.shapeGroup)
+            )
+        );
+        for (const adm1Feats of readyToExpand.values()) {
+          finalFeatures.push(
+            ...adm1Feats.map((f) => ({
+              ...f,
+              properties: { ...f.properties, drilldownRole: "base" as const },
+            }))
+          );
         }
       }
     }

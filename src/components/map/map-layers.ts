@@ -107,8 +107,18 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
       type: "fill",
       source: "context-adm0",
       paint: {
-        "fill-color": "#0f172a",
-        "fill-opacity": 0.65,
+        "fill-color": [
+          "case",
+          ["!=", ["coalesce", ["get", "labelFillColor"], ""], ""],
+          ["to-color", ["get", "labelFillColor"], "#0f172a"],
+          "#0f172a",
+        ],
+        "fill-opacity": [
+          "case",
+          ["!=", ["coalesce", ["get", "labelFillColor"], ""], ""],
+          0.78,
+          0.65,
+        ],
       },
     },
     {
@@ -151,6 +161,9 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
           // Capital distinct color when country is selected
           ["boolean", ["get", "isCapital"], false],
           "#d97706",
+          // Custom region fill color from active CSV label dataset
+          ["!=", ["coalesce", ["get", "labelFillColor"], ""], ""],
+          ["to-color", ["get", "labelFillColor"], "#1e293b"],
           // Clicked / Pinned center: Emerald / Teal
           ["==", ["get", "drilldownRole"], "clicked"],
           [
@@ -193,6 +206,8 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
           0.42,
           ["boolean", ["get", "isCapital"], false],
           0.88,
+          ["!=", ["coalesce", ["get", "labelFillColor"], ""], ""],
+          0.9,
           ["==", ["get", "drilldownRole"], "wide-context"],
           0.65,
           0.8,
@@ -233,6 +248,8 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
           ],
           ["==", ["get", "drilldownRole"], "wide-context"],
           "#334155",
+          ["!=", ["coalesce", ["get", "labelFillColor"], ""], ""],
+          "#64748b",
           ["==", ["get", "shapeType"], "ADM0"],
           "#475569",
           ["==", ["get", "shapeType"], "ADM1"],

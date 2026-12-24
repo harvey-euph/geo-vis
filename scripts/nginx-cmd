@@ -125,6 +125,14 @@ http {
         root $OUT_DIR;
         index index.html;
 
+        # Label manifests & CSVs: always revalidate so dataset edits appear immediately
+        location ^~ /data/labels/ {
+            add_header Access-Control-Allow-Origin * always;
+            add_header Access-Control-Allow-Methods "GET, HEAD, OPTIONS" always;
+            add_header Access-Control-Allow-Headers "Range, Accept-Ranges, Content-Range, Content-Type" always;
+            add_header Cache-Control "no-cache" always;
+        }
+
         # FlatGeobuf & Data Range Requests & CORS
         location ~* \.(fgb|json|csv)$ {
             add_header Access-Control-Allow-Origin * always;

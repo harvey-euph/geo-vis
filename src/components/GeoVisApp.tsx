@@ -30,7 +30,8 @@ import { useRegionLabels } from "@/components/hooks/useRegionLabels";
 import { useMapSync } from "@/components/hooks/useMapSync";
 import { useKeyboardShortcuts } from "@/components/hooks/useKeyboardShortcuts";
 import { getSelectedCountryGroups } from "@/lib/capital-manager";
-import { loadLabelDatasetFromUrl, type ParsedLabelDataset } from "@/lib/label-parser";
+import { loadAllLabelDatasets, type ParsedLabelDataset } from "@/lib/label-parser";
+import { buildDatasetRegionFillColors } from "@/lib/label-hierarchy-resolver";
 
 import { VertexTooltip } from "@/components/VertexTooltip";
 import { OptionsWindow } from "@/components/OptionsWindow";
@@ -119,30 +120,22 @@ export default function GeoVisApp() {
   const [labelDatasets, setLabelDatasets] = useState<
     Map<string, ParsedLabelDataset>
   >(new Map());
+  const [labelDatasetList, setLabelDatasetList] = useState<
+    ParsedLabelDataset[]
+  >([]);
 
-  // 0. init 下載所有 label csv (僅解析 CSV 文字與 targets，不下載圖片資源)
+  // 0. init 依 /data/labels/index.json 自動載入所有 label csv (僅解析文字、顏色與 targets，不下載圖片資源)
   useEffect(() => {
     let cancelled = false;
     async function initAllLabelDatasets() {
-      const knownCsvs = [
-        { id: "flags", url: "/data/labels/flags.csv" },
-      ];
-      const entries: [string, ParsedLabelDataset][] = [];
-      await Promise.all(
-        knownCsvs.map(async (item) => {
-          try {
-            const ds = await loadLabelDatasetFromUrl(item.url);
-            if (!cancelled) {
-              entries.push([item.id, ds]);
-            }
-          } catch (err) {
-            console.warn(`[GeoVisApp] Failed to load label csv from ${item.url}:`, err);
-          }
-        })
-      );
-      if (!cancelled) {
-        setLabelDatasets(new Map(entries));
+      const datasets = await loadAllLabelDatasets("/data/labels/index.json");
+      if (cancelled) return;
+      const map = new Map<string, ParsedLabelDataset>();
+      for (const ds of datasets) {
+        map.set(ds.metadata.id, ds);
       }
+      setLabelDatasetList(datasets);
+      setLabelDatasets(map);
     }
     initAllLabelDatasets();
     return () => {
@@ -311,6 +304,19 @@ export default function GeoVisApp() {
     );
   }, [showCapitals, clickDrilldown, pinnedDrilldown, selectedTargetIds, countryMetaMap]);
 
+  // Resolve region polygon fill colors declared in the active CSV label dataset
+  const regionFillColors = useMemo(() => {
+    if (!activeLabelDataset || activeLabelDataset.items.length === 0) {
+      return undefined;
+    }
+    return buildDatasetRegionFillColors(
+      activeLabelDataset.items,
+      rawFeaturesById,
+      allUnionGroups,
+      countryMetaMap
+    );
+  }, [activeLabelDataset, rawFeaturesById, allUnionGroups, countryMetaMap]);
+
   // Hook 4: Interactive GeoJSON Layer Projections & SpatialHitIndex
   const {
     interactiveUnprojectedFC,
@@ -328,6 +334,7 @@ export default function GeoVisApp() {
     mapMode,
     flatProjection,
     selectedCountryGroups,
+    regionFillColors,
   });
 
   // Hook 5: Polygon Boundary Vertices Inspection & Point FeatureCollection
@@ -562,6 +569,7 @@ export default function GeoVisApp() {
           setShowIso3Labels={setShowIso3Labels}
           selectedLabelDatasetId={selectedLabelDatasetId}
           setSelectedLabelDatasetId={setSelectedLabelDatasetId}
+          labelDatasetList={labelDatasetList}
           mapMode={mapMode}
           interactionMode={interactionMode}
           setInteractionMode={setInteractionMode}

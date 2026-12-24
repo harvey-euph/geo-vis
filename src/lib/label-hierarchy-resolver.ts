@@ -14,7 +14,7 @@
 
 import type { MultiPolygon, Polygon } from "geojson";
 import type { AdmLevel, AdminFeature, CountryMeta, DatasetMetadata } from "./fgb-loader";
-import { bboxesIntersect, parseBbox } from "./fgb-loader";
+import { bboxesIntersect, getCachedCountrySubdivisions, parseBbox } from "./fgb-loader";
 import {
   type CountrySubdivisionHierarchy,
   getCachedCountryHierarchy,
@@ -236,7 +236,9 @@ export function resolveAstToUnionGroup(
   );
   const admLevel = matchedFeatures[0].properties.shapeType || "ADM0";
   const name =
-    item.labelDef.text || item.labelDef.alt || item.rawTarget;
+    item.labelDef?.text || item.labelDef?.alt || item.rawTarget;
+
+  const fillColor = item.fillColor || "#38bdf8";
 
   if (ast.type === "dissolve") {
     // Pure dissolved union (eliminate boundary)
@@ -251,7 +253,7 @@ export function resolveAstToUnionGroup(
       memberNames,
       shapeGroups,
       mode: "dissolved",
-      color: "#38bdf8",
+      color: fillColor,
       dissolvedGeometry: dissolvedGeom,
     };
   }
@@ -273,9 +275,80 @@ export function resolveAstToUnionGroup(
     memberNames,
     shapeGroups,
     mode: "grouped",
-    color: "#38bdf8",
+    color: fillColor,
     dissolvedGeometry: combinedDissolvedGeom,
   };
+}
+
+/**
+ * Resolves region polygon fill colors from a parsed CSV dataset.
+ * Keyed by:
+ * - unionGroup.id (for union targets)
+ * - feature shapeID (for ADM0 / ADM1 / ADM2 single targets)
+ * - country shapeGroup (for pure ADM0 targets only, so territory aliases like HKG do not overwrite parent ADM0 fill)
+ */
+export function buildDatasetRegionFillColors(
+  items: ParsedLabelItem[],
+  rawFeaturesById: Map<string, AdminFeature>,
+  unionGroups: RegionUnionGroup[],
+  countryMetaMap: Map<string, CountryMeta>
+): Map<string, string> {
+  const colorMap = new Map<string, string>();
+  const unionMap = new Map<string, RegionUnionGroup>();
+  for (const ug of unionGroups) {
+    unionMap.set(ug.id, ug);
+  }
+  const allCountries = Array.from(countryMetaMap.values());
+
+  for (const item of items) {
+    if (!item.fillColor) continue;
+
+    const unionGroup = unionMap.get(`union-${item.id}`);
+    if (unionGroup) {
+      colorMap.set(unionGroup.id, item.fillColor);
+      continue;
+    }
+
+    const upperTarget = item.rawTarget.trim().toUpperCase();
+    const norm = normalizeTargetSpec(item.rawTarget);
+    const parts = norm.split("::").map((p) => p.trim());
+    const country = matchCountry(parts[0], allCountries);
+    if (!country) continue;
+
+    if (parts.length === 1) {
+      // Pure ADM0 target: color the country polygon (skip if it's a non-ADM0 territory pin)
+      const pinned = getLabelAnchorCoord(upperTarget);
+      const isNonAdm0TerritoryPin =
+        Boolean(pinned) && upperTarget !== country.shapeGroup;
+      if (!isNonAdm0TerritoryPin) {
+        colorMap.set(country.shapeID, item.fillColor);
+        colorMap.set(country.shapeGroup, item.fillColor);
+      }
+      continue;
+    }
+
+    // Subdivision target (ADM1 or ADM2, including aliases like HKG -> CHN::Hong Kong):
+    // only color the specific matched subdivision feature when loaded, never overwrite parent ADM0!
+    const hierarchy = getCachedCountryHierarchy(country.shapeGroup);
+    const adm1Feats =
+      hierarchy?.adm1Features ||
+      getCachedCountrySubdivisions(country.shapeGroup, "ADM1");
+
+    const targetFeature =
+      parts.length === 2
+        ? adm1Feats
+          ? matchFeature(parts[1], adm1Feats)
+          : null
+        : hierarchy
+          ? matchFeature(parts[2], hierarchy.adm2Features)
+          : null;
+
+    if (targetFeature) {
+      colorMap.set(targetFeature.properties.shapeID, item.fillColor);
+    }
+  }
+
+  return colorMap;
 }
 
 /**
@@ -295,6 +368,9 @@ export function buildDatasetLabelConfigs(
   }
 
   for (const item of items) {
+    // Label column is optional: skip floating sprite creation for color-only rows
+    if (!item.labelDef) continue;
+
     const unionGroup = unionMap.get(`union-${item.id}`);
 
     if (unionGroup) {
@@ -349,14 +425,17 @@ export function buildDatasetLabelConfigs(
       level = "ADM0";
     } else {
       const hierarchy = getCachedCountryHierarchy(country.shapeGroup);
-      if (hierarchy) {
-        if (parts.length === 2) {
-          targetFeature = matchFeature(parts[1], hierarchy.adm1Features);
+      if (parts.length === 2) {
+        const adm1Feats =
+          hierarchy?.adm1Features ||
+          getCachedCountrySubdivisions(country.shapeGroup, "ADM1");
+        if (adm1Feats) {
+          targetFeature = matchFeature(parts[1], adm1Feats);
           level = "ADM1";
-        } else {
-          targetFeature = matchFeature(parts[2], hierarchy.adm2Features);
-          level = "ADM2";
         }
+      } else if (hierarchy) {
+        targetFeature = matchFeature(parts[2], hierarchy.adm2Features);
+        level = "ADM2";
       }
     }
 

@@ -1,0 +1,9 @@
+{
+  "datasets": [
+    { "file": "flags.csv" },
+    { "file": "driving-side.csv" },
+    { "file": "street-view.csv" },
+    { "file": "soil-color.csv" },
+    { "file": "koppen-climate.csv" }
+  ]
+}

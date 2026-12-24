@@ -507,13 +507,18 @@ function drawContainedBitmap(
   const y = dy + Math.round((dh - h) / 2);
 
   ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
-  ctx.shadowBlur = 3;
+  ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+  ctx.shadowBlur = 4;
   ctx.shadowOffsetY = 1;
   ctx.drawImage(bitmap, x, y, w, h);
   ctx.restore();
 
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+  // Crisp subtle outer dark rim + inner light hairline so flag boundaries pop clearly on any country tint
+  ctx.strokeStyle = "rgba(15, 23, 42, 0.78)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x - 0.5, y - 0.5, Math.max(0, w + 1), Math.max(0, h + 1));
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
   ctx.lineWidth = 1;
   ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
 }

@@ -39,6 +39,8 @@ export interface InteractiveMapFeatureProperties {
   isSelected: boolean;
   drilldownRole?: "base" | "clicked" | "hovered" | "wide-context";
   isCapital?: boolean;
+  /** Optional custom region polygon fill color supplied by an active CSV label dataset */
+  labelFillColor?: string;
 }
 
 export type InteractiveMapFeature = Feature<
@@ -254,7 +256,8 @@ export function buildInteractiveFeatureCollection(
   hoveredTargetId: string | null = null,
   selectedTargetIds: Set<string> = new Set(),
   featureRoles?: Map<string, "base" | "clicked" | "hovered" | "wide-context">,
-  selectedCountryGroups: Set<string> = new Set()
+  selectedCountryGroups: Set<string> = new Set(),
+  regionFillColors?: Map<string, string>
 ): FeatureCollection<Polygon | MultiPolygon, InteractiveMapFeatureProperties> {
   // Map member shapeID -> group
   const memberToGroup = new Map<string, RegionUnionGroup>();
@@ -286,6 +289,12 @@ export function buildInteractiveFeatureCollection(
       selectedCountryGroups.has(shapeGroup) &&
       isCapitalFeature(shapeGroup, shapeType, shapeName, shapeID);
 
+    const labelFillColor =
+      (regionFillColors &&
+        (regionFillColors.get(shapeID) ||
+          (shapeType === "ADM0" ? regionFillColors.get(shapeGroup) : undefined))) ||
+      "";
+
     if (!group) {
       // Standard separated region
       const targetId = shapeID;
@@ -310,6 +319,7 @@ export function buildInteractiveFeatureCollection(
           isSelected: selectedTargetIds.has(targetId),
           drilldownRole: role,
           isCapital,
+          labelFillColor,
         },
         geometry: f.geometry,
       });
@@ -346,6 +356,7 @@ export function buildInteractiveFeatureCollection(
           isSelected: selectedTargetIds.has(targetId),
           drilldownRole: role,
           isCapital,
+          labelFillColor: regionFillColors?.get(group.id) || labelFillColor,
         },
         geometry: f.geometry,
       });
@@ -388,6 +399,7 @@ export function buildInteractiveFeatureCollection(
           isSelected: selectedTargetIds.has(targetId),
           drilldownRole: "base",
           isCapital: false,
+          labelFillColor: regionFillColors?.get(group.id) || "",
         },
         geometry: dissolvedGeom,
       });

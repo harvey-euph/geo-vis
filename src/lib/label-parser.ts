@@ -2,21 +2,21 @@
  * label-parser.ts
  *
  * Parser for standardized geospatial Label datasets (CSV format) supporting:
- * 1. Target syntax: ADM0[::ADM1][::ADM2]
- * 2. Union expressions:
- *    - '|'  : Dissolved union (geometric merge without interior boundaries)
- *    - '||' : Logical grouped union (multi-member entity preserving boundaries)
- *    - '( ... )' : Parenthesized nested expressions, e.g. (A|B)||(C|D)
- * 3. Label content syntax:
- *    - ![alt](link) : Image icon (project-relative or internet URL)
- *    - "texts" or 'texts' : Plain text string
- *    - ![alt](link) "texts" : Composite badge
- * 4. Dataset metadata headers:
+ * 1. Three columns: Target, Color, Label (also accepts 描述區域, 底色, 懸浮物件)
+ *    - Target: ADM0[::ADM1][::ADM2] or union expressions ('|', '||', '( ... )')
+ *    - Color : REQUIRED region fill color — either a meta color variable declared
+ *              via `// @color.<name>: <cssColor>` (e.g. `default`, `red`) or an
+ *              explicit CSS color literal (#hex / rgb / rgba / hsl / hsla).
+ *    - Label : OPTIONAL floating object — may be empty for color-only rows,
+ *              otherwise ![alt](link), "text", or composite badge ![alt](link) "text".
+ * 2. Dataset metadata headers:
  *    - // @id: flags
  *    - // @nameZh: 國旗
  *    - // @nameEn: National Flag
  *    - // @shortBadge: 🏳️ 國旗
  *    - // @imageSize: 1.0 (or iconSize)
+ *    - // @color.default: #2b394d
+ *    - // @color.<varName>: <cssColor>
  */
 
 export type TargetAstNode =
@@ -40,6 +40,8 @@ export interface LabelDatasetMetadata {
   textColor?: string;
   bgColor?: string;
   borderColor?: string;
+  /** Color variables declared via `// @color.<name>: <cssColor>` in meta header */
+  colors: Record<string, string>;
   [key: string]: any;
 }
 
@@ -48,13 +50,23 @@ export interface ParsedLabelItem {
   rawTarget: string;
   targetAst: TargetAstNode;
   atomicTargets: string[];
-  labelDef: ParsedLabelDef;
+  /** Resolved CSS fill color for the target region(s) (required) */
+  fillColor: string;
+  /** Raw token from the Color column (e.g. "default", "red", "#3b5998") */
+  rawColor: string;
+  /** Optional floating label definition (null when Label column is empty) */
+  labelDef: ParsedLabelDef | null;
   extraProps?: Record<string, string>;
 }
 
 export interface ParsedLabelDataset {
   metadata: LabelDatasetMetadata;
   items: ParsedLabelItem[];
+}
+
+export interface LabelManifestEntry {
+  file: string;
+  id?: string;
 }
 
 // -------------------------------------------------------------
@@ -247,13 +259,15 @@ export function extractAtomicTargets(node: TargetAstNode): string[] {
 
 /**
  * Parses the Label column content:
+ * - Empty -> null (color-only row, no floating object)
  * - ![alt](link) -> Image
  * - "text" / 'text' -> Text
  * - ![alt](link) "text" -> Badge
  * - Plain string fallback -> Text
  */
-export function parseLabelContent(raw: string): ParsedLabelDef {
+export function parseLabelContent(raw: string): ParsedLabelDef | null {
   const str = (raw || "").trim();
+  if (!str) return null;
 
   // 1. Badge: ![alt](url) "text"
   const badgeMatch1 = str.match(/^!\[(.*?)\]\((.*?)\)\s+["'](.*?)["']$/);
@@ -303,12 +317,43 @@ export function parseLabelContent(raw: string): ParsedLabelDef {
   };
 }
 
+const CSS_COLOR_LITERAL_RE =
+  /^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|(?:rgb|rgba|hsl|hsla)\(\s*[^)]+\s*\))$/;
+
+/**
+ * Resolves a Color column token against declared meta color variables (`@color.<name>`)
+ * or validates it as an explicit CSS color literal. Returns null if empty or invalid.
+ */
+export function resolveColorValue(
+  rawColor: string,
+  colorVars: Record<string, string>
+): string | null {
+  const trimmed = (rawColor || "").trim();
+  if (!trimmed) return null;
+
+  // Support both `default` and `$default` variable reference forms
+  const varName = trimmed.startsWith("$") ? trimmed.slice(1).trim() : trimmed;
+  if (varName && Object.prototype.hasOwnProperty.call(colorVars, varName)) {
+    return colorVars[varName];
+  }
+  const lowerName = varName.toLowerCase();
+  if (lowerName && Object.prototype.hasOwnProperty.call(colorVars, lowerName)) {
+    return colorVars[lowerName];
+  }
+
+  if (CSS_COLOR_LITERAL_RE.test(trimmed)) {
+    return trimmed;
+  }
+
+  return null;
+}
+
 // -------------------------------------------------------------
 // 3. CSV Dataset & Metadata Header Parser
 // -------------------------------------------------------------
 
 /**
- * Parses a complete CSV label file containing comment headers and Target/Label rows.
+ * Parses a complete CSV label file containing comment headers and Target,Color,Label rows.
  */
 export function parseLabelCsv(
   csvText: string,
@@ -320,17 +365,35 @@ export function parseLabelCsv(
     nameZh: "自訂標籤",
     nameEn: "Custom Labels",
     shortBadge: "🏷️ 標籤",
+    colors: {},
   };
 
   let headerIndex = -1;
   let headers: string[] = [];
 
-  // 1. Parse top metadata headers (// @key: value)
+  // 1. Parse top metadata headers (// @key: value and // @color.<varName>: <cssColor>)
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     if (!line) continue;
 
     if (line.startsWith("//")) {
+      const colorVarMatch = line.match(
+        /^\/\/\s*@color\.([a-zA-Z0-9_-]+)\s*[:=]\s*(.*)$/
+      );
+      if (colorVarMatch) {
+        const varName = colorVarMatch[1].trim();
+        const varVal = colorVarMatch[2].trim();
+        if (varName && CSS_COLOR_LITERAL_RE.test(varVal)) {
+          metadata.colors[varName] = varVal;
+          metadata.colors[varName.toLowerCase()] = varVal;
+        } else {
+          console.warn(
+            `[LabelParser] Invalid @color.${varName} value "${varVal}" in dataset "${metadata.id}".`
+          );
+        }
+        continue;
+      }
+
       const match = line.match(/^\/\/\s*@([a-zA-Z0-9_]+)\s*:\s*(.*)$/);
       if (match) {
         const key = match[1];
@@ -344,7 +407,7 @@ export function parseLabelCsv(
       continue;
     }
 
-    // Found table header row (e.g. Target,Label)
+    // Found table header row (e.g. Target,Color,Label)
     if (headerIndex === -1) {
       headerIndex = i;
       headers = parseCsvRow(line).map((h) => h.trim().toLowerCase());
@@ -356,14 +419,22 @@ export function parseLabelCsv(
     return { metadata, items: [] };
   }
 
-  const targetColIdx = headers.findIndex((h) => h === "target");
-  const labelColIdx = headers.findIndex((h) => h === "label");
+  const targetColIdx = headers.findIndex(
+    (h) => h === "target" || h === "描述區域"
+  );
+  const colorColIdx = headers.findIndex(
+    (h) => h === "color" || h === "底色" || h === "fill"
+  );
+  const labelColIdx = headers.findIndex(
+    (h) => h === "label" || h === "懸浮物件"
+  );
 
-  if (targetColIdx === -1 || labelColIdx === -1) {
+  if (targetColIdx === -1 || colorColIdx === -1 || labelColIdx === -1) {
     console.warn(
-      `[LabelParser] CSV missing required columns 'Target' and 'Label'. Headers found:`,
+      `[LabelParser] CSV "${metadata.id}" missing required columns 'Target', 'Color', 'Label'. Headers found:`,
       headers
     );
+    return { metadata, items: [] };
   }
 
   const items: ParsedLabelItem[] = [];
@@ -376,10 +447,20 @@ export function parseLabelCsv(
     const row = parseCsvRow(rawLine);
     if (row.length === 0) continue;
 
-    const rawTarget = (row[targetColIdx >= 0 ? targetColIdx : 0] || "").trim();
-    const rawLabel = (row[labelColIdx >= 0 ? labelColIdx : 1] || "").trim();
+    const rawTarget = (row[targetColIdx] || "").trim();
+    const rawColor = (row[colorColIdx] || "").trim();
+    const rawLabel = (row[labelColIdx] || "").trim();
 
     if (!rawTarget) continue;
+
+    // Color column MUST NOT be empty and must resolve to a declared color variable or valid CSS color
+    const fillColor = resolveColorValue(rawColor, metadata.colors);
+    if (!fillColor) {
+      console.warn(
+        `[LabelParser] Row ${i + 1} in "${metadata.id}" has missing or undeclared Color "${rawColor}" ("${rawLine}"); skipping.`
+      );
+      continue;
+    }
 
     try {
       const targetAst = parseTargetExpression(rawTarget);
@@ -388,7 +469,12 @@ export function parseLabelCsv(
 
       const extraProps: Record<string, string> = {};
       for (let c = 0; c < headers.length; c++) {
-        if (c !== targetColIdx && c !== labelColIdx && row[c]) {
+        if (
+          c !== targetColIdx &&
+          c !== colorColIdx &&
+          c !== labelColIdx &&
+          row[c]
+        ) {
           extraProps[headers[c]] = row[c].trim();
         }
       }
@@ -398,6 +484,8 @@ export function parseLabelCsv(
         rawTarget,
         targetAst,
         atomicTargets,
+        fillColor,
+        rawColor,
         labelDef,
         extraProps: Object.keys(extraProps).length > 0 ? extraProps : undefined,
       });
@@ -461,13 +549,68 @@ export function parseCsvRow(line: string): string[] {
  * Asynchronously loads and parses a CSV label dataset from a URL or static asset path.
  */
 export async function loadLabelDatasetFromUrl(
-  url: string
+  url: string,
+  overrideId?: string
 ): Promise<ParsedLabelDataset> {
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: "no-cache" });
   if (!res.ok) {
     throw new Error(`Failed to fetch label dataset from ${url}: ${res.statusText}`);
   }
   const text = await res.text();
-  const idFromUrl = url.split("/").pop()?.replace(/\.csv$/i, "") || "dataset";
-  return parseLabelCsv(text, idFromUrl);
+  const idFromUrl =
+    overrideId || url.split("/").pop()?.replace(/\.csv$/i, "") || "dataset";
+  const ds = parseLabelCsv(text, idFromUrl);
+  if (overrideId) {
+    ds.metadata.id = overrideId;
+  }
+  return ds;
+}
+
+/**
+ * Loads the label dataset manifest (`/data/labels/index.json`) and fetches/parses all listed CSVs.
+ * Supports either `{ "datasets": [{ "file": "flags.csv" }] }` or a string array `["flags.csv"]`.
+ */
+export async function loadAllLabelDatasets(
+  manifestUrl = "/data/labels/index.json"
+): Promise<ParsedLabelDataset[]> {
+  const baseDir = manifestUrl.slice(0, manifestUrl.lastIndexOf("/") + 1);
+  let entries: LabelManifestEntry[] = [];
+
+  try {
+    const res = await fetch(manifestUrl, { cache: "no-cache" });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} for ${manifestUrl}`);
+    }
+    const raw = await res.json();
+    const list = Array.isArray(raw) ? raw : Array.isArray(raw?.datasets) ? raw.datasets : [];
+    for (const item of list) {
+      if (typeof item === "string" && item.trim()) {
+        entries.push({ file: item.trim() });
+      } else if (item && typeof item.file === "string" && item.file.trim()) {
+        entries.push({
+          file: item.file.trim(),
+          id: typeof item.id === "string" ? item.id.trim() : undefined,
+        });
+      }
+    }
+  } catch (err) {
+    console.warn(`[LabelParser] Failed loading manifest ${manifestUrl}, falling back to flags.csv:`, err);
+    entries = [{ file: "flags.csv", id: "flags" }];
+  }
+
+  const results = await Promise.all(
+    entries.map(async (entry) => {
+      const url = entry.file.startsWith("/") || /^https?:\/\//i.test(entry.file)
+        ? entry.file
+        : `${baseDir}${entry.file}`;
+      try {
+        return await loadLabelDatasetFromUrl(url, entry.id);
+      } catch (err) {
+        console.warn(`[LabelParser] Failed to load dataset ${url}:`, err);
+        return null;
+      }
+    })
+  );
+
+  return results.filter((d): d is ParsedLabelDataset => d !== null);
 }

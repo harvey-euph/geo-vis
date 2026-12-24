@@ -22,6 +22,7 @@ interface UseInteractiveLayersOptions {
   mapMode: MapMode;
   flatProjection: FlatProjectionId;
   selectedCountryGroups?: Set<string>;
+  regionFillColors?: Map<string, string>;
 }
 
 export function useInteractiveLayers({
@@ -32,6 +33,7 @@ export function useInteractiveLayers({
   mapMode,
   flatProjection,
   selectedCountryGroups,
+  regionFillColors,
 }: UseInteractiveLayersOptions) {
   // Use all active union groups (including CSV label union expressions and dev toolbar groups)
   const effectiveUnionGroups = unionGroups;
@@ -44,9 +46,15 @@ export function useInteractiveLayers({
       null,
       new Set(),
       undefined,
-      selectedCountryGroups
+      selectedCountryGroups,
+      regionFillColors
     );
-  }, [effectiveActiveRawFeatures, effectiveUnionGroups, selectedCountryGroups]);
+  }, [
+    effectiveActiveRawFeatures,
+    effectiveUnionGroups,
+    selectedCountryGroups,
+    regionFillColors,
+  ]);
 
   // Project interactive features into current mapMode + flatProjection
   const projectedInteractiveFC = useMemo(() => {
@@ -59,16 +67,30 @@ export function useInteractiveLayers({
 
   // Project background context ADM0 features
   const projectedContextFC = useMemo(() => {
+    const features =
+      regionFillColors && regionFillColors.size > 0
+        ? effectiveContextAdm0Features.map((f) => {
+            const labelFillColor =
+              regionFillColors.get(f.properties.shapeID) ||
+              regionFillColors.get(f.properties.shapeGroup) ||
+              "";
+            if (!labelFillColor) return f;
+            return {
+              ...f,
+              properties: { ...f.properties, labelFillColor },
+            };
+          })
+        : effectiveContextAdm0Features;
     const rawContextFC: FeatureCollection = {
       type: "FeatureCollection",
-      features: effectiveContextAdm0Features,
+      features,
     };
     return projectFeatureCollection(
       rawContextFC,
       mapMode,
       flatProjection
     ) as FeatureCollection<Polygon | MultiPolygon, InteractiveMapFeatureProperties>;
-  }, [effectiveContextAdm0Features, mapMode, flatProjection]);
+  }, [effectiveContextAdm0Features, mapMode, flatProjection, regionFillColors]);
 
   // Build O(1)-amortized Float64Array Spatial Hit Index for instant hover & click hit-testing
   const spatialHitIndex = useMemo(

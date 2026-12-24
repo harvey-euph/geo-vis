@@ -191,8 +191,9 @@ export function useRegionLabels({
         }
       }
 
-      // Track atomic targets and union groups
+      // Track atomic targets and union groups ONLY for rows that actually display a floating label
       for (const item of activeLabelDataset.items) {
+        if (!item.labelDef) continue;
         for (const spec of item.atomicTargets) {
           const norm = spec.trim().toUpperCase();
           if (!norm.includes("::")) {
@@ -201,8 +202,13 @@ export function useRegionLabels({
         }
       }
 
+      const labeledUnionIds = new Set(
+        activeLabelDataset.items
+          .filter((item) => item.labelDef !== null)
+          .map((item) => `union-${item.id}`)
+      );
       for (const ug of unionGroups) {
-        if (ug.id.startsWith("union-")) {
+        if (labeledUnionIds.has(ug.id)) {
           for (const mId of ug.memberIds) {
             coveredFeatureIds.add(mId);
           }
