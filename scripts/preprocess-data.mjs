@@ -6,6 +6,8 @@
  * Inputs:
  *   - data/geoBoundariesCGAZ_ADM2.geojson  (raw ADM2 boundaries from geoBoundaries CGAZ)
  *   - data/adm-hierarchy-map.json          (git-tracked ADM2 -> ADM1 -> ADM0 name/ID manifest)
+ *   - data/adm2-patches.geojson            (optional git-tracked fixes for upstream CGAZ defects:
+ *                                           URY complete ADM1s, FRA overseas departments, Lake Victoria split)
  *
  * Pipeline (guarantees 100% edge-for-edge alignment across ADM0 / ADM1 / ADM2):
  *   1. Simplify raw ADM2 once with mapshaper topological planar Douglas-Peucker
@@ -26,6 +28,7 @@ const ROOT = process.cwd();
 const DATA_DIR = path.join(ROOT, "data");
 const RAW_ADM2_PATH = path.join(DATA_DIR, "geoBoundariesCGAZ_ADM2.geojson");
 const HIERARCHY_MAP_PATH = path.join(DATA_DIR, "adm-hierarchy-map.json");
+const PATCHES_PATH = path.join(DATA_DIR, "adm2-patches.geojson");
 const OUT_DIR = path.join(ROOT, "public", "data");
 const BY_COUNTRY_DIR = path.join(OUT_DIR, "by-country");
 const TMP_DIR = path.join(OUT_DIR, ".tmp");
@@ -213,30 +216,66 @@ async function main() {
   );
 
   // -------------------------------------------------------------------------
-  // Step 2: Tag every ADM2 with its parent ADM1/ADM0 & encode per-country ADM2
+  // Step 2: Apply git-tracked geometry patches (if present), tag every ADM2
+  //         with its parent ADM1/ADM0, and encode per-country adm2.fgb
   // -------------------------------------------------------------------------
+  let patchFeatures = [];
+  const replacedCountries = new Set();
+  const replacedFeatureIds = new Set();
+
+  if (fs.existsSync(PATCHES_PATH)) {
+    const patchFc = JSON.parse(fs.readFileSync(PATCHES_PATH, "utf-8"));
+    patchFeatures = patchFc.features || [];
+    for (const pf of patchFeatures) {
+      const action = pf.properties?.patchAction;
+      if (action === "replace_country" && pf.properties?.shapeGroup) {
+        replacedCountries.add(String(pf.properties.shapeGroup).trim());
+      } else if (action === "replace_feature" && pf.properties?.replaceShapeID) {
+        replacedFeatureIds.add(String(pf.properties.replaceShapeID).trim());
+      }
+    }
+    console.log(
+      `[preprocess] Loaded ${patchFeatures.length} geometry patches from data/adm2-patches.geojson ` +
+        `(replace_country: [${[...replacedCountries].join(", ")}], replace_feature: ${replacedFeatureIds.size})`
+    );
+  }
+
   console.log("[preprocess] Tagging ADM2 features & encoding per-country adm2.fgb...");
   const adm2Raw = JSON.parse(fs.readFileSync(tmpAdm2Simp, "utf-8"));
   const adm2ByCountry = new Map();
   const taggedForAdm1Dissolve = [];
   let totalAdm2 = 0;
   let totalAdm2Verts = 0;
+  let skippedByPatch = 0;
 
-  for (let i = 0; i < adm2Raw.features.length; i++) {
-    const feat = adm2Raw.features[i];
-    if (!validGeometry(feat.geometry)) continue;
+  const pushAdm2Feature = (feat, fallbackIndex, isPatch = false) => {
+    if (!validGeometry(feat.geometry)) return;
     const geom = cleanTinyHoles(feat.geometry, 0.0001);
-    if (!validGeometry(geom)) continue;
+    if (!validGeometry(geom)) return;
 
     const shapeGroup = String(feat.properties?.shapeGroup || "UNK").trim();
     const shapeName = String(feat.properties?.shapeName || "Unknown ADM2").trim();
     const shapeID = String(
-      feat.properties?.shapeID || `ADM2_${shapeGroup}_${i}`
-    );
+      feat.properties?.shapeID || `ADM2_${shapeGroup}_${fallbackIndex}`
+    ).trim();
+
+    if (!isPatch) {
+      if (replacedCountries.has(shapeGroup) || replacedFeatureIds.has(shapeID)) {
+        skippedByPatch++;
+        return;
+      }
+    }
+
     const adm0Name = countryNames[shapeGroup] || shapeGroup;
     const bbox = computeGeometryBbox(geom);
 
     const parent =
+      (isPatch && feat.properties?.adm1ShapeID && feat.properties?.adm1ShapeName
+        ? {
+            adm1Id: String(feat.properties.adm1ShapeID).trim(),
+            adm1Name: String(feat.properties.adm1ShapeName).trim(),
+          }
+        : null) ||
       adm2ToAdm1.get(shapeID) ||
       firstAdm1ByCountry.get(shapeGroup) || {
         adm1Id: `ADM1_${shapeGroup}_0`,
@@ -272,6 +311,18 @@ async function main() {
       },
       geometry: geom,
     });
+  };
+
+  for (let i = 0; i < adm2Raw.features.length; i++) {
+    pushAdm2Feature(adm2Raw.features[i], i, false);
+  }
+  for (let i = 0; i < patchFeatures.length; i++) {
+    pushAdm2Feature(patchFeatures[i], i, true);
+  }
+  if (patchFeatures.length > 0) {
+    console.log(
+      `[preprocess] Applied patches: skipped ${skippedByPatch} defective raw ADM2 features, inserted ${patchFeatures.length} patched features`
+    );
   }
 
   // Write per-country ADM2 FGBs
@@ -308,6 +359,8 @@ async function main() {
   runMapshaper(
     [
       tmpAdm2Tagged,
+      "-snap",
+      "interval=0.002",
       "-dissolve",
       "adm1ShapeID",
       "copy-fields=adm1ShapeName,shapeGroup,adm0Name",

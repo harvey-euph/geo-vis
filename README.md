@@ -11,7 +11,7 @@ Geo-Vis 是一套基於 **Next.js 15**、**React 19**、**MapLibre GL** 與 **Fl
 | 模組 / 功能 | 完成度 | 狀態 | 說明與目前涵蓋範圍 |
 | :--- | :---: | :---: | :--- |
 | **五大投影系統與鏡頭校正** | **95%** | ✅ 穩定 | 支援 3D Globe、Equirectangular、Equal Earth、Natural Earth、Web Mercator；內建跨 180° 換日線與海外屬地本土對焦校正 (`bbox-helper.ts`)。 |
-| **全球多層級 FGB 圖資與串流** | **98%** | ✅ 穩定 | 單一 **ADM2-First 拓撲合併管線**（由 `geoBoundariesCGAZ_ADM2.geojson` 向上消界生成 ADM1 與 ADM0，保證三層邊界 100% 密合）；涵蓋 **218 ADM0 / 3,199 ADM1 / 49,331 ADM2**，按國按需串流、6 併發視窗優先載入、自動回收記憶體與 O(1) `Float64Array` 空間命中索引。 |
+| **全球多層級 FGB 圖資與串流** | **98%** | ✅ 穩定 | 單一 **ADM2-First 拓撲合併管線**（由 `geoBoundariesCGAZ_ADM2.geojson` 搭配 `adm2-patches.geojson` 向上消界生成 ADM1 與 ADM0，保證三層邊界 100% 密合）；涵蓋 **218 ADM0 / 3,201 ADM1 / 49,233 ADM2**，按國按需串流、6 併發視窗優先載入、自動回收記憶體與 O(1) `Float64Array` 空間命中索引。 |
 | **互動下鑽與國家搜尋** | **95%** | ✅ 穩定 | 預設點擊廣域下鑽 (`wide-click`)，支援 CSV 目標「**僅於母區巢狀下縮（Nested Selective Drilldown）**」（如首都圖層僅展開首都所屬省分至 ADM2）；Dev 模式提供 6 種互動模式與多選 (`Shift+Click`)。 |
 | **URL 初始化與即時雙向回寫** | **98%** | ✅ 穩定 | 支援 `proj`、`lat`、`lon`、`ratio`、`target`（`_` 取代空白無 `%20`）、`label`、`dev`；支援 CSV `@goto` 自動飛移視角，採 last-event-wins 規則無刷新回寫 URL。 |
 | **3D 真實天文星空背景** | **95%** | ✅ 穩定 | 獨立 Canvas 60/120fps 同步相機；含 **61 顆** BSC5/Hipparcos 亮星、**7 組**導航星座連線、銀河星塵帶與大氣雷利散射光暈。 |
@@ -78,6 +78,7 @@ src/
 
 data/
 ├── adm-hierarchy-map.json            # Git 追蹤之 ADM2 -> ADM1 -> ADM0 名稱與階層對照表 (~1.3 MB)
+├── adm2-patches.geojson              # Git 追蹤之上游 CGAZ 缺陷修補檔（烏拉圭全境、法國海外省、維多利亞湖國界）
 ├── geoBoundariesCGAZ_ADM2.geojson    # [gitignore] 原始全球 ADM2 圖資（僅需此單一檔案即可重建全階層）
 ├── labels/                           # 35 套專題 CSV 資料集、index.json 與本地 SVG 圖示
 └── docs/                             # 各專題圖層背後之地理事實與分類依據文件
