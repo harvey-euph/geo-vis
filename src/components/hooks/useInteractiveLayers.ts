@@ -21,7 +21,6 @@ interface UseInteractiveLayersOptions {
   effectiveContextAdm0Features: AdminFeature[];
   mapMode: MapMode;
   flatProjection: FlatProjectionId;
-  selectedCountryGroups?: Set<string>;
   regionFillColors?: Map<string, string>;
 }
 
@@ -32,7 +31,6 @@ export function useInteractiveLayers({
   effectiveContextAdm0Features,
   mapMode,
   flatProjection,
-  selectedCountryGroups,
   regionFillColors,
 }: UseInteractiveLayersOptions) {
   // Use all active union groups (including CSV label union expressions and dev toolbar groups)
@@ -46,13 +44,11 @@ export function useInteractiveLayers({
       null,
       new Set(),
       undefined,
-      selectedCountryGroups,
       regionFillColors
     );
   }, [
     effectiveActiveRawFeatures,
     effectiveUnionGroups,
-    selectedCountryGroups,
     regionFillColors,
   ]);
 

@@ -16,6 +16,11 @@ import {
   parseLabelCsv,
   resolveLabelDatasetIdFromParam,
 } from "../src/lib/label-parser.ts";
+import {
+  computeSolarPixel,
+  computeSolarState,
+  renderSolarLightingRgba,
+} from "../src/lib/solar.ts";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -74,6 +79,25 @@ const innlandet = storiesForSubject({
 assert(
   innlandet[0].body.includes("Innlandet") && innlandet[0].body.includes("Norway"),
   "region card"
+);
+
+// Verify ISO3 country codes CSV (* + 206 ISO3 codes & territories)
+const iso3Raw = readFileSync(join(root, "public/data/labels/iso3.csv"), "utf8");
+const iso3Ds = parseLabelCsv(iso3Raw, "iso3");
+assert(iso3Ds.items.length === 207, `iso3.csv expected 207 rows (* + 206), got ${iso3Ds.items.length}`);
+assert(
+  iso3Ds.items[0].rawTarget === "*" &&
+    iso3Ds.items[0].rawColor === "default" &&
+    iso3Ds.items[0].labelDef === null,
+  "iso3.csv wildcard default verified"
+);
+assert(
+  iso3Ds.items.find((it) => it.rawTarget === "TWN")?.labelDef?.text === "TWN" &&
+    iso3Ds.items.find((it) => it.rawTarget === "USA")?.labelDef?.text === "USA" &&
+    iso3Ds.items.find((it) => it.rawTarget === "FLK")?.labelDef?.text === "FLK" &&
+    iso3Ds.items.find((it) => it.rawTarget === "PSE")?.labelDef?.text === "PSE" &&
+    iso3Ds.items.find((it) => it.rawTarget === "HKG")?.labelDef?.text === "HKG",
+  "iso3.csv standard country & territory codes verified"
 );
 
 // Verify 3-column CSV format (Target,Color,Label) & meta color variables
@@ -685,6 +709,65 @@ assert(
     legendFallbackDs.metadata.colorLegend[0].color === "rgba(255, 128, 0, 0.85)" &&
     legendFallbackDs.metadata.colorLegend[0].label === "alpha",
   "@legend: true fallback and rgba() color parsing verified"
+);
+
+// Verify real-time solar ephemeris & day/night terminator geometry
+const decSolstice = computeSolarState(new Date("2026-12-25T12:00:00Z"));
+assert(
+  decSolstice.subsolarLat < -23.0 &&
+    decSolstice.subsolarLat > -23.6 &&
+    Math.abs(decSolstice.subsolarLon) < 2.0 &&
+    decSolstice.sunAngularDiameterDeg > 0.54 &&
+    decSolstice.sunAngularDiameterDeg < 0.545,
+  "Dec 25 solar declination, noon longitude, and perihelion angular diameter verified"
+);
+const junSolstice = computeSolarState(new Date("2026-06-21T00:00:00Z"));
+assert(
+  junSolstice.subsolarLat > 23.0 &&
+    Math.abs(junSolstice.subsolarLon) > 178.0 &&
+    junSolstice.sunAngularDiameterDeg > 0.52 &&
+    junSolstice.sunAngularDiameterDeg < 0.528,
+  "Jun 21 solar declination, antimeridian noon, and aphelion angular diameter verified"
+);
+const noonPx = computeSolarPixel(1.0);
+const midDayPx = computeSolarPixel(0.5);
+const midnightPx = computeSolarPixel(-1.0);
+assert(
+  noonPx[0] === 255 &&
+    noonPx[3] > midDayPx[3] &&
+    midDayPx[3] > 0 &&
+    midnightPx[0] < 10 &&
+    midnightPx[3] > 140,
+  "solar continuous pixel shading is brightest warm daylight at zenith and deep dark at midnight"
+);
+const rgba = renderSolarLightingRgba(decSolstice, 32, 16);
+assert(rgba.length === 32 * 16 * 4, "solar RGBA raster buffer dimensions verified");
+
+// Verify 2026 global ADM1 population density CSV (* + 199 countries + 3,178 ADM1s = 3,378 rows)
+const popDensRaw = readFileSync(join(root, "public/data/labels/population-density-2026.csv"), "utf8");
+const popDensDs = parseLabelCsv(popDensRaw, "population-density-2026");
+assert(popDensDs.items.length === 3378, `population-density-2026.csv expected 3378 rows, got ${popDensDs.items.length}`);
+assert(
+  popDensDs.items[0].rawTarget === "*" &&
+    popDensDs.items[0].rawColor === "default" &&
+    popDensDs.items.every((it) => it.labelDef === null) &&
+    popDensDs.metadata.legend === true &&
+    popDensDs.metadata.colorLegend.length === 9,
+  "population-density-2026.csv wildcard default, color-only rows, and 9-tier legend verified"
+);
+assert(
+  popDensDs.items.find((it) => it.rawTarget === "TWN::Taipei")?.rawColor === "d8" &&
+    popDensDs.items.find((it) => it.rawTarget === "TWN::Hualien County")?.rawColor === "d3" &&
+    popDensDs.items.find((it) => it.rawTarget === "JPN::Tokyo")?.rawColor === "d8" &&
+    popDensDs.items.find((it) => it.rawTarget === "USA::Alaska")?.rawColor === "d0" &&
+    popDensDs.items.find((it) => it.rawTarget === "USA::District of Columbia")?.rawColor === "d8" &&
+    popDensDs.items.find((it) => it.rawTarget === "CHN::Shanghai Municipality")?.rawColor === "d8" &&
+    popDensDs.items.find((it) => it.rawTarget === "CHN::Tibet Autonomous Region")?.rawColor === "d1" &&
+    popDensDs.items.find((it) => it.rawTarget === "IND::Delhi")?.rawColor === "d8" &&
+    popDensDs.items.find((it) => it.rawTarget === "FRA::Guyane")?.rawColor === "d1" &&
+    popDensDs.items.find((it) => it.rawTarget === "RUS::Khanty-Mansiysk Autonomous Okrug – Ugra")?.rawColor === "d1" &&
+    popDensDs.items.find((it) => it.rawTarget === "ATA")?.rawColor === "d0",
+  "population-density-2026.csv iconic global ADM1 density tiers verified"
 );
 
 console.log("label anchors & csv format ok");

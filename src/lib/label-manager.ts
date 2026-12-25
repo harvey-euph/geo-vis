@@ -4,7 +4,6 @@ import {
   type AdmLevel,
   getCachedCountrySubdivisions,
 } from "@/lib/fgb-loader";
-import { COUNTRY_PRIMARY_FIT_BBOX } from "@/lib/bbox-helper";
 import {
   getLabelAnchorBakedCenter,
   getLabelAnchorSpec,
@@ -913,37 +912,6 @@ export function getOrCreateLabelImage(
 }
 
 /**
- * Known disputed / non-sovereign territories in the geoBoundaries CGAZ dataset.
- * Some have official ISO 3166-1 alpha-3 codes (e.g. Falkland Islands: FLK, Palestine: PSE).
- * Non-ISO3 disputed areas (e.g. 111 Abyei, 127 Senkakus) have numeric IDs in the raw data
- * and must not be displayed as raw numbers in an ISO3 country label layer.
- */
-export const DISPUTED_ADM0_MAP: Record<
-  string,
-  { iso3?: string; shortName: string }
-> = {
-  "111": { shortName: "Abyei" },
-  "112": { shortName: "Aksai Chin" },
-  "113": { shortName: "CH-IN" },
-  "114": { shortName: "Demchok" },
-  "115": { shortName: "Dragonja" },
-  "116": { shortName: "Dramana" },
-  "117": { iso3: "FLK", shortName: "Falklands" }, // Falkland Islands (UK)
-  "118": { iso3: "PSE", shortName: "Gaza" }, // Gaza Strip
-  "119": { shortName: "Kalapani" },
-  "120": { shortName: "Isla Brasilera" },
-  "121": { shortName: "Siachen" },
-  "122": { shortName: "Koualou" },
-  "123": { shortName: "Liancourt" },
-  "124": { shortName: "No Man's Land" },
-  "125": { shortName: "Paracel Is." },
-  "126": { shortName: "Tiran Is." },
-  "127": { shortName: "Senkakus" },
-  "128": { shortName: "Spratly Is." },
-  "129": { iso3: "PSE", shortName: "West Bank" },
-};
-
-/**
  * Computes bounding box [minLng, minLat, maxLng, maxLat] from feature geometry or metadata.
  */
 export function computeFeatureBbox(
@@ -1024,90 +992,6 @@ export function computeLabelSortKey(
   const penalty = Math.round(Math.max(0, Math.min(1500, (4 - logArea) * 150)));
 
   return base + penalty;
-}
-
-/**
- * Default label resolver for any administrative feature (ADM0, ADM1, ADM2).
- * - ADM0: Outputs country ISO3 code (shapeGroup, e.g. "USA", "TWN", "JPN")
- * - ADM1: Outputs subdivision name (e.g. "California", "Hokkaido", "Taipei City")
- * - ADM2: Outputs district/city name
- */
-export function defaultLabelResolver(
-  feature: AdminFeature,
-  level: AdmLevel
-): RegionLabelConfig | null {
-  const props = feature.properties;
-  const shapeType = props.shapeType || level;
-  const shapeGroup = props.shapeGroup || props.shapeID;
-  const center = computeFeatureCentroid(feature);
-
-  if (center[0] === 0 && center[1] === 0) return null;
-
-  if (shapeType === "ADM0") {
-    const isNumeric = /^\d+$/.test(shapeGroup);
-    let labelText = shapeGroup.toUpperCase();
-
-    if (isNumeric) {
-      const disputed = DISPUTED_ADM0_MAP[shapeGroup];
-      if (disputed?.iso3) {
-        labelText = disputed.iso3;
-      } else {
-        // Disputed territory without an official ISO3 code (e.g. Abyei 111, Senkakus 127, Koualou 122).
-        // Suppress raw numeric database IDs from appearing on the ISO3 country label layer!
-        return null;
-      }
-    }
-
-    const bbox =
-      COUNTRY_PRIMARY_FIT_BBOX[labelText] || computeFeatureBbox(feature);
-    const sortKey = computeLabelSortKey("ADM0", false, bbox);
-
-    return {
-      id: `label-ADM0-${labelText}`,
-      targetId: props.shapeID || labelText,
-      level: "ADM0",
-      center,
-      type: "text",
-      text: labelText,
-      shapeGroup: labelText,
-      shapeName: props.shapeName,
-      sortKey,
-    };
-  } else if (shapeType === "ADM1") {
-    const id = `label-ADM1-${shapeGroup}-${props.shapeID}`;
-    const bbox = computeFeatureBbox(feature);
-    const sortKey = computeLabelSortKey("ADM1", false, bbox);
-
-    return {
-      id,
-      targetId: props.shapeID,
-      level: "ADM1",
-      center,
-      type: "text",
-      text: props.shapeName || props.shapeID,
-      shapeGroup,
-      shapeName: props.shapeName,
-      sortKey,
-    };
-  } else if (shapeType === "ADM2") {
-    const id = `label-ADM2-${shapeGroup}-${props.shapeID}`;
-    const bbox = computeFeatureBbox(feature);
-    const sortKey = computeLabelSortKey("ADM2", false, bbox);
-
-    return {
-      id,
-      targetId: props.shapeID,
-      level: "ADM2",
-      center,
-      type: "text",
-      text: props.shapeName || props.shapeID,
-      shapeGroup,
-      shapeName: props.shapeName,
-      sortKey,
-    };
-  }
-
-  return null;
 }
 
 /**

@@ -1,10 +1,13 @@
 {
   "datasets": [
+    { "file": "iso3.csv" },
     { "file": "flags.csv" },
+    { "file": "capitals.csv" },
     { "file": "driving-side.csv" },
     { "file": "street-view.csv" },
     { "file": "soil-color.csv" },
     { "file": "koppen-climate.csv" },
+    { "file": "population-density-2026.csv" },
     { "file": "brazil-ddd-1digit.csv" },
     { "file": "brazil-ddd-2digit.csv" },
     { "file": "spain-community-roads.csv" },
@@ -34,7 +37,6 @@
     { "file": "script-special-letters.csv" },
     { "file": "stop-sign-text.csv" },
     { "file": "us-front-license-plate.csv" },
-    { "file": "flora-landscapes.csv" },
-    { "file": "capitals.csv" }
+    { "file": "flora-landscapes.csv" }
   ]
 }

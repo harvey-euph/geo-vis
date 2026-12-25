@@ -9,6 +9,8 @@
  * - 3D Spherical Trigonometric Projection synchronized with Earth's orientation, camera bearing, pitch, and zoom.
  */
 
+import type { SolarState } from "@/lib/solar";
+
 export interface CelestialStar {
   name: string;
   chineseName: string;
@@ -981,12 +983,14 @@ export function renderCelestialSphere(
   pitchDeg: number,
   zoom: number,
   options: {
+    showStars?: boolean;
     showLabels: boolean;
-    showMilkyWay: boolean;
-    showAtmosphereGlow: boolean;
+    showSun?: boolean;
+    solar?: SolarState | null;
     timeMs: number;
   }
 ) {
+  const showStars = options.showStars !== false;
   ctx.clearRect(0, 0, width, height);
 
   // Background deep space gradient
@@ -1010,11 +1014,11 @@ export function renderCelestialSphere(
   const cx = width / 2;
   const cy = height / 2;
 
-  // Approximate Earth pixel radius in globe view
-  const earthRadiusPx = (512 * Math.pow(2, zoom)) / (2 * Math.PI);
-
   // Convert camera angles to radians
-  const lngRad = (cameraLngDeg * Math.PI) / 180;
+  // When real-time Sun is enabled, align celestial Right Ascension with Earth's Greenwich Mean Sidereal Time (GMST)
+  const gmstOffsetDeg =
+    options.showSun && options.solar ? options.solar.gmstDeg : 0;
+  const lngRad = ((cameraLngDeg + gmstOffsetDeg) * Math.PI) / 180;
   const latRad = (cameraLatDeg * Math.PI) / 180;
   const bearingRad = (bearingDeg * Math.PI) / 180;
   const pitchRad = (pitchDeg * Math.PI) / 180;
@@ -1063,6 +1067,7 @@ export function renderCelestialSphere(
     return { x: screenX, y: screenY, zc };
   }
 
+  if (showStars) {
   // 1. Constellation Lines (if enabled)
   if (options.showLabels) {
     ctx.save();
@@ -1103,8 +1108,6 @@ export function renderCelestialSphere(
   const timeSec = options.timeMs / 1000;
   for (let i = 0; i < CACHED_BACKGROUND_STARS.length; i++) {
     const star = CACHED_BACKGROUND_STARS[i];
-    // If Milky Way is disabled, skip Milky Way band stars
-    if (star.isMilkyWay && !options.showMilkyWay) continue;
 
     // Fast inline camera frustum culling
     const zc = star.x * Fx + star.y * Fy + star.z * Fz;
@@ -1218,36 +1221,117 @@ export function renderCelestialSphere(
     }
     ctx.restore();
   }
+  } // end if (showStars)
 
-  // 6. Earth Atmospheric Horizon Glow (Rayleigh scattering rim around Earth's sphere)
-  if (options.showAtmosphereGlow && earthRadiusPx > 30) {
-    ctx.save();
-    const centerEarthX = cx;
-    const centerEarthY = cy + focalLength * Math.tan(pitchRad);
-    const effectiveRadius = earthRadiusPx * (1 + 0.15 * Math.sin(pitchRad));
-    const atmosphereThickness = Math.min(48, Math.max(16, effectiveRadius * 0.08));
-    const innerR = effectiveRadius;
-    const outerR = effectiveRadius + atmosphereThickness;
+  // 6. Real-Time 3D Sun (true equatorial RA/Dec aligned via GMST & exact 1:1 angular diameter)
+  if (options.showSun && options.solar) {
+    const { raDeg, decDeg, sunAngularRadiusRad, sunAngularDiameterDeg } =
+      options.solar;
+    const raRad = (raDeg * Math.PI) / 180;
+    const decRad = (decDeg * Math.PI) / 180;
+    const sx = Math.cos(decRad) * Math.cos(raRad);
+    const sy = Math.cos(decRad) * Math.sin(raRad);
+    const sz = Math.sin(decRad);
 
-    const atmoGrad = ctx.createRadialGradient(
-      centerEarthX,
-      centerEarthY,
-      innerR - 2,
-      centerEarthX,
-      centerEarthY,
-      outerR
-    );
-    atmoGrad.addColorStop(0, "rgba(56, 189, 248, 0.45)");
-    atmoGrad.addColorStop(0.2, "rgba(14, 165, 233, 0.28)");
-    atmoGrad.addColorStop(0.5, "rgba(3, 105, 161, 0.12)");
-    atmoGrad.addColorStop(0.8, "rgba(30, 58, 138, 0.04)");
-    atmoGrad.addColorStop(1, "rgba(2, 6, 23, 0)");
+    const p = project(sx, sy, sz);
+    if (p) {
+      // Exact 1:1 physical angular radius on screen given MapLibre's perspective focalLength
+      const trueRadiusPx = Math.max(
+        1.5,
+        (Math.tan(sunAngularRadiusRad) * focalLength) / p.zc
+      );
+      const outerCoronaR = trueRadiusPx * 9.0;
 
-    ctx.fillStyle = atmoGrad;
-    ctx.beginPath();
-    ctx.arc(centerEarthX, centerEarthY, outerR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+      if (
+        p.x >= -outerCoronaR &&
+        p.x <= width + outerCoronaR &&
+        p.y >= -outerCoronaR &&
+        p.y <= height + outerCoronaR
+      ) {
+        ctx.save();
+
+        // Outer soft solar corona
+        const outerGrad = ctx.createRadialGradient(
+          p.x,
+          p.y,
+          trueRadiusPx * 0.8,
+          p.x,
+          p.y,
+          outerCoronaR
+        );
+        outerGrad.addColorStop(0, "rgba(255, 248, 220, 0.36)");
+        outerGrad.addColorStop(0.25, "rgba(253, 224, 71, 0.16)");
+        outerGrad.addColorStop(0.55, "rgba(251, 146, 60, 0.05)");
+        outerGrad.addColorStop(1, "rgba(251, 146, 60, 0)");
+        ctx.fillStyle = outerGrad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, outerCoronaR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inner intense warm glow
+        const innerR = trueRadiusPx * 2.6;
+        const innerGrad = ctx.createRadialGradient(
+          p.x,
+          p.y,
+          trueRadiusPx * 0.6,
+          p.x,
+          p.y,
+          innerR
+        );
+        innerGrad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+        innerGrad.addColorStop(0.4, "rgba(254, 243, 199, 0.52)");
+        innerGrad.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = innerGrad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, innerR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle 4-point astronomical diffraction spikes
+        const spikeLen = trueRadiusPx * 5.2;
+        ctx.strokeStyle = "rgba(255, 251, 235, 0.32)";
+        ctx.lineWidth = Math.max(0.8, trueRadiusPx * 0.14);
+        ctx.beginPath();
+        ctx.moveTo(p.x - spikeLen, p.y);
+        ctx.lineTo(p.x + spikeLen, p.y);
+        ctx.moveTo(p.x, p.y - spikeLen);
+        ctx.lineTo(p.x, p.y + spikeLen);
+        ctx.stroke();
+
+        // 1:1 true-scale solar photosphere disc with subtle limb darkening
+        const discGrad = ctx.createRadialGradient(
+          p.x,
+          p.y,
+          0,
+          p.x,
+          p.y,
+          trueRadiusPx
+        );
+        discGrad.addColorStop(0, "#ffffff");
+        discGrad.addColorStop(0.72, "#fffbeb");
+        discGrad.addColorStop(1, "#fde68a");
+        ctx.fillStyle = discGrad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, trueRadiusPx, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Label when star labels are enabled
+        if (options.showLabels) {
+          const lx = p.x + trueRadiusPx * 1.6 + 6;
+          const ly = p.y;
+          ctx.font = "600 10px 'Noto Sans TC', sans-serif";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(2, 6, 23, 0.85)";
+          ctx.fillText("☉ 太陽 · Sun", lx + 1, ly + 1);
+          ctx.fillStyle = "rgba(254, 243, 199, 0.95)";
+          ctx.fillText("☉ 太陽 · Sun", lx, ly);
+          ctx.font = "400 8px monospace";
+          ctx.fillStyle = "rgba(251, 191, 36, 0.8)";
+          ctx.fillText(`Ø ${sunAngularDiameterDeg.toFixed(3)}°`, lx, ly + 11);
+        }
+
+        ctx.restore();
+      }
+    }
   }
 
   ctx.globalAlpha = 1.0;

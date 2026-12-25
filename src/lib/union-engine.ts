@@ -1,7 +1,6 @@
 import polygonClipping from "polygon-clipping";
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from "geojson";
 import type { AdmLevel, AdminFeature } from "./fgb-loader";
-import { isCapitalFeature } from "./capital-manager";
 
 export type UnionCycleState = "separated" | "grouped" | "dissolved";
 
@@ -38,7 +37,6 @@ export interface InteractiveMapFeatureProperties {
   isHovered: boolean;
   isSelected: boolean;
   drilldownRole?: "base" | "clicked" | "hovered" | "wide-context";
-  isCapital?: boolean;
   /** Optional custom region polygon fill color supplied by an active CSV label dataset */
   labelFillColor?: string;
 }
@@ -305,7 +303,6 @@ export function buildInteractiveFeatureCollection(
   hoveredTargetId: string | null = null,
   selectedTargetIds: Set<string> = new Set(),
   featureRoles?: Map<string, "base" | "clicked" | "hovered" | "wide-context">,
-  selectedCountryGroups: Set<string> = new Set(),
   regionFillColors?: Map<string, string>
 ): FeatureCollection<Polygon | MultiPolygon, InteractiveMapFeatureProperties> {
   // Map member shapeID -> group
@@ -333,10 +330,6 @@ export function buildInteractiveFeatureCollection(
       featureRoles?.get(shapeID) ||
       (f.properties as any).drilldownRole ||
       "base";
-
-    const isCapital =
-      selectedCountryGroups.has(shapeGroup) &&
-      isCapitalFeature(shapeGroup, shapeType, shapeName, shapeID);
 
     const labelFillColor =
       (regionFillColors &&
@@ -366,7 +359,6 @@ export function buildInteractiveFeatureCollection(
           isHovered: hoveredTargetId === targetId,
           isSelected: selectedTargetIds.has(targetId),
           drilldownRole: role,
-          isCapital,
           labelFillColor,
         },
         geometry: f.geometry,
@@ -403,7 +395,6 @@ export function buildInteractiveFeatureCollection(
           isHovered: hoveredTargetId === targetId,
           isSelected: selectedTargetIds.has(targetId),
           drilldownRole: role,
-          isCapital,
           labelFillColor: regionFillColors?.get(group.id) || labelFillColor,
         },
         geometry: f.geometry,
@@ -446,7 +437,6 @@ export function buildInteractiveFeatureCollection(
           isHovered: hoveredTargetId === targetId,
           isSelected: selectedTargetIds.has(targetId),
           drilldownRole: "base",
-          isCapital: false,
           labelFillColor: regionFillColors?.get(group.id) || "",
         },
         geometry: dissolvedGeom,

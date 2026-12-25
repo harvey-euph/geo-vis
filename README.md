@@ -14,10 +14,9 @@ Geo-Vis 是一套基於 **Next.js 15**、**React 19**、**MapLibre GL** 與 **Fl
 | **全球多層級 FGB 圖資與串流** | **98%** | ✅ 穩定 | 單一 **ADM2-First 拓撲合併管線**（由 `geoBoundariesCGAZ_ADM2.geojson` 搭配 `adm2-patches.geojson` 向上消界生成 ADM1 與 ADM0，保證三層邊界 100% 密合）；涵蓋 **218 ADM0 / 3,201 ADM1 / 49,233 ADM2**，按國按需串流、6 併發視窗優先載入、自動回收記憶體與 O(1) `Float64Array` 空間命中索引。 |
 | **互動下鑽與國家搜尋** | **95%** | ✅ 穩定 | 預設點擊廣域下鑽 (`wide-click`)，支援 CSV 目標「**僅於母區巢狀下縮（Nested Selective Drilldown）**」（如首都圖層僅展開首都所屬省分至 ADM2）；Dev 模式提供 6 種互動模式與多選 (`Shift+Click`)。 |
 | **URL 初始化與即時雙向回寫** | **98%** | ✅ 穩定 | 支援 `proj`、`lat`、`lon`、`ratio`、`target`（`_` 取代空白無 `%20`）、`label`、`dev`；支援 CSV `@goto` 自動飛移視角，採 last-event-wins 規則無刷新回寫 URL。 |
-| **3D 真實天文星空背景** | **95%** | ✅ 穩定 | 獨立 Canvas 60/120fps 同步相機；含 **61 顆** BSC5/Hipparcos 亮星、**7 組**導航星座連線、銀河星塵帶與大氣雷利散射光暈。 |
-| **區域標籤、填色與可拖曳圖例** | **95%** | ✅ 穩定 | 內建 **35 套 CSV 專題資料集**（國旗、左右駕、街景、土壤、氣候、全球文字、停止牌、電話格式與 13 國區碼、巴西 DDD、西班牙路碼、歐洲斑馬線、美國 56 州公路牌與前車牌、辨識植物品種、全球首都、台灣邦交與入境難度等）；支援三欄制（區域／底色／文字或圖片）、`*` 萬用覆寫、`|` 幾何聯集、`@legend: true` 可拖曳圖例視窗與面積權重碰撞偵測。 |
+| **3D 真實天文星空背景** | **95%** | ✅ 穩定 | 獨立 Canvas 60/120fps 同步相機；含 **61 顆** BSC5/Hipparcos 亮星、**7 組**導航星座連線與銀河星塵帶。 |
+| **區域標籤、填色與可拖曳圖例** | **98%** | ✅ 穩定 | 內建 **38 套標準 CSV 專題資料集**（ISO3 代碼、國旗、全球首都、人口密度 2026 ADM1、左右駕、街景、土壤、氣候、全球文字、停止牌、電話格式與 13 國區碼、巴西 DDD、西班牙路碼、歐洲斑馬線、美國 56 州公路牌與前車牌、辨識植物品種、台灣邦交與入境難度等）；完全資料驅動無硬編碼，支援三欄制（區域／底色／文字或圖片）、`*` 萬用覆寫、`|` 幾何聯集、`@legend: true` 可拖曳圖例視窗與面積權重碰撞偵測。 |
 | **多區域 Union / Dissolve 與 Dev 除錯** | **90%** | ✅ 可用 | 支援 `Separated / Grouped / Dissolved` 三態循環、4 組預設聯盟範本、多邊形頂點檢視器 (`P`)、異常跨度偵測與 2-opt 拓撲自動解結 (`T`)。 |
-| **國家首都高亮標示** | **80%** | ✅ 可用 | 內建 **123 國** `CAPITAL_MAP`（支援 ADM1 首都與 ADM2 隸屬首都雙層對應），選取國家時以琥珀金高亮並於 HUD 顯示 `★` 徽章。<br>🔸 *待擴充*：補齊剩餘中小型國家首都資料。 |
 | **選取資訊面板與短文卡片** | **45%** | 🚧 進行中 | 右側滑出式面板 (`SelectedInfoPanel`) 與互動式下鑽麵包屑已完成。<br>🔸 *待完成*：`story-cards.ts` 目前為**佔位短文**，尚未接入真實文章／知識卡片資料源。 |
 | **自動化測試覆蓋** | **35%** | 🚧 進行中 | 已有 `npm run check:anchors`（驗證關鍵標籤錨點與卡片輸出）與 TypeScript 型別檢查；尚未建置完整單元測試與 E2E 測試套件。 |
 
@@ -36,9 +35,9 @@ src/
 ├── components/                       # UI 組件與地圖模組
 │   ├── GeoVisApp.tsx                 # 主應用協調器 (Top-level Coordinator)
 │   ├── TopNavigationBar.tsx          # 頂部控制列 (品牌/選項開關、Dev 模式切換、國家搜尋)
-│   ├── OptionsWindow.tsx             # 可拖曳浮動選項視窗 (投影、星空、ISO3/CSV 標籤、首都、URL 分享)
+│   ├── OptionsWindow.tsx             # 可拖曳浮動選項視窗 (可展開/收合 Toggle Lists：投影、星空、CSV 標籤、URL 分享)
 │   ├── LegendWindow.tsx              # 可拖曳浮動顏色圖例視窗 (由 CSV `@legend: true` 驅動)
-│   ├── LeftHudInspector.tsx          # 左側 HUD (懸停區域屬性、首都徽章、頂點檢查，未懸停自動隱藏)
+│   ├── LeftHudInspector.tsx          # 左側 HUD (懸停區域屬性、頂點檢查，未懸停自動隱藏)
 │   ├── SelectedInfoPanel.tsx         # 右側滑出式選取資訊面板 (互動式下鑽路徑麵包屑、短文卡片)
 │   ├── RightDevSidebar.tsx           # 右側 Dev 面板 (Union 群組管理清單、預設聯盟範本)
 │   ├── DevUnionToolbar.tsx           # 底部 Dev 工具列 (多選開關、頂點開關、拓撲修復、三態循環)
@@ -47,7 +46,7 @@ src/
 │   │   ├── useMapSync.ts             # MapLibre 生命週期、事件綁定、即時重繪與 GPU 狀態同步
 │   │   ├── useGeoData.ts             # FlatGeobuf 按需載入、視窗邊界判定、記憶體回收與階層約束
 │   │   ├── useInteractiveLayers.ts   # 投影後 GeoJSON 構建與 Float64Array 空間命中索引
-│   │   ├── useRegionLabels.ts        # ISO3/CSV 雙軌標籤、視窗優先下載與 updateImage 原位替換
+│   │   ├── useRegionLabels.ts        # CSV 專題標籤、視窗優先下載與 updateImage 原位替換
 │   │   ├── useUnionManager.ts        # 多區域 Union 狀態機 (Separated / Grouped / Dissolved)
 │   │   ├── useUrlState.ts            # URL 參數初始化、目標尋路對焦與無 %20 即時回寫
 │   │   ├── usePolygonVertices.ts     # 幾何頂點座標提取、內外環識別與異常跨度 (>2°) 偵測
@@ -58,7 +57,6 @@ src/
 │       └── map-layers.ts             # MapLibre Sources、Style Layers 與碰撞偵測配置清單
 ├── lib/                              # 底層核心演算法與資料處理模組
 │   ├── bbox-helper.ts                # 本土主大陸邊界校正、跨 180° 換日線與海外屬地最適化對焦
-│   ├── capital-manager.ts            # 全球國家首都 (ADM0 -> ADM1 / ADM2) 映射與徽章解析
 │   ├── fgb-loader.ts                 # FlatGeobuf 區塊串流載入、Bounding Box 碰撞與幾何清洗
 │   ├── geometry-cleaner.ts           # 2-opt 滑動視窗多邊形自相交反折修復 (Auto-Untangler)
 │   ├── hierarchy-manager.ts          # 國家行政階層快取、父子歸屬配對與下鑽展開演算法
@@ -80,7 +78,7 @@ data/
 ├── adm-hierarchy-map.json            # Git 追蹤之 ADM2 -> ADM1 -> ADM0 名稱與階層對照表 (~1.3 MB)
 ├── adm2-patches.geojson              # Git 追蹤之上游 CGAZ 缺陷修補檔（烏拉圭全境、法國海外省、維多利亞湖國界）
 ├── geoBoundariesCGAZ_ADM2.geojson    # [gitignore] 原始全球 ADM2 圖資（僅需此單一檔案即可重建全階層）
-├── labels/                           # 35 套專題 CSV 資料集、index.json 與本地 SVG 圖示
+├── labels/                           # 38 套標準專題 CSV 資料集、index.json 與本地 SVG 圖示
 └── docs/                             # 各專題圖層背後之地理事實與分類依據文件
 
 public/data/
@@ -119,7 +117,7 @@ scripts/
 
 ### 3. 多投影變換與 3D 天文星空 (`projections.ts` / `starfield.ts`)
 - 內建五大投影即時無縫切換，搭配自動投影轉換之經緯網格（Graticule）與投影邊界外框（Envelope）。
-- 3D 地球視角下提供獨立 Canvas 星空引擎：依據真實赤經赤緯呈現 61 顆亮星（含光譜色溫與視星等）、7 個主要導航星座連線、帶狀銀河星塵與大裂縫暗星雲，以及可開關的雷利散射大氣輝光。
+- 3D 地球視角下提供獨立 Canvas 星空引擎：依據真實赤經赤緯呈現 61 顆亮星（含光譜色溫與視星等）、7 個主要導航星座連線，以及帶狀銀河星塵與大裂縫暗星雲。
 
 ### 4. 開發者拓撲與 Union 工具 (`useUnionManager` / `geometry-cleaner.ts`)
 - 在 URL 加上 `?dev=true` 即可啟用開發者模式：

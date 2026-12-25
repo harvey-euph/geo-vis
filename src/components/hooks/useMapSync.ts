@@ -69,12 +69,14 @@ interface UseMapSyncOptions {
     InteractiveMapFeatureProperties
   >;
   projectedVerticesFC: FeatureCollection<Point, VertexFeatureProperties>;
+  solarLightingDataUrl: string | null;
   isPointOverOptionsWindowRef: React.RefObject<
     (clientX: number, clientY: number) => boolean
   >;
   isDraggingWindowRef: React.RefObject<boolean>;
   handleCopyVertexDebugInfo: (v: HoveredVertexInfo) => void;
   showStarfield: boolean;
+  showSunlight: boolean;
   setZoom: React.Dispatch<React.SetStateAction<number>>;
   setViewportGeoBbox: React.Dispatch<
     React.SetStateAction<[number, number, number, number]>
@@ -114,10 +116,12 @@ export function useMapSync({
   projectedInteractiveFC,
   projectedContextFC,
   projectedVerticesFC,
+  solarLightingDataUrl,
   isPointOverOptionsWindowRef,
   isDraggingWindowRef,
   handleCopyVertexDebugInfo,
   showStarfield,
+  showSunlight,
   setZoom,
   setViewportGeoBbox,
   externalMapRef,
@@ -932,7 +936,7 @@ export function useMapSync({
     }
   }, [mapMode]);
 
-  // Dynamic sync of space background opacity for 3D Cosmic Starfield
+  // Dynamic sync of space background opacity for 3D Cosmic Starfield / 3D Sun
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -942,7 +946,7 @@ export function useMapSync({
           map.setPaintProperty(
             "space-background",
             "background-opacity",
-            showStarfield && mapMode === "globe" ? 0 : 1
+            (showStarfield || showSunlight) && mapMode === "globe" ? 0 : 1
           );
         }
       } catch {
@@ -957,7 +961,46 @@ export function useMapSync({
         map.off("load", updateOpacity);
       };
     }
-  }, [showStarfield, mapMode]);
+  }, [showStarfield, showSunlight, mapMode]);
+
+  // Sync Continuous Per-Pixel Solar Day/Night Lighting Raster Overlay
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const applySolar = () => {
+      try {
+        const solarSrc = map.getSource("solar-lighting") as
+          | maplibregl.ImageSource
+          | undefined;
+        if (map.getLayer("solar-lighting-raster")) {
+          map.setPaintProperty(
+            "solar-lighting-raster",
+            "raster-opacity",
+            showSunlight && solarLightingDataUrl ? 1 : 0
+          );
+        }
+        if (solarSrc && showSunlight && solarLightingDataUrl) {
+          solarSrc.updateImage({ url: solarLightingDataUrl });
+          map.triggerRepaint();
+        }
+      } catch (err) {
+        console.warn("[MapSync] Error applying solar lighting raster:", err);
+      }
+    };
+
+    if (
+      (mapReadyRef.current || map.isStyleLoaded() || map.loaded()) &&
+      map.getSource("solar-lighting")
+    ) {
+      applySolar();
+    } else {
+      map.once("load", applySolar);
+      return () => {
+        map.off("load", applySolar);
+      };
+    }
+  }, [showSunlight, solarLightingDataUrl]);
 
   // Sync Envelope & Graticule sources
   useEffect(() => {

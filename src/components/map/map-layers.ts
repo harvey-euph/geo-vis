@@ -1,10 +1,11 @@
 import type maplibregl from "maplibre-gl";
 import { EMPTY_FC } from "@/types/geovis";
+import { SOLAR_IMAGE_BOUNDS, TRANSPARENT_1PX_PNG } from "@/lib/solar";
 
 export function createMapSources(
   initialEnvelope?: GeoJSON.FeatureCollection,
   initialGraticule?: GeoJSON.FeatureCollection
-): Record<string, maplibregl.GeoJSONSourceSpecification> {
+): Record<string, maplibregl.SourceSpecification> {
   return {
     "ocean-envelope": {
       type: "geojson",
@@ -34,6 +35,11 @@ export function createMapSources(
       type: "geojson",
       data: EMPTY_FC,
       promoteId: "targetId",
+    },
+    "solar-lighting": {
+      type: "image",
+      url: TRANSPARENT_1PX_PNG,
+      coordinates: SOLAR_IMAGE_BOUNDS,
     },
   };
 }
@@ -142,8 +148,6 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
           ["boolean", ["feature-state", "hover"], false],
           [
             "case",
-            ["boolean", ["get", "isCapital"], false],
-            "#f59e0b",
             ["==", ["get", "drilldownRole"], "hovered"],
             "#a855f7",
             ["==", ["get", "drilldownRole"], "clicked"],
@@ -158,9 +162,6 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
           ["to-color", ["get", "groupColor"], "#f59e0b"],
           ["==", ["get", "unionMode"], "grouped"],
           ["to-color", ["get", "groupColor"], "#10b981"],
-          // Capital distinct color when country is selected
-          ["boolean", ["get", "isCapital"], false],
-          "#d97706",
           // Custom region fill color from active CSV label dataset
           ["!=", ["coalesce", ["get", "labelFillColor"], ""], ""],
           ["to-color", ["get", "labelFillColor"], "#1e293b"],
@@ -200,8 +201,6 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
           0.85,
           ["boolean", ["feature-state", "selected"], false],
           0.75,
-          ["boolean", ["get", "isCapital"], false],
-          0.88,
           ["!=", ["coalesce", ["get", "labelFillColor"], ""], ""],
           0.9,
           ["==", ["get", "unionMode"], "dissolved"],
@@ -234,8 +233,6 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
             ["==", ["coalesce", ["get", "labelFillColor"], ""], ""],
           ],
           ["to-color", ["get", "groupColor"], "#34d399"],
-          ["boolean", ["get", "isCapital"], false],
-          "#fbbf24",
           ["==", ["get", "drilldownRole"], "clicked"],
           [
             "case",
@@ -285,8 +282,6 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
             ["==", ["coalesce", ["get", "labelFillColor"], ""], ""],
           ],
           1.4,
-          ["boolean", ["get", "isCapital"], false],
-          1.8,
           ["==", ["get", "drilldownRole"], "clicked"],
           [
             "case",
@@ -336,6 +331,17 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
         "line-opacity": 0.9,
       },
     },
+    // Continuous Per-Pixel Solar Day/Night Lighting Raster Overlay (GPU linear filtering, zero banding)
+    {
+      id: "solar-lighting-raster",
+      type: "raster",
+      source: "solar-lighting",
+      paint: {
+        "raster-opacity": 0,
+        "raster-fade-duration": 0,
+        "raster-resampling": "linear",
+      },
+    },
     // GPU feature-state Selected outline (no CPU filter rebuilds!)
     {
       id: "regions-selected-line",
@@ -360,8 +366,6 @@ export function createMapLayers(): maplibregl.LayerSpecification[] {
       paint: {
         "line-color": [
           "case",
-          ["boolean", ["get", "isCapital"], false],
-          "#fef08a",
           ["==", ["get", "drilldownRole"], "clicked"],
           "#6ee7b7",
           ["==", ["get", "drilldownRole"], "hovered"],

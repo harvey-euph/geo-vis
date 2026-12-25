@@ -16,7 +16,7 @@ KOR::Seoul,capital,"Seoul"
 PRK::Pyongyang,capital,"Pyongyang"
 MNG::Ulaanbaatar,capital,"Ulaanbaatar"
 PHL::NCR,capital,"Manila"
-VNM::Hà Nội	,capital,"Hanoi"
+VNM::Hà Nội,capital,"Hanoi"
 THA::Bangkok,capital,"Bangkok"
 MMR::Mandalay::*,capital_parent,
 MMR::Mandalay::Det Khi Na,capital,"Naypyidaw"

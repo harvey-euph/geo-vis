@@ -12,6 +12,7 @@ import {
   type MapMode,
   type ProjectionModeId,
   projectLngLat,
+  unprojectLngLat,
 } from "@/lib/projections";
 import type {
   DrilldownTarget,
@@ -19,6 +20,7 @@ import type {
   InteractionMode,
   VertexFeatureProperties,
 } from "@/types/geovis";
+import { computeSolarState, renderSolarLightingDataUrl } from "@/lib/solar";
 
 import { useWindowDrag } from "@/components/hooks/useWindowDrag";
 import { useStarfieldRender } from "@/components/hooks/useStarfieldRender";
@@ -30,7 +32,6 @@ import { useInteractiveLayers } from "@/components/hooks/useInteractiveLayers";
 import { useRegionLabels } from "@/components/hooks/useRegionLabels";
 import { useMapSync } from "@/components/hooks/useMapSync";
 import { useKeyboardShortcuts } from "@/components/hooks/useKeyboardShortcuts";
-import { getSelectedCountryGroups } from "@/lib/capital-manager";
 import { loadAllLabelDatasets, type ParsedLabelDataset } from "@/lib/label-parser";
 import { withBasePath } from "@/lib/base-path";
 import { buildDatasetRegionFillColors } from "@/lib/label-hierarchy-resolver";
@@ -107,17 +108,35 @@ export default function GeoVisApp() {
     new Set()
   );
 
-  // 3D Cosmic Starfield state
+  // 3D Cosmic Starfield & Real-Time Solar Lighting state
   const [showStarfield, setShowStarfield] = useState<boolean>(true);
   const [showStarLabels, setShowStarLabels] = useState<boolean>(false);
-  const [showMilkyWay, setShowMilkyWay] = useState<boolean>(true);
-  const [showAtmosphereGlow, setShowAtmosphereGlow] = useState<boolean>(false);
+  const [showSunlight, setShowSunlight] = useState<boolean>(false);
+  const [solarTick, setSolarTick] = useState<number>(() => Date.now());
 
-  // Capital display toggle state
-  const [showCapitals, setShowCapitals] = useState<boolean>(true);
+  useEffect(() => {
+    if (!showSunlight) return;
+    setSolarTick(Date.now());
+    const timer = setInterval(() => setSolarTick(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, [showSunlight]);
 
-  // Region label display state (ISO3 code labels & CSV label datasets)
-  const [showIso3Labels, setShowIso3Labels] = useState<boolean>(true);
+  const solarState = useMemo(
+    () => (showSunlight ? computeSolarState(new Date(solarTick)) : null),
+    [showSunlight, solarTick]
+  );
+
+  const solarLightingDataUrl = useMemo(() => {
+    if (!solarState) return null;
+    const unproj =
+      mapMode === "flat"
+        ? (mercLon: number, mercLat: number) =>
+            unprojectLngLat(mercLon, mercLat, "flat", flatProjection)
+        : undefined;
+    return renderSolarLightingDataUrl(solarState, unproj, 512, 256);
+  }, [solarState, mapMode, flatProjection]);
+
+  // Region label display state (CSV label datasets)
   const [selectedLabelDatasetId, setSelectedLabelDatasetId] =
     useState<string>("none");
   const [labelDatasets, setLabelDatasets] = useState<
@@ -126,6 +145,9 @@ export default function GeoVisApp() {
   const [labelDatasetList, setLabelDatasetList] = useState<
     ParsedLabelDataset[]
   >([]);
+  const [datasetImageScales, setDatasetImageScales] = useState<
+    Record<string, number>
+  >({});
 
   // 0. init 依 /data/labels/index.json 自動載入所有 label csv (僅解析文字、顏色與 targets，不下載圖片資源)
   useEffect(() => {
@@ -154,7 +176,16 @@ export default function GeoVisApp() {
     return labelDatasets.get(selectedLabelDatasetId) || null;
   }, [selectedLabelDatasetId, labelDatasets]);
 
-  const showRegionLabels = showIso3Labels || Boolean(activeLabelDataset);
+  const showRegionLabels = Boolean(activeLabelDataset);
+
+  const activeIconScale = useMemo(() => {
+    if (!activeLabelDataset) return 1;
+    const hasImages = activeLabelDataset.items.some(
+      (it) => it.labelDef?.type === "image" || it.labelDef?.type === "badge"
+    );
+    if (!hasImages) return 1;
+    return datasetImageScales[activeLabelDataset.metadata.id] ?? 1;
+  }, [activeLabelDataset, datasetImageScales]);
 
   // Copied vertex debug notification
   const [copiedVertexNotice, setCopiedVertexNotice] = useState<string | null>(
@@ -298,17 +329,6 @@ export default function GeoVisApp() {
     return [...datasetUnionGroups, ...unionGroups];
   }, [datasetUnionGroups, unionGroups]);
 
-  // Track currently selected ADM0 country groups to activate capital highlighting
-  const selectedCountryGroups = useMemo(() => {
-    if (!showCapitals) return new Set<string>();
-    return getSelectedCountryGroups(
-      clickDrilldown,
-      pinnedDrilldown,
-      selectedTargetIds,
-      countryMetaMap
-    );
-  }, [showCapitals, clickDrilldown, pinnedDrilldown, selectedTargetIds, countryMetaMap]);
-
   // Resolve region polygon fill colors declared in the active CSV label dataset
   const regionFillColors = useMemo(() => {
     if (!activeLabelDataset || activeLabelDataset.items.length === 0) {
@@ -338,7 +358,6 @@ export default function GeoVisApp() {
     effectiveContextAdm0Features,
     mapMode,
     flatProjection,
-    selectedCountryGroups,
     regionFillColors,
   });
 
@@ -353,18 +372,15 @@ export default function GeoVisApp() {
     pinnedDrilldown,
   });
 
-  // Hook 5.5: Region Center Labels (Text / Image / flags.csv Badges for ADM0, ADM1, ADM2 & Unions)
+  // Hook 5.5: Region Center Labels (CSV Datasets for ADM0, ADM1, ADM2 & Unions)
   useRegionLabels({
     mapRef,
     mapReadyRef,
     showRegionLabels,
-    showIso3Labels,
-    adm0Features,
-    effectiveActiveRawFeatures,
-    effectiveAdmLevel,
     mapMode,
     flatProjection,
     activeLabelDataset,
+    iconScale: activeIconScale,
     unionGroups: allUnionGroups,
     countryMetaMap,
     rawFeaturesById,
@@ -413,6 +429,24 @@ export default function GeoVisApp() {
       notifyLabelActivated(nextId);
     },
     [notifyLabelActivated]
+  );
+
+  const handleAdjustDatasetImageScale = useCallback(
+    (datasetId: string, delta: number) => {
+      setDatasetImageScales((prev) => {
+        const cur = prev[datasetId] ?? 1;
+        const next = Math.max(
+          0.4,
+          Math.min(2.4, Math.round((cur + delta) * 10) / 10)
+        );
+        return { ...prev, [datasetId]: next };
+      });
+      if (selectedLabelDatasetId !== datasetId) {
+        setSelectedLabelDatasetId(datasetId);
+        notifyLabelActivated(datasetId);
+      }
+    },
+    [selectedLabelDatasetId, notifyLabelActivated]
   );
 
   // Sync initial projection from URL if defined
@@ -544,24 +578,25 @@ export default function GeoVisApp() {
     projectedInteractiveFC,
     projectedContextFC,
     projectedVerticesFC,
+    solarLightingDataUrl,
     isPointOverOptionsWindowRef,
     isDraggingWindowRef,
     handleCopyVertexDebugInfo,
     showStarfield,
+    showSunlight,
     setZoom,
     setViewportGeoBbox,
   });
 
   clearMapHoverRef.current = clearMapHover;
 
-  // Hook 8: 3D Cosmic Starfield Canvas Render Loop
+  // Hook 8: 3D Cosmic Starfield & Real-Time 3D Sun Canvas Render Loop
   const { starfieldCanvasRef } = useStarfieldRender({
     mapRef,
     mapMode,
     showStarfield,
     showStarLabels,
-    showMilkyWay,
-    showAtmosphereGlow,
+    showSunlight,
   });
 
   // Hook 9: Keyboard Shortcuts (ESC, P, T, U)
@@ -599,12 +634,15 @@ export default function GeoVisApp() {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#050914] text-slate-100 select-none">
-      {/* 3D Cosmic Starfield Canvas */}
+      {/* 3D Cosmic Starfield & Real-Time Sun Canvas */}
       <canvas
         ref={starfieldCanvasRef}
         className="pointer-events-none absolute inset-0 h-full w-full"
         style={{
-          display: showStarfield && mapMode === "globe" ? "block" : "none",
+          display:
+            (showStarfield || showSunlight) && mapMode === "globe"
+              ? "block"
+              : "none",
         }}
       />
 
@@ -639,17 +677,14 @@ export default function GeoVisApp() {
           setShowStarfield={setShowStarfield}
           showStarLabels={showStarLabels}
           setShowStarLabels={setShowStarLabels}
-          showMilkyWay={showMilkyWay}
-          setShowMilkyWay={setShowMilkyWay}
-          showAtmosphereGlow={showAtmosphereGlow}
-          setShowAtmosphereGlow={setShowAtmosphereGlow}
-          showCapitals={showCapitals}
-          setShowCapitals={setShowCapitals}
-          showIso3Labels={showIso3Labels}
-          setShowIso3Labels={setShowIso3Labels}
+          showSunlight={showSunlight}
+          setShowSunlight={setShowSunlight}
+          solarState={solarState}
           selectedLabelDatasetId={selectedLabelDatasetId}
           setSelectedLabelDatasetId={handleSelectLabelDataset}
           labelDatasetList={labelDatasetList}
+          datasetImageScales={datasetImageScales}
+          onAdjustDatasetImageScale={handleAdjustDatasetImageScale}
           mapMode={mapMode}
           interactionMode={interactionMode}
           setInteractionMode={setInteractionMode}

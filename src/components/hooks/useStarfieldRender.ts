@@ -2,14 +2,14 @@ import React, { useEffect, useRef } from "react";
 import type maplibregl from "maplibre-gl";
 import type { MapMode } from "@/lib/projections";
 import { renderCelestialSphere } from "@/lib/starfield";
+import { computeSolarState } from "@/lib/solar";
 
 interface UseStarfieldRenderOptions {
   mapRef: React.RefObject<maplibregl.Map | null>;
   mapMode: MapMode;
   showStarfield: boolean;
   showStarLabels: boolean;
-  showMilkyWay: boolean;
-  showAtmosphereGlow: boolean;
+  showSunlight: boolean;
 }
 
 export function useStarfieldRender({
@@ -17,14 +17,13 @@ export function useStarfieldRender({
   mapMode,
   showStarfield,
   showStarLabels,
-  showMilkyWay,
-  showAtmosphereGlow,
+  showSunlight,
 }: UseStarfieldRenderOptions) {
   const starfieldCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const starfieldRafRef = useRef<number>(0);
 
   useEffect(() => {
-    if (!showStarfield || mapMode !== "globe") {
+    if ((!showStarfield && !showSunlight) || mapMode !== "globe") {
       if (starfieldRafRef.current) {
         cancelAnimationFrame(starfieldRafRef.current);
         starfieldRafRef.current = 0;
@@ -60,6 +59,8 @@ export function useStarfieldRender({
           const pitch = map.getPitch();
           const zoom = map.getZoom();
 
+          const solar = showSunlight ? computeSolarState(new Date()) : null;
+
           renderCelestialSphere(
             ctx,
             width,
@@ -70,9 +71,10 @@ export function useStarfieldRender({
             pitch,
             zoom,
             {
+              showStars: showStarfield,
               showLabels: showStarLabels,
-              showMilkyWay,
-              showAtmosphereGlow,
+              showSun: showSunlight,
+              solar,
               timeMs,
             }
           );
@@ -96,8 +98,7 @@ export function useStarfieldRender({
     mapRef,
     showStarfield,
     showStarLabels,
-    showMilkyWay,
-    showAtmosphereGlow,
+    showSunlight,
     mapMode,
   ]);
 

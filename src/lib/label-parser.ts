@@ -174,7 +174,18 @@ export function tokenizeTargetExpression(input: string): Token[] {
  * - (A|B)||(C|D) (nested expressions)
  */
 export function parseTargetExpression(input: string): TargetAstNode {
-  const tokens = tokenizeTargetExpression(input);
+  const trimmed = (input || "").trim();
+  if (!trimmed) {
+    throw new Error(`Empty target expression: "${input}"`);
+  }
+  // Fast path: when no union operator ('|' / '||') is present, treat the whole string
+  // as a single target so literal parentheses in official ADM1/ADM2 names
+  // (e.g. "PNG::Northern (Oro) Province", "SLB::Capital Territory (Honiara)") parse cleanly.
+  if (!trimmed.includes("|")) {
+    return { type: "single", target: trimmed };
+  }
+
+  const tokens = tokenizeTargetExpression(trimmed);
   if (tokens.length === 0) {
     throw new Error(`Empty target expression: "${input}"`);
   }

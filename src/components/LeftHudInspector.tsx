@@ -3,7 +3,6 @@ import { CircleDot, Copy } from "lucide-react";
 import type { AdmLevel } from "@/lib/fgb-loader";
 import type { InteractiveMapFeatureProperties } from "@/lib/union-engine";
 import type { HoveredVertexInfo } from "@/types/geovis";
-import { getCapitalBadgeInfo } from "@/lib/capital-manager";
 
 interface LeftHudInspectorProps {
   hoveredProps: InteractiveMapFeatureProperties | null;
@@ -64,20 +63,6 @@ export function LeftHudInspector({
                 {hoveredProps.shapeName}
               </h2>
               <div className="flex items-center gap-1.5 shrink-0">
-                {hoveredProps.isCapital && (() => {
-                  const badge = getCapitalBadgeInfo(
-                    hoveredProps.shapeGroup,
-                    hoveredProps.shapeType,
-                    hoveredProps.shapeName,
-                    hoveredProps.shapeID
-                  );
-                  return (
-                    <span className="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-amber-500/40 flex items-center gap-1">
-                      <span>★</span>
-                      <span>{badge?.label || "國家首都"}</span>
-                    </span>
-                  );
-                })()}
                 <span
                   className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                     isDevMode && hoveredProps.unionMode === "dissolved"

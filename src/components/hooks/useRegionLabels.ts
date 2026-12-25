@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type maplibregl from "maplibre-gl";
 import {
   type AdminFeature,
-  type AdmLevel,
   type CountryMeta,
   loadCountrySubdivisions,
 } from "@/lib/fgb-loader";
@@ -15,7 +14,6 @@ import {
   type RegionLabelConfig,
   LABEL_PIXEL_RATIO,
   buildProjectedLabelFC,
-  defaultLabelResolver,
   getOrCreateLabelImage,
   getCachedLabelImage,
   isLabelImageCached,
@@ -104,13 +102,10 @@ interface UseRegionLabelsOptions {
   mapRef: React.RefObject<maplibregl.Map | null>;
   mapReadyRef: React.RefObject<boolean>;
   showRegionLabels: boolean;
-  showIso3Labels?: boolean;
-  adm0Features: AdminFeature[];
-  effectiveActiveRawFeatures: AdminFeature[];
-  effectiveAdmLevel: AdmLevel;
   mapMode: MapMode;
   flatProjection: FlatProjectionId;
   activeLabelDataset?: ParsedLabelDataset | null;
+  iconScale?: number;
   unionGroups?: RegionUnionGroup[];
   countryMetaMap?: Map<string, CountryMeta>;
   rawFeaturesById?: Map<string, AdminFeature>;
@@ -120,13 +115,10 @@ export function useRegionLabels({
   mapRef,
   mapReadyRef,
   showRegionLabels,
-  showIso3Labels = false,
-  adm0Features,
-  effectiveActiveRawFeatures,
-  effectiveAdmLevel,
   mapMode,
   flatProjection,
   activeLabelDataset,
+  iconScale = 1,
   unionGroups = [],
   countryMetaMap,
   rawFeaturesById,
@@ -149,170 +141,48 @@ export function useRegionLabels({
     };
   }, []);
 
-  // 1. Generate active label configs combining CSV dataset labels + ISO3 code fallback
+  // 1. Generate active label configs from the active CSV dataset
   const labelConfigs = useMemo((): RegionLabelConfig[] => {
     // ADM1 anchors are remeasured after their fgbs load.
     void labelAnchorEpoch;
-    if (!showRegionLabels && !showIso3Labels) return [];
-
-    const csvConfigs: RegionLabelConfig[] = [];
-    const coveredFeatureIds = new Set<string>();
-    const coveredCountries = new Set<string>();
-
-    // Step A: Custom CSV label dataset (e.g. flags.csv with national flags / custom labels)
     if (
-      activeLabelDataset &&
-      activeLabelDataset.items.length > 0 &&
-      countryMetaMap &&
-      rawFeaturesById
+      !showRegionLabels ||
+      !activeLabelDataset ||
+      activeLabelDataset.items.length === 0 ||
+      !countryMetaMap ||
+      !rawFeaturesById
     ) {
-      // Build configs for all items in the dataset so they remain persistently cached and ready
-      const items = activeLabelDataset.items;
-
-      const imgSize = activeLabelDataset.metadata.imageSize
-        ? Math.round(activeLabelDataset.metadata.imageSize * 22)
-        : 22;
-
-      const built = buildDatasetLabelConfigs(
-        items,
-        rawFeaturesById,
-        unionGroups,
-        countryMetaMap,
-        imgSize,
-        activeLabelDataset.metadata.imageAspect
-      );
-
-      csvConfigs.push(...built);
-
-      // Track all features and countries covered by the final resolved CSV labels
-      // (after wildcard expansion and bottom-row-wins overrides)
-      const activeUnionIds = new Set<string>();
-      for (const cfg of built) {
-        if (cfg.targetId) {
-          coveredFeatureIds.add(cfg.targetId);
-          if (cfg.targetId.startsWith("union-")) {
-            activeUnionIds.add(cfg.targetId);
-          }
-        }
-        if (cfg.shapeGroup && cfg.level === "ADM0") {
-          coveredCountries.add(cfg.shapeGroup);
-        }
-      }
-
-      for (const ug of unionGroups) {
-        if (activeUnionIds.has(ug.id)) {
-          for (const mId of ug.memberIds) {
-            coveredFeatureIds.add(mId);
-          }
-          if (ug.admLevel === "ADM0") {
-            for (const sg of ug.shapeGroups) {
-              coveredCountries.add(sg);
-            }
-          }
-        }
-      }
+      return [];
     }
 
-    // Step B: ISO3 Code Labels (Special Mechanism)
-    // "然後當開啟 ISO3 代碼的時候，如果開啟的 csv label 沒有指向那個地方，那就顯示 ISO3 代碼"
-    const isoConfigs: RegionLabelConfig[] = [];
-    if (showIso3Labels) {
-      if (effectiveAdmLevel === "ADM0") {
-        // Global ADM0 view: display ISO3 labels for countries not covered by CSV label
-        const sourceFeatures =
-          adm0Features.length > 0 ? adm0Features : effectiveActiveRawFeatures;
+    const imgSize = activeLabelDataset.metadata.imageSize
+      ? Math.round(activeLabelDataset.metadata.imageSize * 22)
+      : 22;
 
-        for (const f of sourceFeatures) {
-          const shapeGroup = f.properties?.shapeGroup;
-          const shapeID = f.properties?.shapeID;
-          if (
-            (shapeID && coveredFeatureIds.has(shapeID)) ||
-            (shapeGroup && coveredCountries.has(shapeGroup))
-          ) {
-            continue; // CSV label already points to this region!
-          }
-
-          const cfg = defaultLabelResolver(f, "ADM0");
-          if (cfg) isoConfigs.push(cfg);
-        }
-      } else {
-        // Drilled down to ADM1 or ADM2:
-        // 1. Active subdivisions
-        for (const f of effectiveActiveRawFeatures) {
-          const shapeID = f.properties?.shapeID;
-          const shapeGroup = f.properties?.shapeGroup;
-          const shapeName = f.properties?.shapeName;
-          const subKey =
-            shapeGroup && shapeName
-              ? `${shapeGroup}::${shapeName.toLowerCase()}`
-              : "";
-
-          if (
-            (shapeID && coveredFeatureIds.has(shapeID)) ||
-            (subKey && coveredFeatureIds.has(subKey)) ||
-            (f.properties?.shapeType === "ADM0" &&
-              shapeGroup &&
-              coveredCountries.has(shapeGroup))
-          ) {
-            continue; // Covered by CSV label
-          }
-
-          const cfg = defaultLabelResolver(f, effectiveAdmLevel);
-          if (cfg) isoConfigs.push(cfg);
-        }
-
-        // 2. Context ADM0 countries in background
-        const activeCountryGroups = new Set<string>();
-        for (const f of effectiveActiveRawFeatures) {
-          if (f.properties?.shapeGroup) {
-            activeCountryGroups.add(f.properties.shapeGroup);
-          }
-        }
-
-        const contextAdm0Features = adm0Features.filter(
-          (f) => !activeCountryGroups.has(f.properties?.shapeGroup)
-        );
-
-        for (const f of contextAdm0Features) {
-          const shapeGroup = f.properties?.shapeGroup;
-          const shapeID = f.properties?.shapeID;
-          if (
-            (shapeID && coveredFeatureIds.has(shapeID)) ||
-            (shapeGroup && coveredCountries.has(shapeGroup))
-          ) {
-            continue;
-          }
-
-          const cfg = defaultLabelResolver(f, "ADM0");
-          if (cfg) isoConfigs.push(cfg);
-        }
-      }
-    }
-
-    return [...csvConfigs, ...isoConfigs];
+    return buildDatasetLabelConfigs(
+      activeLabelDataset.items,
+      rawFeaturesById,
+      unionGroups,
+      countryMetaMap,
+      imgSize,
+      activeLabelDataset.metadata.imageAspect
+    );
   }, [
     showRegionLabels,
-    showIso3Labels,
     activeLabelDataset,
     countryMetaMap,
     rawFeaturesById,
     unionGroups,
-    adm0Features,
-    effectiveActiveRawFeatures,
-    effectiveAdmLevel,
     labelAnchorEpoch,
   ]);
 
   // 2. Build GeoJSON FeatureCollection projected into active map mode / projection space
   const projectedLabelFC = useMemo(() => {
-    if (
-      (!showRegionLabels && !showIso3Labels) ||
-      labelConfigs.length === 0
-    ) {
+    if (!showRegionLabels || labelConfigs.length === 0) {
       return EMPTY_FC;
     }
     return buildProjectedLabelFC(labelConfigs, mapMode, flatProjection);
-  }, [showRegionLabels, showIso3Labels, labelConfigs, mapMode, flatProjection]);
+  }, [showRegionLabels, labelConfigs, mapMode, flatProjection]);
 
   // Track sprite IDs whose final real image has already been uploaded to the current MapLibre style
   const publishedIdsRef = useRef<Set<string>>(new Set());
@@ -323,7 +193,7 @@ export function useRegionLabels({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    if (!showRegionLabels && !showIso3Labels) return;
+    if (!showRegionLabels) return;
 
     let stopped = false;
 
@@ -483,7 +353,7 @@ export function useRegionLabels({
       map.off("load", start);
       map.off("move", onMove);
     };
-  }, [mapRef, mapReadyRef, showRegionLabels, showIso3Labels, labelConfigs, mapMode]);
+  }, [mapRef, mapReadyRef, showRegionLabels, labelConfigs, mapMode]);
 
   // 4. Push projected anchor points once per geometry/projection change.
   useEffect(() => {
@@ -510,7 +380,7 @@ export function useRegionLabels({
       const src = map.getSource("region-labels") as maplibregl.GeoJSONSource | undefined;
       if (!src) return;
 
-      const visible = (showRegionLabels || showIso3Labels) && labelConfigs.length > 0;
+      const visible = showRegionLabels && labelConfigs.length > 0;
       if (map.getLayer("region-labels-symbol")) {
         map.setLayoutProperty(
           "region-labels-symbol",
@@ -538,10 +408,41 @@ export function useRegionLabels({
     mapRef,
     mapReadyRef,
     showRegionLabels,
-    showIso3Labels,
     labelConfigs.length,
     projectedLabelFC,
   ]);
+
+  // 5. Instant GPU icon-size scaling (zero sprite re-downloads / cache rebuilds)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const clampedScale = Math.max(0.4, Math.min(2.4, iconScale));
+    const applyScale = () => {
+      if (!map.getLayer("region-labels-symbol")) return;
+      map.setLayoutProperty("region-labels-symbol", "icon-size", [
+        "interpolate",
+        ["linear"],
+        ["zoom"],
+        1.0,
+        Number((0.75 * clampedScale).toFixed(3)),
+        3.0,
+        Number((1.0 * clampedScale).toFixed(3)),
+        6.0,
+        Number((1.15 * clampedScale).toFixed(3)),
+      ]);
+      map.triggerRepaint();
+    };
+
+    if (mapReadyRef.current || map.getLayer("region-labels-symbol")) {
+      applyScale();
+    } else {
+      map.once("load", applyScale);
+      return () => {
+        map.off("load", applyScale);
+      };
+    }
+  }, [mapRef, mapReadyRef, iconScale]);
 
   return {
     labelConfigs,
