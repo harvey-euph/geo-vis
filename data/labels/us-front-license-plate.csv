@@ -1,0 +1,72 @@
+// @id: us-front-license-plate
+// @nameZh: 美國各州前車牌規定
+// @nameEn: US Front License Plate Requirements (2026)
+// @shortBadge: 🚗 美國前車牌規定
+// @defaultVisible: false
+// @goto: lat=39.5&lon=-98.35&ratio=3.8
+// @legend: true
+// @color.default: #1e2430
+// @color.required: #2563eb | 前後雙牌 (Required) | 27 州＋DC＋4 海外領地，法定須掛前車牌
+// @color.conditional: #0891b2 | 原則雙牌（常見豁免） | 內華達州：無原廠前牌座可免掛，街景常見無前牌
+// @color.rear_only: #ea580c | 僅須後車牌 (Rear-Only) | 22 州＋波多黎各（註記 2020/2022/2025 近年修法州）
+Target,Color,Label
+*,default,
+// === Rear Plate Only (22 States + Puerto Rico) ===
+USA::Alabama,rear_only,AL
+USA::Alaska,rear_only,"AK\n(2022-)"
+USA::Arizona,rear_only,AZ
+USA::Arkansas,rear_only,AR
+USA::Delaware,rear_only,DE
+USA::Florida,rear_only,FL
+USA::Georgia,rear_only,GA
+USA::Indiana,rear_only,IN
+USA::Kansas,rear_only,KS
+USA::Kentucky,rear_only,KY
+USA::Louisiana,rear_only,LA
+USA::Michigan,rear_only,MI
+USA::Mississippi,rear_only,MS
+USA::New Mexico,rear_only,NM
+USA::North Carolina,rear_only,NC
+USA::Ohio,rear_only,"OH\n(2020-)"
+USA::Oklahoma,rear_only,OK
+USA::Pennsylvania,rear_only,PA
+USA::Puerto Rico,rear_only,PR
+USA::South Carolina,rear_only,SC
+USA::Tennessee,rear_only,TN
+USA::Utah,rear_only,"UT\n(2025-)"
+USA::West Virginia,rear_only,WV
+// === Front & Rear Required with Common Factory-Bracket Exemption (1 State) ===
+USA::Nevada,conditional,"NV\n(Cond.)"
+// === Front & Rear Required (27 States + DC + 4 Territories) ===
+USA::American Samoa,required,AS
+USA::California,required,CA
+USA::Colorado,required,CO
+USA::Commonwealth of the Northern Mariana Islands,required,MP
+USA::Connecticut,required,CT
+USA::District of Columbia,required,DC
+USA::Guam,required,GU
+USA::Hawaii,required,HI
+USA::Idaho,required,ID
+USA::Illinois,required,IL
+USA::Iowa,required,IA
+USA::Maine,required,ME
+USA::Maryland,required,MD
+USA::Massachusetts,required,MA
+USA::Minnesota,required,MN
+USA::Missouri,required,MO
+USA::Montana,required,MT
+USA::Nebraska,required,NE
+USA::New Hampshire,required,NH
+USA::New Jersey,required,NJ
+USA::New York,required,NY
+USA::North Dakota,required,ND
+USA::Oregon,required,OR
+USA::Rhode Island,required,RI
+USA::South Dakota,required,SD
+USA::Texas,required,TX
+USA::United States Virgin Islands,required,VI
+USA::Vermont,required,VT
+USA::Virginia,required,VA
+USA::Washington,required,WA
+USA::Wisconsin,required,WI
+USA::Wyoming,required,WY

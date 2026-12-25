@@ -2,9 +2,11 @@
 // @nameZh: 左右駕駛方向
 // @nameEn: Driving Side (LHT / RHT)
 // @shortBadge: 🚗 左右駕駛
+// @legend: true
 // @color.default: #2b394d
-// @color.right: #a6464e
-// @color.left: #2f78a8
+// @color.right: #a6464e | 靠右行駛 (RHT) | 駕駛座在左（美洲、歐陸、中台韓等約 65% 國家）
+// @color.right_rhd: #d97706 | 靠右行駛＋常見右駕日本車 | 道路靠右行駛，但因大量進口日本二手車，路上常見右駕車（俄遠東與西伯利亞）
+// @color.left: #2f78a8 | 靠左行駛 (LHT) | 駕駛座在右（英聯邦、日本、印尼、泰國、澳紐、印度等）
 
 Target,Color,Label
 AFG,right,
@@ -156,7 +158,28 @@ PRT,right,
 PRY,right,
 QAT,right,
 ROU,right,
-RUS,right,
+RUS::*,right,
+RUS::Primorsky Krai,right_rhd,
+RUS::Sakhalin Oblast,right_rhd,
+RUS::Kamchatka Krai,right_rhd,
+RUS::Khabarovsk Krai,right_rhd,
+RUS::Amur Oblast,right_rhd,
+RUS::Jewish Autonomous Oblast,right_rhd,
+RUS::Magadan Oblast,right_rhd,
+RUS::Sakha Republic,right_rhd,
+RUS::Zabaykalsky Krai,right_rhd,
+RUS::Buryatia,right_rhd,
+RUS::Chukotka Autonomous Okrug,right_rhd,
+RUS::Irkutsk Oblast,right_rhd,
+RUS::Krasnoyarsk Krai,right_rhd,
+RUS::Khakassia,right_rhd,
+RUS::Tuva,right_rhd,
+RUS::Novosibirsk Oblast,right_rhd,
+RUS::Tomsk Oblast,right_rhd,
+RUS::Kemerovo Oblast,right_rhd,
+RUS::Altai Krai,right_rhd,
+RUS::Altai Republic,right_rhd,
+RUS::Omsk Oblast,right_rhd,
 RWA,right,
 SAU,right,
 SDN,right,

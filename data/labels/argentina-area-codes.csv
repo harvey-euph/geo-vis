@@ -15,4 +15,4 @@ ARG::Ciudad Autónoma de Buenos Aires,c011,"011"
 // 02XX: Southern Half — Buenos Aires Province, Cuyo & Patagonia
 ARG::Buenos Aires|ARG::La Pampa|ARG::Mendoza|ARG::San Juan|ARG::San Luis|ARG::Neuquén|ARG::Río Negro|ARG::Chubut|ARG::Santa Cruz|ARG::Tierra del Fuego,c02,"02XX"
 // 03XX: Northern Half — Córdoba, Santa Fe & Norte Grande
-ARG::Córdoba|ARG::Santa Fe|ARG::Corrientes|ARG::Misiones|ARG::Chaco|ARG::Formosa|ARG::Santiago del Estero|ARG::Tucumán|ARG::Salta|ARG::Jujuy|ARG::Catamarca|ARG::La Roja,c03,"03XX"
+ARG::Córdoba|ARG::Santa Fe|ARG::Corrientes|ARG::Misiones|ARG::Chaco|ARG::Formosa|ARG::Santiago del Estero|ARG::Tucumán|ARG::Salta|ARG::Jujuy|ARG::Catamarca|ARG::La Rioja,c03,"03XX"

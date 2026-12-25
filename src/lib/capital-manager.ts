@@ -114,7 +114,7 @@ export const CAPITAL_MAP: Record<string, CountryCapitalConfig> = {
   PRT: {
     capitalCity: "Lisbon",
     capitalCityZh: "里斯本",
-    adm1: ["LISBOA", "Lisbon"],
+    adm1: ["Lisboa", "Lisbon"],
   },
   NLD: {
     capitalCity: "Amsterdam",
@@ -620,7 +620,7 @@ export const CAPITAL_MAP: Record<string, CountryCapitalConfig> = {
   CHL: {
     capitalCity: "Santiago",
     capitalCityZh: "聖地牙哥",
-    adm1: ["RegiÃ³n Metropolitana de Santiago", "Región Metropolitana de Santiago", "Santiago"],
+    adm1: ["Región Metropolitana de Santiago", "Santiago"],
     adm2: ["Santiago"],
   },
   ECU: {

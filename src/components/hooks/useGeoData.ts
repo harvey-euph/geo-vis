@@ -32,6 +32,7 @@ import {
   resolveAstToUnionGroup,
 } from "@/lib/label-hierarchy-resolver";
 import type { RegionUnionGroup } from "@/lib/union-engine";
+import { matchFeature } from "@/lib/target-resolver";
 
 interface UseGeoDataOptions {
   interactionMode: InteractionMode;
@@ -90,6 +91,7 @@ export function useGeoData({
         enforcedAdm0Countries: new Set<string>(),
         enforcedAdm1Countries: new Set<string>(),
         enforcedAdm2Countries: new Set<string>(),
+        enforcedAdm2Parents: new Map<string, Set<string>>(),
         enforcedAdm1Kept: new Set<string>(),
         viewportLabelItems: [],
       };
@@ -141,33 +143,88 @@ export function useGeoData({
         return dA - dB;
       });
 
-    for (const sg of sortByDist(Array.from(fullHierarchyGroups))) {
-      if (!getCachedCountryHierarchy(sg)) {
-        loadCountryHierarchy(sg)
-          .then(() => {
-            setHierarchyVersion((v) => v + 1);
-          })
-          .catch((err) => {
-            console.warn(`Could not load hierarchy for ${sg}:`, err);
-          });
-      }
+    const pendingFull = sortByDist(Array.from(fullHierarchyGroups)).filter(
+      (sg) => !getCachedCountryHierarchy(sg)
+    );
+    const pendingAdm1 = sortByDist(Array.from(adm1OnlyGroups)).filter(
+      (sg) =>
+        !getCachedCountryHierarchy(sg)?.adm1Features.length &&
+        !getCachedCountrySubdivisions(sg, "ADM1")?.length
+    );
+
+    if (pendingFull.length === 0 && pendingAdm1.length === 0) {
+      return;
     }
 
-    // For ADM1-only label datasets (e.g. soil-color.csv), load only adm1.fgb without heavy adm2.fgb!
-    for (const sg of sortByDist(Array.from(adm1OnlyGroups))) {
-      const hasAdm1 =
-        Boolean(getCachedCountryHierarchy(sg)?.adm1Features.length) ||
-        Boolean(getCachedCountrySubdivisions(sg, "ADM1")?.length);
-      if (!hasAdm1) {
-        loadCountrySubdivisions(sg, "ADM1")
-          .then(() => {
-            setHierarchyVersion((v) => v + 1);
-          })
-          .catch((err) => {
-            console.warn(`Could not load ADM1 subdivisions for ${sg}:`, err);
-          });
+    // Bounded concurrent progressive loader (viewport-closest first, throttled UI flush)
+    let cancelled = false;
+    let flushTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleFlush = () => {
+      if (cancelled || flushTimer !== null) return;
+      flushTimer = setTimeout(() => {
+        flushTimer = null;
+        if (!cancelled) setHierarchyVersion((v) => v + 1);
+      }, 120);
+    };
+
+    const jobs: Array<{ sg: string; mode: "full" | "adm1" }> = [
+      ...pendingFull.map((sg) => ({ sg, mode: "full" as const })),
+      ...pendingAdm1.map((sg) => ({ sg, mode: "adm1" as const })),
+    ];
+    // Re-sort combined queue so closest countries on screen appear first regardless of level
+    jobs.sort((a, b) => {
+      const metaA = countryMetaMap.get(a.sg);
+      const metaB = countryMetaMap.get(b.sg);
+      if (!metaA || !metaB) return 0;
+      const aCx = (metaA.bbox[0] + metaA.bbox[2]) / 2;
+      const aCy = (metaA.bbox[1] + metaA.bbox[3]) / 2;
+      const bCx = (metaB.bbox[0] + metaB.bbox[2]) / 2;
+      const bCy = (metaB.bbox[1] + metaB.bbox[3]) / 2;
+      return (
+        (aCx - centerLng) ** 2 +
+        (aCy - centerLat) ** 2 -
+        ((bCx - centerLng) ** 2 + (bCy - centerLat) ** 2)
+      );
+    });
+
+    let cursor = 0;
+    const concurrency = Math.min(6, jobs.length);
+    const workers = Array.from({ length: concurrency }, async () => {
+      while (!cancelled) {
+        const job = jobs[cursor++];
+        if (!job) break;
+        try {
+          if (job.mode === "full") {
+            await loadCountryHierarchy(job.sg);
+          } else {
+            await loadCountrySubdivisions(job.sg, "ADM1");
+          }
+          if (!cancelled) scheduleFlush();
+        } catch (err) {
+          console.warn(
+            `Could not load ${job.mode === "full" ? "hierarchy" : "ADM1 subdivisions"} for ${job.sg}:`,
+            err
+          );
+        }
       }
-    }
+    });
+
+    void Promise.all(workers).then(() => {
+      if (cancelled) return;
+      if (flushTimer !== null) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
+      }
+      setHierarchyVersion((v) => v + 1);
+    });
+
+    return () => {
+      cancelled = true;
+      if (flushTimer !== null) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
+      }
+    };
   }, [
     pinnedDrilldown,
     hoverDrilldown,
@@ -752,7 +809,13 @@ export function useGeoData({
       const adm2Set = hierarchyConstraints.enforcedAdm2Countries;
       for (const sg of adm2Set) {
         const hierarchy = getCachedCountryHierarchy(sg);
-        if (hierarchy && hierarchy.adm2Features.length > 0) {
+        if (!hierarchy || hierarchy.adm2Features.length === 0) continue;
+
+        const parentSpecs = hierarchyConstraints.enforcedAdm2Parents.get(sg);
+        const expandWholeCountry =
+          !parentSpecs || parentSpecs.size === 0 || parentSpecs.has("*");
+
+        if (expandWholeCountry) {
           finalFeatures = finalFeatures.filter(
             (f) => f.properties.shapeGroup !== sg
           );
@@ -762,6 +825,29 @@ export function useGeoData({
               properties: { ...f.properties, drilldownRole: "base" as const },
             }))
           );
+        } else {
+          // Nested selective drilldown: ONLY expand the targeted ADM1 parent(s) into ADM2;
+          // all unrelated ADM1 subdivisions in this country stay collapsed at ADM1!
+          const expandedAdm1Map = new Map<string, "base">();
+          for (const parentSpec of parentSpecs) {
+            const matchedAdm1 = matchFeature(parentSpec, hierarchy.adm1Features);
+            if (matchedAdm1) {
+              expandedAdm1Map.set(matchedAdm1.properties.shapeID, "base");
+            }
+          }
+          if (expandedAdm1Map.size > 0) {
+            finalFeatures = finalFeatures.filter(
+              (f) => f.properties.shapeGroup !== sg
+            );
+            finalFeatures.push(
+              ...buildDrilldownFeaturesForCountry(
+                hierarchy,
+                expandedAdm1Map,
+                "base",
+                "local"
+              )
+            );
+          }
         }
       }
     }

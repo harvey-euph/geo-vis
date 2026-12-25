@@ -3,21 +3,22 @@
 // @nameEn: Stop Sign Inscriptions Worldwide
 // @shortBadge: 🛑 停止牌文字
 // @defaultVisible: false
+// @legend: true
 // @color.default: #1e2430
-// @color.stop: #2c4969
-// @color.alto: #d97706
-// @color.pare: #15803d
-// @color.arret: #2563eb
-// @color.dur: #dc2626
-// @color.qif: #4d7c0f
-// @color.ist: #0f766e
-// @color.hand: #0284c7
-// @color.hanzi_ting: #b91c1c
-// @color.tomare: #be185d
-// @color.jeongji: #4338ca
-// @color.berhenti: #7e22ce
-// @color.se_asia: #c2410c
-// @color.other_local: #a16207
+// @color.stop: #2c4969 | STOP | 維也納公約與英語區標準（歐、美、加英語區、俄、澳、印、印尼等）
+// @color.alto: #d97706 | ALTO | 墨西哥與中美洲 6 國（瓜地馬拉至巴拿馬）
+// @color.pare: #15803d | PARE | 南美洲全境（含巴西）、古巴、多明尼加、波多黎各、澳門
+// @color.arret: #2563eb | ARRÊT | 加拿大魁北克省、紐布朗斯維克省（雙語）與海地
+// @color.dur: #dc2626 | DUR | 土耳其專用
+// @color.qif: #4d7c0f | قف (Qif) | 阿拉伯世界（多國與 STOP 雙語並列）
+// @color.ist: #0f766e | ایست (Ist) | 伊朗與阿富汗波斯語
+// @color.hand: #0284c7 | ✋ 舉手圖示（無文字） | 以色列與巴勒斯坦，避開雙語文字爭議
+// @color.hanzi_ting: #b91c1c | 停 | 台灣、中國大陸與香港（STOP / 停）
+// @color.tomare: #be185d | ▽ 止まれ | 日本獨有倒紅色三角形停止牌
+// @color.jeongji: #4338ca | 정지 | 南韓（정지 / STOP）與北韓
+// @color.berhenti: #7e22ce | BERHENTI | 馬來西亞與汶萊（與印尼／新加坡 STOP 區隔）
+// @color.se_asia: #c2410c | หยุด / ຢຸດ / ឈប់ / ရပ် | 泰、寮、柬、緬中南半島在地文字
+// @color.other_local: #a16207 | 其他在地文字 | 蒙古 ЗОГС、亞美尼亞 ԿԱՆԳ、衣索比亞 ቁም、巴基斯坦 روکیں
 Target,Color,Label
 *,default,
 CAN::*,stop,

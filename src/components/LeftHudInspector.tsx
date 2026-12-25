@@ -40,8 +40,14 @@ export function LeftHudInspector({
 }: LeftHudInspectorProps) {
   return (
     <aside className="pointer-events-none absolute top-20 left-3 z-10 flex w-80 flex-col gap-3">
-      {/* Hover Region / Union Target Inspector Card */}
-      <div className="pointer-events-auto rounded-2xl border border-slate-700/60 bg-slate-900/85 p-3.5 shadow-xl backdrop-blur-md">
+      {/* Hover Region / Union Target Inspector Card (hidden when nothing is hovered) */}
+      <div
+        className={
+          hoveredProps
+            ? "pointer-events-auto rounded-2xl border border-slate-700/60 bg-slate-900/85 p-3.5 shadow-xl backdrop-blur-md"
+            : "hidden"
+        }
+      >
         <div className="mb-2 flex items-center justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Hover / 區域資訊檢視
@@ -51,7 +57,7 @@ export function LeftHudInspector({
           </span>
         </div>
 
-        {hoveredProps ? (
+        {hoveredProps && (
           <div className="space-y-1.5">
             <div className="flex items-start justify-between gap-2">
               <h2 className="text-base font-bold text-white leading-tight">
@@ -193,10 +199,6 @@ export function LeftHudInspector({
                 ? "點擊選取 · Shift+點擊多選 · 按 ESC 或點擊海洋取消選取"
                 : "點擊行政區下鑽展開 · 按 ESC 或點擊海洋取消選取"}
             </div>
-          </div>
-        ) : (
-          <div className="py-3 text-xs text-slate-400">
-            點擊地圖上的國家或行政區展開下鑽；滑鼠移至區域檢視資訊；按 ESC 或點擊海洋可取消所有選取狀態。
           </div>
         )}
 

@@ -3,14 +3,15 @@
 // @nameEn: ROC Taiwan Practical Entry Difficulty
 // @shortBadge: 🛂 台灣入境難度
 // @defaultVisible: false
+// @legend: true
 // @color.default: #1e2430
-// @color.taiwan: #0ea5e9
-// @color.tier1_easy: #16a34a
-// @color.tier2_simple: #84cc16
-// @color.tier3_moderate: #facc15
-// @color.tier4_hard: #f97316
-// @color.tier5_extreme: #ef4444
-// @color.tier6_refused: #7f1d1d
+// @color.taiwan: #0ea5e9 | 本國 (台灣)
+// @color.tier1_easy: #16a34a | Lv.1 純免簽直飛 | 免預審、幾乎 100% 直接入境（日、歐、星馬泰等）
+// @color.tier2_simple: #84cc16 | Lv.2 簡易授權／落地簽 | 線上自動 ETA/ESTA、免費秒批電子簽或機場輕鬆落地簽
+// @color.tier3_moderate: #facc15 | Lv.3 中等流程 | 須填表或代辦證件但核准率高（台胞證、越南、印度等）
+// @color.tier4_hard: #f97316 | Lv.4 困難手續 | 領館紙本簽、另紙旅行證、寄件第三國或須當地擔保函
+// @color.tier5_extreme: #ef4444 | Lv.5 極難／封閉 | 拒簽率極高、嚴審特批邀請或戰亂高風險地區
+// @color.tier6_refused: #7f1d1d | Lv.6 明文拒入 | 喬治亞、摩爾多瓦原則拒認台灣護照；北韓實質封閉
 Target,Color,Label
 *,default,
 AFG,tier5_extreme,"Afghanistan\nConflict / Strict"

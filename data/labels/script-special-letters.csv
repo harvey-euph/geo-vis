@@ -3,38 +3,39 @@
 // @nameEn: World Writing Systems & Distinctive Letters
 // @shortBadge: 🔤 文字與特殊字母
 // @defaultVisible: false
+// @legend: true
 // @color.default: #1e2430
-// @color.latin: #2b4c70
-// @color.cyrillic: #7a3444
-// @color.latin_cyrillic: #5d4278
-// @color.greek: #1e6b6b
-// @color.georgian: #9d174d
-// @color.armenian: #c2410c
-// @color.hebrew: #1d4ed8
-// @color.arabic: #3f6212
-// @color.thaana: #0891b2
-// @color.geez: #b45309
-// @color.hanzi_trad: #0284c7
-// @color.hanzi_simp: #b91c1c
-// @color.japanese: #be185d
-// @color.hangul: #4338ca
-// @color.devanagari: #b45309
-// @color.gujarati: #ca8a04
-// @color.gurmukhi: #d97706
-// @color.bengali: #15803d
-// @color.odia: #9a3412
-// @color.telugu: #0e7490
-// @color.kannada: #be123c
-// @color.malayalam: #047857
-// @color.tamil: #b91c1c
-// @color.sinhala: #c2410c
-// @color.meitei: #0f766e
-// @color.tibetan: #6d28d9
-// @color.urdu_jk: #4d7c0f
-// @color.burmese: #a16207
-// @color.thai: #7e22ce
-// @color.lao: #0f766e
-// @color.khmer: #be185d
+// @color.latin: #2b4c70 | 拉丁字母 (Latin) | 歐美澳、非洲多數與東南亞（標註各國變音／特有字母）
+// @color.cyrillic: #7a3444 | 西里爾字母 (Cyrillic) | 俄、烏、白俄、保、北馬、哈、吉、塔、蒙
+// @color.latin_cyrillic: #5d4278 | 拉丁＋西里爾雙文字 | 塞爾維亞、蒙特內哥羅、波士尼亞
+// @color.greek: #1e6b6b | 希臘字母 (Greek) | 希臘與賽普勒斯（Δ Θ Λ Ξ Π Σ Φ Ψ Ω）
+// @color.georgian: #9d174d | 喬治亞文 | 喬治亞獨有曲線字母（ა ბ გ დ）
+// @color.armenian: #c2410c | 亞美尼亞文 | 亞美尼亞獨有拱柱字母（Ա Բ Գ Դ）
+// @color.hebrew: #1d4ed8 | 希伯來文 | 以色列右至左方塊字母（א ב ג ד）
+// @color.arabic: #3f6212 | 阿拉伯文家族 | 阿拉伯、波斯(+پ چ ژ گ)、烏爾都(+ٹ ڈ ڑ)、摩洛哥(+提非納)
+// @color.thaana: #0891b2 | 塔納文 (Thaana) | 馬爾地夫獨有右至左文字
+// @color.geez: #b45309 | 吉茲文 (Ge'ez) | 衣索比亞與厄利垂亞音節文字（ሀ ለ ሐ መ）
+// @color.hanzi_trad: #0284c7 | 繁體漢字 | 台灣(+注音 ㄅㄆㄇ)、香港、澳門
+// @color.hanzi_simp: #b91c1c | 簡體漢字 | 中國大陸（国 体 龙 门）
+// @color.japanese: #be185d | 日文（假名＋漢字） | 平假名／片假名＋漢字（あ い の ア イ）
+// @color.hangul: #4338ca | 韓文諺文 (Hangul) | 南北韓方塊組合音素（한글）
+// @color.devanagari: #b45309 | 天城文 (Devanagari) | 印度北中西部與尼泊爾（連貫水平頂線）
+// @color.gujarati: #ca8a04 | 古吉拉特文 | 印度古吉拉特邦（似天城文但無頂線）
+// @color.gurmukhi: #d97706 | 古木基文 (Gurmukhi) | 印度旁遮普邦旁遮普語文字
+// @color.bengali: #15803d | 孟加拉－阿薩姆文 | 孟加拉、西孟加拉、特里普拉與阿薩姆(+ৰ ৱ)
+// @color.odia: #9a3412 | 奧里亞文 (Odia) | 印度奧里薩邦（圓弧傘狀頂蓋）
+// @color.telugu: #0e7490 | 泰盧固文 (Telugu) | 印度安得拉與泰倫加納（圓潤＋頂部打勾）
+// @color.kannada: #be123c | 坎納達文 (Kannada) | 印度卡納塔克邦（圓潤＋頂部橫鉤）
+// @color.malayalam: #047857 | 馬拉雅拉姆文 | 印度喀拉拉邦（連續圓圈連環筆畫）
+// @color.tamil: #b91c1c | 坦米爾文 (Tamil) | 印度坦米爾納德邦（方正折角少圓弧）
+// @color.sinhala: #c2410c | 僧伽羅文 (Sinhala) | 斯里蘭卡獨有（極圓潤泡泡字形，並行坦米爾／英文）
+// @color.meitei: #0f766e | 梅泰文 (Meitei) | 印度曼尼普爾邦
+// @color.tibetan: #6d28d9 | 藏文 (Tibetan) | 印度拉達克與不丹
+// @color.urdu_jk: #4d7c0f | 烏爾都／天城文 | 印度查謨-喀什米爾
+// @color.burmese: #a16207 | 緬甸文 (Burmese) | 緬甸（純幾何圓圈半弧組合）
+// @color.thai: #7e22ce | 泰文 (Thai) | 泰國（筆直豎線＋小圓頭＋上方聲調符）
+// @color.lao: #0f766e | 寮文 (Lao) | 寮國（較泰文圓潤矮胖）
+// @color.khmer: #be185d | 高棉文 (Khmer) | 柬埔寨（頂部波浪翹角皇冠＋上下疊字）
 Target,Color,Label
 *,default,
 GRC,greek,"GRC: Δ Θ Λ Ξ Π\nΣ Φ Ψ Ω"

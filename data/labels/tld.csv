@@ -3,10 +3,11 @@
 // @nameEn: Country Code Top-Level Domains (ccTLD)
 // @shortBadge: 🌐 TLD 網域
 // @defaultVisible: false
+// @legend: true
 // @color.default: #1e2430
-// @color.standard: #2c4969
-// @color.endonym: #2a6b57
-// @color.commercial: #6b4280
+// @color.standard: #2c4969 | 一般英文國名對應 | 網域縮寫與常見英文國名直覺相符（.tw, .jp, .uk, .br…）
+// @color.endonym: #2a6b57 | 母語／古名縮寫 (易混淆) | 取自當地母語或拉丁名（.de, .ch, .es, .hr, .za, .dz, .ee…）
+// @color.commercial: #6b4280 | 跨國商業化熱用網域 | 常見於科技／媒體品牌諧音（.tv, .co, .me, .ly, .fm, .to, .io…）
 Target,Color,Label
 *,default,
 USA,standard,.us

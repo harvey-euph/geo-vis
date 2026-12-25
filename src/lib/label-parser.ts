@@ -17,8 +17,9 @@
  *    - // @imageSize: 1.0 (or iconSize)
  *    - // @imageAspect: 1.0 (optional sprite width/height ratio; default 1.5)
  *    - // @goto: lat=-14.5&lon=-53.0&ratio=3.5 (auto-fly camera when dataset activates)
+ *    - // @legend: true (default false; show draggable color legend window)
  *    - // @color.default: #2b394d
- *    - // @color.<varName>: <cssColor>
+ *    - // @color.<varName>: <cssColor> [| <meaning> [| <description>]]
  */
 
 export type TargetAstNode =
@@ -39,6 +40,17 @@ export interface LabelGotoCamera {
   ratio?: number;
 }
 
+export interface LabelColorLegendItem {
+  /** Declared variable name from `@color.<key>` */
+  key: string;
+  /** Resolved CSS color literal */
+  color: string;
+  /** Short meaning / title of this color */
+  label: string;
+  /** Optional brief description */
+  description?: string;
+}
+
 export interface LabelDatasetMetadata {
   id: string;
   nameZh: string;
@@ -48,6 +60,10 @@ export interface LabelDatasetMetadata {
   imageAspect?: number;
   /** Optional auto-jump camera target (`// @goto: lat=...&lon=...&ratio=...`) */
   goto?: LabelGotoCamera;
+  /** Whether to show the draggable legend window (`// @legend: true`, default false) */
+  legend: boolean;
+  /** Ordered legend entries parsed from `// @color.<key>: <cssColor> | <label> [| <description>]` */
+  colorLegend: LabelColorLegendItem[];
   textColor?: string;
   bgColor?: string;
   borderColor?: string;
@@ -446,30 +462,62 @@ export function parseLabelCsv(
     nameZh: "自訂標籤",
     nameEn: "Custom Labels",
     shortBadge: "🏷️ 標籤",
+    legend: false,
+    colorLegend: [],
     colors: {},
   };
+
+  // Track declared colors in declaration order to build fallback legend if @legend=true has no explicit labels
+  const declaredColorsInOrder: Array<{
+    key: string;
+    color: string;
+    label?: string;
+    description?: string;
+  }> = [];
 
   let headerIndex = -1;
   let headers: string[] = [];
 
-  // 1. Parse top metadata headers (// @key: value and // @color.<varName>: <cssColor>)
+  // 1. Parse top metadata headers (// @key: value and // @color.<varName>: <cssColor> [| <label> [| <desc>]])
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     if (!line) continue;
 
     if (line.startsWith("//")) {
       const colorVarMatch = line.match(
-        /^\/\/\s*@color\.([a-zA-Z0-9_-]+)\s*[:=]\s*(.*)$/
+        /^\/\/\s*@color\.([a-zA-Z0-9_-]+)\s*:\s*(.*)$/
       );
       if (colorVarMatch) {
         const varName = colorVarMatch[1].trim();
-        const varVal = colorVarMatch[2].trim();
-        if (varName && CSS_COLOR_LITERAL_RE.test(varVal)) {
-          metadata.colors[varName] = varVal;
-          metadata.colors[varName.toLowerCase()] = varVal;
+        const rawSpec = colorVarMatch[2].trim();
+        const pipeParts = rawSpec.split("|").map((p) => p.trim());
+        const cssColor = pipeParts[0] || "";
+        const legendLabel = pipeParts[1] || undefined;
+        const legendDesc =
+          pipeParts.length > 2
+            ? pipeParts.slice(2).join(" | ").trim() || undefined
+            : undefined;
+
+        if (varName && CSS_COLOR_LITERAL_RE.test(cssColor)) {
+          metadata.colors[varName] = cssColor;
+          metadata.colors[varName.toLowerCase()] = cssColor;
+          const existingIdx = declaredColorsInOrder.findIndex(
+            (c) => c.key.toLowerCase() === varName.toLowerCase()
+          );
+          const entry = {
+            key: varName,
+            color: cssColor,
+            label: legendLabel,
+            description: legendDesc,
+          };
+          if (existingIdx >= 0) {
+            declaredColorsInOrder[existingIdx] = entry;
+          } else {
+            declaredColorsInOrder.push(entry);
+          }
         } else {
           console.warn(
-            `[LabelParser] Invalid @color.${varName} value "${varVal}" in dataset "${metadata.id}".`
+            `[LabelParser] Invalid @color.${varName} value "${rawSpec}" in dataset "${metadata.id}".`
           );
         }
         continue;
@@ -483,6 +531,9 @@ export function parseLabelCsv(
           metadata[key] = parseFloat(val) || 1.0;
         } else if (key === "imageAspect" || key === "iconAspect") {
           metadata.imageAspect = parseFloat(val) || undefined;
+        } else if (key === "legend") {
+          const lower = val.toLowerCase();
+          metadata.legend = lower === "true" || lower === "1" || lower === "yes";
         } else if (key === "goto") {
           const parsedGoto = parseGotoSpec(val);
           if (parsedGoto) {
@@ -505,6 +556,27 @@ export function parseLabelCsv(
       headers = parseCsvRow(line).map((h) => h.trim().toLowerCase());
       break;
     }
+  }
+
+  // Finalize ordered colorLegend list:
+  // - If any @color line provides an explicit `| <label>`, include all explicitly annotated colors (preserving order).
+  // - Otherwise, if @legend=true with no explicit labels, fall back to all non-default declared colors using key as label.
+  const annotatedColors = declaredColorsInOrder.filter((c) => Boolean(c.label));
+  if (annotatedColors.length > 0) {
+    metadata.colorLegend = annotatedColors.map((c) => ({
+      key: c.key,
+      color: c.color,
+      label: c.label!,
+      ...(c.description ? { description: c.description } : {}),
+    }));
+  } else if (metadata.legend) {
+    metadata.colorLegend = declaredColorsInOrder
+      .filter((c) => c.key.toLowerCase() !== "default")
+      .map((c) => ({
+        key: c.key,
+        color: c.color,
+        label: c.key,
+      }));
   }
 
   if (headerIndex === -1) {

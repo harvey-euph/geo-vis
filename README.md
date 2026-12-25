@@ -11,11 +11,11 @@ Geo-Vis 是一套基於 **Next.js 15**、**React 19**、**MapLibre GL** 與 **Fl
 | 模組 / 功能 | 完成度 | 狀態 | 說明與目前涵蓋範圍 |
 | :--- | :---: | :---: | :--- |
 | **五大投影系統與鏡頭校正** | **95%** | ✅ 穩定 | 支援 3D Globe、Equirectangular、Equal Earth、Natural Earth、Web Mercator；內建跨 180° 換日線與海外屬地本土對焦校正 (`bbox-helper.ts`)。 |
-| **全球多層級 FGB 圖資與串流** | **95%** | ✅ 穩定 | 涵蓋 **218 ADM0 / 3,224 ADM1 / 49,348 ADM2**；按國拆分按需載入、離開視窗自動回收、自動層級降級與 O(1) `Float64Array` 空間命中索引。 |
-| **互動下鑽與國家搜尋** | **95%** | ✅ 穩定 | 預設點擊廣域下鑽 (`wide-click`)，Dev 模式提供 6 種互動模式（點擊/懸停 × 廣域/局部、Zoom、Manual）；內建模糊搜尋與多選 (`Shift+Click`)。 |
-| **URL 初始化與即時雙向回寫** | **95%** | ✅ 穩定 | 支援 `proj`、`lat`、`lon`、`ratio`、`target`（`_` 取代空白無 `%20`）、`dev`；移動鏡頭或點選區域自動透過 `replaceState` 無刷新回寫。 |
+| **全球多層級 FGB 圖資與串流** | **98%** | ✅ 穩定 | 單一 **ADM2-First 拓撲合併管線**（由 `geoBoundariesCGAZ_ADM2.geojson` 向上消界生成 ADM1 與 ADM0，保證三層邊界 100% 密合）；涵蓋 **218 ADM0 / 3,199 ADM1 / 49,331 ADM2**，按國按需串流、6 併發視窗優先載入、自動回收記憶體與 O(1) `Float64Array` 空間命中索引。 |
+| **互動下鑽與國家搜尋** | **95%** | ✅ 穩定 | 預設點擊廣域下鑽 (`wide-click`)，支援 CSV 目標「**僅於母區巢狀下縮（Nested Selective Drilldown）**」（如首都圖層僅展開首都所屬省分至 ADM2）；Dev 模式提供 6 種互動模式與多選 (`Shift+Click`)。 |
+| **URL 初始化與即時雙向回寫** | **98%** | ✅ 穩定 | 支援 `proj`、`lat`、`lon`、`ratio`、`target`（`_` 取代空白無 `%20`）、`label`、`dev`；支援 CSV `@goto` 自動飛移視角，採 last-event-wins 規則無刷新回寫 URL。 |
 | **3D 真實天文星空背景** | **95%** | ✅ 穩定 | 獨立 Canvas 60/120fps 同步相機；含 **61 顆** BSC5/Hipparcos 亮星、**7 組**導航星座連線、銀河星塵帶與大氣雷利散射光暈。 |
-| **區域標籤、國旗與碰撞偵測** | **90%** | ✅ 可用 | 支援 ISO3 全層級補位 + CSV 資料集（含 `flags.csv` **206 筆**）；精準落點表 (`label-anchors.ts`)、視窗優先 32 併發下載、`updateImage` 原位替換與面積權重碰撞偵測。<br>🔸 *待擴充*：多份 CSV 動態掃描／自訂匯入清單 UI。 |
+| **區域標籤、填色與可拖曳圖例** | **95%** | ✅ 穩定 | 內建 **35 套 CSV 專題資料集**（國旗、左右駕、街景、土壤、氣候、全球文字、停止牌、電話格式與 13 國區碼、巴西 DDD、西班牙路碼、歐洲斑馬線、美國 56 州公路牌與前車牌、辨識植物品種、全球首都、台灣邦交與入境難度等）；支援三欄制（區域／底色／文字或圖片）、`*` 萬用覆寫、`|` 幾何聯集、`@legend: true` 可拖曳圖例視窗與面積權重碰撞偵測。 |
 | **多區域 Union / Dissolve 與 Dev 除錯** | **90%** | ✅ 可用 | 支援 `Separated / Grouped / Dissolved` 三態循環、4 組預設聯盟範本、多邊形頂點檢視器 (`P`)、異常跨度偵測與 2-opt 拓撲自動解結 (`T`)。 |
 | **國家首都高亮標示** | **80%** | ✅ 可用 | 內建 **123 國** `CAPITAL_MAP`（支援 ADM1 首都與 ADM2 隸屬首都雙層對應），選取國家時以琥珀金高亮並於 HUD 顯示 `★` 徽章。<br>🔸 *待擴充*：補齊剩餘中小型國家首都資料。 |
 | **選取資訊面板與短文卡片** | **45%** | 🚧 進行中 | 右側滑出式面板 (`SelectedInfoPanel`) 與互動式下鑽麵包屑已完成。<br>🔸 *待完成*：`story-cards.ts` 目前為**佔位短文**，尚未接入真實文章／知識卡片資料源。 |
@@ -37,7 +37,8 @@ src/
 │   ├── GeoVisApp.tsx                 # 主應用協調器 (Top-level Coordinator)
 │   ├── TopNavigationBar.tsx          # 頂部控制列 (品牌/選項開關、Dev 模式切換、國家搜尋)
 │   ├── OptionsWindow.tsx             # 可拖曳浮動選項視窗 (投影、星空、ISO3/CSV 標籤、首都、URL 分享)
-│   ├── LeftHudInspector.tsx          # 左側 HUD (懸停區域屬性、首都徽章、成員清單、頂點檢查、座標)
+│   ├── LegendWindow.tsx              # 可拖曳浮動顏色圖例視窗 (由 CSV `@legend: true` 驅動)
+│   ├── LeftHudInspector.tsx          # 左側 HUD (懸停區域屬性、首都徽章、頂點檢查，未懸停自動隱藏)
 │   ├── SelectedInfoPanel.tsx         # 右側滑出式選取資訊面板 (互動式下鑽路徑麵包屑、短文卡片)
 │   ├── RightDevSidebar.tsx           # 右側 Dev 面板 (Union 群組管理清單、預設聯盟範本)
 │   ├── DevUnionToolbar.tsx           # 底部 Dev 工具列 (多選開關、頂點開關、拓撲修復、三態循環)
@@ -75,15 +76,21 @@ src/
 └── types/
     └── geovis.ts                     # 共用 TypeScript 介面、常數與輔助函式定義
 
+data/
+├── adm-hierarchy-map.json            # Git 追蹤之 ADM2 -> ADM1 -> ADM0 名稱與階層對照表 (~1.3 MB)
+├── geoBoundariesCGAZ_ADM2.geojson    # [gitignore] 原始全球 ADM2 圖資（僅需此單一檔案即可重建全階層）
+├── labels/                           # 35 套專題 CSV 資料集、index.json 與本地 SVG 圖示
+└── docs/                             # 各專題圖層背後之地理事實與分類依據文件
+
 public/data/
-├── metadata.json                     # 全球行政區統計與國家索引 (218 ADM0 / 3,224 ADM1 / 49,348 ADM2)
-├── adm0.fgb / adm1.fgb / adm2.fgb    # 預處理後之 FlatGeobuf 全域行政區界線
-├── by-country/{CODE}/adm{1,2}.fgb    # 按國家拆分之細部行政區 FGB（按需載入）
-└── labels/flags.csv                  # 國旗標籤資料集 (206 筆國家與屬地國旗)
+├── metadata.json                     # [gitignore] 全球行政區統計與國家索引（由 preprocess 或 download:data 生成）
+├── adm0.fgb                          # [gitignore] 由 ADM2->ADM1->ADM0 消界生成之全球國界 FGB
+├── by-country/{CODE}/adm{1,2}.fgb    # [gitignore] 按國家拆分之細部行政區 FGB（按需載入）
+└── labels -> ../../data/labels       # 指向 data/labels 的符號連結
 
 scripts/
-├── preprocess-data.mjs               # 原始圖資轉 FGB、直線保護簡化與按國拆分預處理腳本
-├── check-label-anchors.mts           # 關鍵標籤錨點與卡片邏輯驗證腳本
+├── preprocess-data.mjs               # ADM2-First 單一來源拓撲簡化與 ADM2->ADM1->ADM0 合併管線
+├── check-label-anchors.mts           # 標籤錨點、CSV 格式與 @legend / @goto 驗證腳本
 └── nginx-cmd                         # 獨立 non-root Nginx 靜態服務控制腳本 (支援 Range & CORS)
 ```
 
@@ -200,6 +207,61 @@ target=ADM0[::ADM1][::ADM2]
 
 ---
 
+## 🚀 新手快速開始與資料初始化（Fresh Clone Guide）
+
+因為處理後的二進位地理圖資（`public/data/*.fgb`、`by-country/`）與原始 GeoJSON 體積較大，皆排除於 Git 之外（`.gitignore`）。重新 `git clone` 本專案後，請先安裝相依套件並**任選以下一種方式**取得地理圖資：
+
+```bash
+git clone https://github.com/harvey-euph/geo-vis.git
+cd geo-vis
+npm install
+```
+
+### 方式 A：直接下載預處理好的 FGB 壓縮包（推薦，約 10 秒完成）
+
+直接從本專案 GitHub Release (`data-v1`) 下載已預處理好的 `geo-data.tar.xz` 並解壓至 `public/data/`：
+
+```bash
+npm run download:data
+```
+
+完成後即可直接啟動開發伺服器或建置：
+
+```bash
+npm run dev        # 本機開發模式 (http://localhost:3000)
+# 或
+npm run build && npm run nginx:start   # 靜態匯出並以 Nginx 啟動 (http://localhost:8080)
+```
+
+---
+
+### 方式 B：從單一原始 ADM2 圖資從頭重建（ADM2-First 單一來源管線）
+
+本專案已改為 **ADM2-First 單一來源架構**：只需一份原始 **ADM2** 檔案，透過 Git 內建的階層對照表 [`data/adm-hierarchy-map.json`](data/adm-hierarchy-map.json) 與 `mapshaper` 拓撲消界，依序生成 **`ADM2` → `ADM1` → `ADM0`**。好處是**三層邊界 100% 密合**，且修正上游 geoBoundaries CGAZ 中國／阿根廷／秘魯等國 ADM1 原始省界過於粗糙的問題。
+
+1. **下載原始 ADM2 圖資**：
+   - 前往 [geoBoundaries Global Composites (CGAZ) 下載頁](https://www.geoboundaries.org/downloadCGAZ.html)（來源：`wmgeolab/geoBoundaries`），下載 **ADM2 (GeoJSON)**：`geoBoundariesCGAZ_ADM2.geojson`（約 550 MB；**不需要**下載 ADM0 或 ADM1）。
+   - 將檔案放至：
+     ```text
+     data/geoBoundariesCGAZ_ADM2.geojson
+     ```
+2. **執行單一來源前處理管線**（約 20 秒）：
+   ```bash
+   npm run preprocess
+   ```
+   此指令會依序執行：
+   - 以 `mapshaper` 對 `geoBoundariesCGAZ_ADM2.geojson` 做一次全域拓撲對齊與簡化（`snap=0.001°`, `dp interval=0.004°`）。
+   - 依 `data/adm-hierarchy-map.json` 為每個 ADM2 標註所屬 `ADM1` / `ADM0`，並輸出 218 國的 `public/data/by-country/{CODE}/adm2.fgb`。
+   - 直接將簡化後的 ADM2 拓撲合併（`-dissolve`）產生邊界完全貼合的 `public/data/by-country/{CODE}/adm1.fgb`。
+   - 再將 ADM1 拓撲合併產生 `public/data/adm0.fgb` 與 `public/data/metadata.json`。
+3. **（若需更新 GitHub Pages 線上版圖資）重新打包 Release 壓縮包**：
+   ```bash
+   npm run package:data
+   ```
+   將生成的 `geo-data.tar.xz` 上傳至 GitHub Release `data-v1` 的 **Attach binaries** 區塊（GitHub Actions 每次推送 `main` 時會自動下載該檔並部署至 GitHub Pages）。
+
+---
+
 ## 🛠️ 開發、驗證與建置指令
 
 ### 啟動本機開發伺服器
@@ -212,13 +274,20 @@ npm run dev
 # TypeScript 靜態型別檢查
 npx tsc --noEmit
 
-# 驗證 ADM0/ADM1 標籤落點與短文卡片邏輯
+# 驗證 ADM0/ADM1 標籤落點、全部 35 套 CSV 格式、@goto 與 @legend 標頭
 npm run check:anchors
 ```
 
-### 原始地理圖資預處理 (產生 `public/data/*.fgb` 與 `metadata.json`)
+### 地理圖資取得與預處理
 ```bash
+# 方式 A：從 GitHub Release (data-v1) 下載預處理好的 FGB 圖資
+npm run download:data
+
+# 方式 B：從 data/geoBoundariesCGAZ_ADM2.geojson 重建全部 ADM2 -> ADM1 -> ADM0 圖資
 npm run preprocess
+
+# 打包 public/data/ 成 geo-data.tar.xz（供上傳 GitHub Release data-v1）
+npm run package:data
 ```
 
 ### 生產環境靜態匯出建置 (`out/`)

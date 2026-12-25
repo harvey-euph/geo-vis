@@ -3,10 +3,11 @@
 // @nameEn: Public Signage Phone Number Formats
 // @shortBadge: ☎️ 招牌電話格式
 // @defaultVisible: false
+// @legend: true
 // @color.default: #1e2430
-// @color.zero_trunk: #2d4a6e
-// @color.closed_plan: #32544a
-// @color.paren_zone: #6b4738
+// @color.zero_trunk: #2d4a6e | 0 開頭國內長途前綴 | 常見 0X / 0XX 開頭區碼或手機 07/09（歐、日、台、澳等）
+// @color.closed_plan: #32544a | 封閉式定長撥號 | 不加前綴 0，直接撥固定位數（西、葡、北歐、星、中美洲等）
+// @color.paren_zone: #6b4738 | 括號區碼格式 | 招牌常以 (XX) / (XXX) 括起區碼（北美、巴西、阿根廷等）
 Target,Color,Label
 *,default,
 // === Americas ===

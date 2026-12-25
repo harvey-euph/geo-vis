@@ -453,10 +453,10 @@ export const OptionsWindow: React.FC<OptionsWindowProps> = ({
                       key={id}
                       type="button"
                       onClick={() => {
-                        setSelectedLabelDatasetId?.(id);
+                        setSelectedLabelDatasetId?.(active ? "none" : id);
                         mapRef.current?.triggerRepaint();
                       }}
-                      title={`${ds.metadata.nameZh || id} (${ds.items.length} 筆)`}
+                      title={`${ds.metadata.nameZh || id} (${ds.items.length} 筆)${active ? "（再次點擊關閉）" : ""}`}
                       className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 transition cursor-pointer truncate ${
                         active
                           ? "bg-sky-600 text-white font-bold shadow-sm"

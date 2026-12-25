@@ -3,16 +3,17 @@
 // @nameEn: International Calling Codes (ITU-T)
 // @shortBadge: 📞 電話國碼
 // @defaultVisible: false
+// @legend: true
 // @color.default: #1e2430
-// @color.zone1: #2563eb
-// @color.zone2: #b45309
-// @color.zone3: #15803d
-// @color.zone4: #0f766e
-// @color.zone5: #be123c
-// @color.zone6: #6d28d9
-// @color.zone7: #4338ca
-// @color.zone8: #0369a1
-// @color.zone9: #a16207
+// @color.zone1: #2563eb | Zone 1 (+1) | 北美與加勒比 NANP 編號區（美、加及多數加勒比島國）
+// @color.zone2: #b45309 | Zone 2 (+2x / +2xx) | 非洲全境＋格陵蘭 (+299)
+// @color.zone3: #15803d | Zone 3 (+3x / +3xx) | 歐洲（西歐、南歐、東歐與巴爾幹）
+// @color.zone4: #0f766e | Zone 4 (+4x / +4xx) | 歐洲（英、德、瑞、奧、北歐、波蘭、捷斯、羅馬尼亞）
+// @color.zone5: #be123c | Zone 5 (+5x / +5xx) | 墨西哥、中南美洲與福克蘭群島 (+500)
+// @color.zone6: #6d28d9 | Zone 6 (+6x / +6xx) | 東南亞、大洋洲與南極 (+672)
+// @color.zone7: #4338ca | Zone 7 (+7) | 俄羅斯與哈薩克共用
+// @color.zone8: #0369a1 | Zone 8 (+8x / +8xx) | 東亞與中南半島（台 +886、日 +81、韓 +82、中 +86、越 +84）
+// @color.zone9: #a16207 | Zone 9 (+9x / +9xx) | 西亞、中亞、高加索與南亞（土 +90、印 +91、伊 +98）
 Target,Color,Label
 *,default,
 USA,zone1,+1

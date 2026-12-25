@@ -210,8 +210,8 @@ export function getParentAdm1Id(
 
 export function buildDrilldownFeaturesForCountry(
   hierarchy: CountrySubdivisionHierarchy,
-  expandedAdm1Map: Map<string, "clicked" | "hovered">,
-  defaultRole: "clicked" | "hovered",
+  expandedAdm1Map: Map<string, "base" | "clicked" | "hovered">,
+  defaultRole: "base" | "clicked" | "hovered",
   scope: "local" | "wide" = "local"
 ): AdminFeature[] {
   const result: AdminFeature[] = [];

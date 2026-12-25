@@ -340,8 +340,7 @@ export function buildInteractiveFeatureCollection(
 
     const labelFillColor =
       (regionFillColors &&
-        (regionFillColors.get(shapeID) ||
-          (shapeType === "ADM0" ? regionFillColors.get(shapeGroup) : undefined))) ||
+        (regionFillColors.get(shapeID) || regionFillColors.get(shapeGroup))) ||
       "";
 
     if (!group) {

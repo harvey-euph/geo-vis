@@ -32,6 +32,9 @@
     { "file": "tld.csv" },
     { "file": "calling-codes.csv" },
     { "file": "script-special-letters.csv" },
-    { "file": "stop-sign-text.csv" }
+    { "file": "stop-sign-text.csv" },
+    { "file": "us-front-license-plate.csv" },
+    { "file": "flora-landscapes.csv" },
+    { "file": "capitals.csv" }
   ]
 }

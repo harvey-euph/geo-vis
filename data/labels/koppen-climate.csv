@@ -2,156 +2,157 @@
 // @nameZh: 柯本氣候分類
 // @nameEn: Köppen–Geiger Climate
 // @shortBadge: 🌡️ 氣候分類
+// @legend: true
 // @color.default: #7a6855
-// @color.af: #1d56c4
-// @color.am: #2b7de9
-// @color.aw: #59a5e8
-// @color.bwh: #d9483b
-// @color.bwk: #e28b7c
-// @color.bsh: #e08a34
-// @color.bsk: #d9b56a
-// @color.csa: #d4cb46
-// @color.cfa: #6ec95b
-// @color.cfb: #3ca358
-// @color.cwa: #8cd478
-// @color.cwb: #55ad7a
-// @color.dfa: #2dc4c9
-// @color.dfb: #3ba3b8
-// @color.dfc: #236e7a
-// @color.dwa: #7270c7
-// @color.dwb: #5a58ab
-// @color.et: #8b95a5
-// @color.ef: #c7d2e0
+// @color.af: #1d56c4 | Af 熱帶雨林氣候 | 全年高溫多雨無乾季
+// @color.am: #2b7de9 | Am 熱帶季風氣候 | 全年高溫、具明顯雨季與短暫乾季
+// @color.aw: #59a5e8 | Aw 熱帶莽原氣候 | 夏雨冬乾，熱帶稀樹草原帶
+// @color.bwh: #d9483b | BWh 熱帶沙漠氣候 | 極度乾旱炎熱（撒哈拉、阿拉伯、澳內陸）
+// @color.bwk: #e28b7c | BWk 溫帶沙漠氣候 | 乾旱且冬季寒冷（中亞、新疆、巴塔哥尼亞）
+// @color.bsh: #e08a34 | BSh 熱帶半乾旱草原 | 炎熱少雨（薩赫勒、美墨邊界、印度西北）
+// @color.bsk: #d9b56a | BSk 溫帶半乾旱草原 | 冬季寒冷少雨（大平原、哈薩克、蒙古）
+// @color.csa: #d4cb46 | Csa/Csb 地中海氣候 | 夏乾熱、冬溫潤多雨（南歐、加州、智利中、西開普）
+// @color.cfa: #6ec95b | Cfa 副熱帶濕潤氣候 | 夏熱冬溫、全年有雨（台灣、江南、美東南、日本）
+// @color.cfb: #3ca358 | Cfb 溫帶海洋氣候 | 冬暖夏涼、全年濕潤（西歐、紐西蘭、澳東南）
+// @color.cwa: #8cd478 | Cwa 副熱帶季風(冬乾) | 夏熱多雨、冬溫乾燥（華南內陸、恆河平原）
+// @color.cwb: #55ad7a | Cwb 副熱帶高原氣候 | 涼爽高原、夏雨冬乾（墨西哥城、昆明、衣索比亞）
+// @color.dfa: #2dc4c9 | Dfa 溫帶大陸(炎夏) | 四季分明、夏熱冬寒（美中西部、烏克蘭、羅馬尼亞）
+// @color.dfb: #3ba3b8 | Dfb 溫帶大陸(暖夏) | 夏暖冬冷長（東歐、俄歐、加南、北海道）
+// @color.dfc: #236e7a | Dfc 副極地針葉林氣候 | 夏短涼、冬漫長嚴寒（加拿大、北歐、西伯利亞）
+// @color.dwa: #7270c7 | Dwa 溫帶季風(炎夏冬乾) | 夏雨集中、冬乾冷（華北、南韓）
+// @color.dwb: #5a58ab | Dwb 溫帶季風(暖夏冬乾) | 夏涼多雨、冬嚴寒乾燥（東北、遠東）
+// @color.et: #8b95a5 | ET 極地苔原／高山寒漠 | 最暖月低於 10°C（北極圈、青藏高原、冰島）
+// @color.ef: #c7d2e0 | EF 冰原氣候 | 終年零下、常年冰雪（格陵蘭內陸、南極）
 
 Target,Color,Label
 USA::Mississippi,cfa,Cfa
-USA::North Carolina,cfa,Cfa
-USA::Oklahoma,cfa,Cfa
-USA::Virginia,cfa,Cfa
-USA::West Virginia,dfa,Dfa
-USA::Louisiana,cfa,Cfa
-USA::Michigan,dfb,Dfb
+USA::North Carolina,cfa,
+USA::Oklahoma,cfa,
+USA::Virginia,cfa,
+USA::West Virginia,dfa,
+USA::Louisiana,cfa,
+USA::Michigan,dfb,
 USA::Massachusetts,dfa,Dfa
-USA::Idaho,bsk,BSk
-USA::Florida,cfa,Cfa
-USA::Nebraska,dfa,Dfa
-USA::Washington,cfb,Cfb
-USA::New Mexico,bsk,BSk
+USA::Idaho,bsk,
+USA::Florida,cfa,
+USA::Nebraska,dfa,
+USA::Washington,cfb,
+USA::New Mexico,bsk,
 USA::Puerto Rico,am,Am
-USA::South Dakota,dfb,Dfb
-USA::Texas,cfa,Cfa
+USA::South Dakota,dfb,
+USA::Texas,cfa,
 USA::California,csa,Csa
-USA::Alabama,cfa,Cfa
-USA::Georgia,cfa,Cfa
-USA::Pennsylvania,dfa,Dfa
-USA::Missouri,dfa,Dfa
+USA::Alabama,cfa,
+USA::Georgia,cfa,
+USA::Pennsylvania,dfa,
+USA::Missouri,dfa,
 USA::Colorado,bsk,BSk
-USA::Utah,bsk,BSk
-USA::Tennessee,cfa,Cfa
-USA::Wyoming,bsk,BSk
-USA::New York,dfb,Dfb
-USA::Kansas,dfa,Dfa
-USA::Alaska,dfc,Dfc
+USA::Utah,bsk,
+USA::Tennessee,cfa,
+USA::Wyoming,bsk,
+USA::New York,dfb,
+USA::Kansas,dfa,
+USA::Alaska,dfc,
 USA::Nevada,bwk,BWk
 USA::Illinois,dfa,Dfa
-USA::Vermont,dfb,Dfb
-USA::Montana,bsk,BSk
-USA::Iowa,dfa,Dfa
-USA::South Carolina,cfa,Cfa
-USA::New Hampshire,dfb,Dfb
+USA::Vermont,dfb,
+USA::Montana,bsk,
+USA::Iowa,dfa,
+USA::South Carolina,cfa,
+USA::New Hampshire,dfb,
 USA::Arizona,bwh,BWh
-USA::District of Columbia,cfa,Cfa
+USA::District of Columbia,cfa,
 USA::American Samoa,af,Af
 USA::United States Virgin Islands,aw,Aw
-USA::New Jersey,dfa,Dfa
-USA::Maryland,cfa,Cfa
-USA::Maine,dfb,Dfb
+USA::New Jersey,dfa,
+USA::Maryland,cfa,
+USA::Maine,dfb,
 USA::Hawaii,af,Af
-USA::Delaware,cfa,Cfa
+USA::Delaware,cfa,
 USA::Guam,af,Af
 USA::Commonwealth of the Northern Mariana Islands,af,Af
-USA::Rhode Island,dfa,Dfa
-USA::Kentucky,cfa,Cfa
-USA::Ohio,dfa,Dfa
-USA::Wisconsin,dfb,Dfb
+USA::Rhode Island,dfa,
+USA::Kentucky,cfa,
+USA::Ohio,dfa,
+USA::Wisconsin,dfb,
 USA::Oregon,cfb,Cfb
-USA::North Dakota,dfb,Dfb
-USA::Arkansas,cfa,Cfa
-USA::Indiana,dfa,Dfa
-USA::Minnesota,dfb,Dfb
-USA::Connecticut,dfa,Dfa
+USA::North Dakota,dfb,
+USA::Arkansas,cfa,
+USA::Indiana,dfa,
+USA::Minnesota,dfb,
+USA::Connecticut,dfa,
 CAN::Newfoundland and Labrador,dfc,Dfc
 CAN::Prince Edward Island,dfb,Dfb
-CAN::Nova Scotia,dfb,Dfb
-CAN::New Brunswick,dfb,Dfb
-CAN::Quebec,dfb,Dfb
+CAN::Nova Scotia,dfb,
+CAN::New Brunswick,dfb,
+CAN::Quebec,dfb,
 CAN::Ontario,dfb,Dfb
-CAN::Manitoba,dfb,Dfb
-CAN::Saskatchewan,dfb,Dfb
-CAN::Alberta,dfb,Dfb
+CAN::Manitoba,dfb,
+CAN::Saskatchewan,dfb,
+CAN::Alberta,dfb,
 CAN::British Columbia,cfb,Cfb
 CAN::Yukon,dfc,Dfc
-CAN::Northwest Territories,dfc,Dfc
+CAN::Northwest Territories,dfc,
 CAN::Nunavut,et,ET
 CHN::Hainan Province,am,Am
-CHN::Guangxi Zhuang Autonomous Region,cfa,Cfa
-CHN::Fujian Province,cfa,Cfa
+CHN::Guangxi Zhuang Autonomous Region,cfa,
+CHN::Fujian Province,cfa,
 CHN::Yunnan Province,cwb,Cwb
-CHN::Guizhou Province,cfa,Cfa
-CHN::Jiangxi Province,cfa,Cfa
+CHN::Guizhou Province,cfa,
+CHN::Jiangxi Province,cfa,
 CHN::Hunan Province,cfa,Cfa
-CHN::Zhejiang Province,cfa,Cfa
-CHN::Shanghai Municipality,cfa,Cfa
-CHN::Chongqing Municipality,cfa,Cfa
-CHN::Hubei Province,cfa,Cfa
+CHN::Zhejiang Province,cfa,
+CHN::Shanghai Municipality,cfa,
+CHN::Chongqing Municipality,cfa,
+CHN::Hubei Province,cfa,
 CHN::Sichuan Province,cwa,Cwa
-CHN::Anhui Province,cfa,Cfa
-CHN::Jiangsu Province,cfa,Cfa
+CHN::Anhui Province,cfa,
+CHN::Jiangsu Province,cfa,
 CHN::Henan Province,cwa,Cwa
 CHN::Tibet Autonomous Region,et,ET
-CHN::Shandong Province,dwa,Dwa
-CHN::Qinghai Province,et,ET
-CHN::Ningxia Ningxia Hui Autonomous Region,bsk,BSk
-CHN::Shaanxi Province,dwa,Dwa
-CHN::Tianjin Municipality,dwa,Dwa
-CHN::Shanxi Province,dwa,Dwa
-CHN::Beijing Municipality,dwa,Dwa
-CHN::Gansu Province,bsk,BSk
+CHN::Shandong Province,dwa,
+CHN::Qinghai Province,et,
+CHN::Ningxia Hui Autonomous Region,bsk,
+CHN::Shaanxi Province,dwa,
+CHN::Tianjin Municipality,dwa,
+CHN::Shanxi Province,dwa,
+CHN::Beijing Municipality,dwa,
+CHN::Gansu Province,bsk,
 CHN::Hebei Province,dwa,Dwa
-CHN::Liaoning Province,dwa,Dwa
-CHN::Jilin Province,dwb,Dwb
+CHN::Liaoning Province,dwa,
+CHN::Jilin Province,dwb,
 CHN::Xinjiang Uyghur Autonomous Region,bwk,BWk
-CHN::Inner Mongolia Autonomous Region,bsk,BSk
+CHN::Inner Mongolia Autonomous Region,bsk,
 CHN::Heilongjiang Province,dwb,Dwb
 CHN::Macau Special Administrative Region,cwa,Cwa
 CHN::Hong Kong Special Administrative Region,cwa,Cwa
-CHN::Guangzhou Province,cfa,Cfa
-BRA::Roraima,af,Af
-BRA::Amapa,am,Am
+CHN::Guangdong Province,cfa,
+BRA::Roraima,af,
+BRA::Amapa,am,
 BRA::Amazonas,af,Af
 BRA::Para,am,Am
-BRA::Maranhao,aw,Aw
-BRA::Ceara,bsh,BSh
-BRA::Rio Granda do Norte,bsh,BSh
-BRA::Paraiba,bsh,BSh
-BRA::Piaui,aw,Aw
-BRA::Pernambuco,bsh,BSh
+BRA::Maranhao,aw,
+BRA::Ceara,bsh,
+BRA::Rio Grande do Norte,bsh,
+BRA::Paraiba,bsh,
+BRA::Piaui,aw,
+BRA::Pernambuco,bsh,
 BRA::Alagoas,aw,Aw
-BRA::Acre,af,Af
+BRA::Acre,af,
 BRA::Rondonia,am,Am
-BRA::Sergipe,aw,Aw
-BRA::Tocantins,aw,Aw
+BRA::Sergipe,aw,
+BRA::Tocantins,aw,
 BRA::Bahia,bsh,BSh
 BRA::Mato Grosso,aw,Aw
-BRA::Goias,aw,Aw
+BRA::Goias,aw,
 BRA::Distrito Federal,aw,Aw
-BRA::Minas Gerais,aw,Aw
-BRA::Espirito Santo,aw,Aw
-BRA::Mato Grosso do Sul,aw,Aw
-BRA::Rio de Jeneiro,aw,Aw
-BRA::Sao Paulo,cfa,Cfa
-BRA::Parana,cfa,Cfa
-BRA::Santa Catarina,cfa,Cfa
+BRA::Minas Gerais,aw,
+BRA::Espirito Santo,aw,
+BRA::Mato Grosso do Sul,aw,
+BRA::Rio de Janeiro,aw,
+BRA::Sao Paulo,cfa,
+BRA::Parana,cfa,
+BRA::Santa Catarina,cfa,
 BRA::Rio Grande do Sul,cfa,Cfa
 AUS::New South Wales,cfa,Cfa
 AUS::Victoria,cfb,Cfb
@@ -162,387 +163,387 @@ AUS::Tasmania,cfb,Cfb
 AUS::Northern Territory,bsh,BSh
 AUS::Australian Capital Territory,cfb,Cfb
 AUS::Other Territories,am,Am
-IND::Puducherry,aw,Aw
+IND::Puducherry,aw,
 IND::Mahārāshtra,aw,Aw
-IND::Nāgāland,cwa,Cwa
+IND::Nāgāland,cwa,
 IND::Lakshadweep,am,Am
 IND::Uttar Pradesh,cwa,Cwa
-IND::Tamil Nādu,aw,Aw
-IND::Chhattīsgarh,aw,Aw
+IND::Tamil Nādu,aw,
+IND::Chhattīsgarh,aw,
 IND::Gujarāt,bsh,BSh
-IND::Delhi,bsh,BSh
-IND::Sikkim,cwb,Cwb
-IND::Tripura,aw,Aw
-IND::West Bengal,aw,Aw
-IND::Odisha,aw,Aw
-IND::Bihār,cwa,Cwa
-IND::Ladākh,bwk,BWk
-IND::Rājasthān,bwh,BWh
-IND::Telangāna,aw,Aw
-IND::Andhra Pradesh,aw,Aw
+IND::Delhi,bsh,
+IND::Sikkim,cwb,
+IND::Tripura,aw,
+IND::West Bengal,aw,
+IND::Odisha,aw,
+IND::Bihār,cwa,
+IND::Ladākh,bwk,
+IND::Rājasthān,bwh,
+IND::Telangāna,aw,
+IND::Andhra Pradesh,aw,
 IND::Mizoram,aw,Aw
-IND::Arunāchal Pradesh,cwa,Cwa
-IND::Meghālaya,cwa,Cwa
-IND::Jhārkhand,aw,Aw
+IND::Arunāchal Pradesh,cwa,
+IND::Meghālaya,cwa,
+IND::Jhārkhand,aw,
 IND::Assam,cwa,Cwa
-IND::Manipur,cwa,Cwa
-IND::Karnātaka,aw,Aw
-IND::Uttarākhand,cwb,Cwb
-IND::Dādra and Nagar Haveli and Damān and Diu,aw,Aw
-IND::Madhya Pradesh,cwa,Cwa
+IND::Manipur,cwa,
+IND::Karnātaka,aw,
+IND::Uttarākhand,cwb,
+IND::Dādra and Nagar Haveli and Damān and Diu,aw,
+IND::Madhya Pradesh,cwa,
 IND::Goa,am,Am
 IND::Kerala,am,Am
-IND::Chandīgarh,cwa,Cwa
+IND::Chandīgarh,cwa,
 IND::Andaman and Nicobar Islands,am,Am
 IND::Himāchal Pradesh,cwb,Cwb
 IND::Jammu and Kashmīr,dfb,Dfb
 IND::Punjab,cwa,Cwa
 IND::Haryāna,bsh,BSh
-ARG::Buenos Aires,cfa,Cfa
+ARG::Buenos Aires,cfa,
 ARG::Catamarca,bwh,BWh
-ARG::Chaco,cfa,Cfa
-ARG::Chubut,bwk,BWk
-ARG::Ciudad Autónoma de Buenos Aires,cfa,Cfa
-ARG::Córdoba,cfa,Cfa
-ARG::Corrientes,cfa,Cfa
-ARG::Formosa,cfa,Cfa
+ARG::Chaco,cfa,
+ARG::Chubut,bwk,
+ARG::Ciudad Autónoma de Buenos Aires,cfa,
+ARG::Córdoba,cfa,
+ARG::Corrientes,cfa,
+ARG::Formosa,cfa,
 ARG::Jujuy,bsk,BSk
 ARG::La Pampa,bsk,BSk
-ARG::La Roja,bsh,BSh
+ARG::La Rioja,bsh,BSh
 ARG::Mendoza,bwk,BWk
-ARG::Misiones,cfa,Cfa
-ARG::Neuquén,bwk,BWk
-ARG::Río Negro,bwk,BWk
+ARG::Misiones,cfa,
+ARG::Neuquén,bwk,
+ARG::Río Negro,bwk,
 ARG::Salta,cwa,Cwa
-ARG::San Juan,bwk,BWk
-ARG::San Luis,bsk,BSk
+ARG::San Juan,bwk,
+ARG::San Luis,bsk,
 ARG::Santa Cruz,bsk,BSk
-ARG::Santa Fe,cfa,Cfa
+ARG::Santa Fe,cfa,
 ARG::Santiago del Estero,bsh,BSh
 ARG::Tierra del Fuego,et,ET
-ARG::Tucumán,cwa,Cwa
-MEX::Aguascalientes,bsk,BSk
-MEX::Baja California,bwh,BWh
-MEX::Baja California Sur,bwh,BWh
-MEX::Campeche,aw,Aw
+ARG::Tucumán,cwa,
+MEX::Aguascalientes,bsk,
+MEX::Baja California,bwh,
+MEX::Baja California Sur,bwh,
+MEX::Campeche,aw,
 MEX::Chiapas,am,Am
-MEX::Chihuahua,bsk,BSk
+MEX::Chihuahua,bsk,
 MEX::Coahuila de Zaragoza,bwh,BWh
 MEX::Colima,aw,Aw
-MEX::Distrito Federal,cwb,Cwb
-MEX::Durango,bsk,BSk
-MEX::Guanajuato,cwa,Cwa
-MEX::Guerrero,aw,Aw
-MEX::Hidalgo,cwb,Cwb
+MEX::Distrito Federal,cwb,
+MEX::Durango,bsk,
+MEX::Guanajuato,cwa,
+MEX::Guerrero,aw,
+MEX::Hidalgo,cwb,
 MEX::Jalisco,cwa,Cwa
-MEX::Mexico,cwb,Cwb
+MEX::Mexico,cwb,
 MEX::Michoacan de Ocampo,cwb,Cwb
-MEX::Morelos,aw,Aw
+MEX::Morelos,aw,
 MEX::Nayarit,aw,Aw
-MEX::Nuevo Leon,bsh,BSh
+MEX::Nuevo Leon,bsh,
 MEX::Oaxaca,aw,Aw
-MEX::Puebla,cwb,Cwb
+MEX::Puebla,cwb,
 MEX::Queretaro de Arteaga,bsk,BSk
-MEX::Quintana Roo,aw,Aw
-MEX::San Luis Potosi,bsh,BSh
+MEX::Quintana Roo,aw,
+MEX::San Luis Potosi,bsh,
 MEX::Sinaloa,bsh,BSh
-MEX::Sonora,bwh,BWh
-MEX::Tabasco,am,Am
+MEX::Sonora,bwh,
+MEX::Tabasco,am,
 MEX::Tamaulipas,bsh,BSh
-MEX::Tlaxcala,cwb,Cwb
-MEX::Veracruz de Ignacio de la Llave,am,Am
-MEX::Yucatan,aw,Aw
-MEX::Zacatecas,bsk,BSk
+MEX::Tlaxcala,cwb,
+MEX::Veracruz de Ignacio de la Llave,am,
+MEX::Yucatan,aw,
+MEX::Zacatecas,bsk,
 ZAF::Eastern Cape,cfb,Cfb
 ZAF::Free State,bsk,BSk
-ZAF::Gauteng,cwb,Cwb
+ZAF::Gauteng,cwb,
 ZAF::KwaZulu-Natal,cfa,Cfa
-ZAF::Limpopo,bsh,BSh
+ZAF::Limpopo,bsh,
 ZAF::Mpumalanga,cwb,Cwb
-ZAF::North West,bsh,BSh
-ZAF::Nothern Cape,bwh,BWh
+ZAF::North West,bsh,
+ZAF::Northern Cape,bwh,
 ZAF::Western Cape,csa,Csa
-KAZ::Pavlodar Region,dfb,Dfb
-KAZ::Jambyl Region,bsk,BSk
-KAZ::Kostanay Region,dfb,Dfb
-KAZ::Mangystau Region,bwk,BWk
-KAZ::Karaganda Region,bsk,BSk
-KAZ::Kyzylorda Region,bwk,BWk
-KAZ::East Kazakhstan Region,dfb,Dfb
-KAZ::Aktobe Region,bsk,BSk
-KAZ::Atyrau Region,bwk,BWk
-KAZ::South Kazakhstan Region,bsk,BSk
-KAZ::Akmola Region,dfb,Dfb
-KAZ::Almaty Region,bsk,BSk
-KAZ::North Kazakhstan Region,dfb,Dfb
+KAZ::Pavlodar Region,dfb,
+KAZ::Jambyl Region,bsk,
+KAZ::Kostanay Region,dfb,
+KAZ::Mangystau Region,bwk,
+KAZ::Karaganda Region,bsk,
+KAZ::Kyzylorda Region,bwk,
+KAZ::East Kazakhstan Region,dfb,
+KAZ::Aktobe Region,bsk,
+KAZ::Atyrau Region,bwk,
+KAZ::South Kazakhstan Region,bsk,
+KAZ::Akmola Region,dfb,
+KAZ::Almaty Region,bsk,
+KAZ::North Kazakhstan Region,dfb,
 KAZ::Almaty,dfa,Dfa
-KAZ::West Kazakhstan Region,bsk,BSk
+KAZ::West Kazakhstan Region,bsk,
 KAZ::Astana,dfb,Dfb
-RUS::Altai Krai,dfb,Dfb
-RUS::Republic of Mordovia,dfb,Dfb
-RUS::Tula Oblast,dfb,Dfb
-RUS::Kurgan Oblast,dfb,Dfb
-RUS::Ingushetia,dfa,Dfa
-RUS::Khanty-Mansiysk Autonomous Okrug – Ugra,dfc,Dfc
-RUS::Kirov Oblast,dfb,Dfb
-RUS::Komi Republic,dfc,Dfc
-RUS::Kostroma Oblast,dfb,Dfb
+RUS::Altai Krai,dfb,
+RUS::Republic of Mordovia,dfb,
+RUS::Tula Oblast,dfb,
+RUS::Kurgan Oblast,dfb,
+RUS::Ingushetia,dfa,
+RUS::Khanty-Mansiysk Autonomous Okrug – Ugra,dfc,
+RUS::Kirov Oblast,dfb,
+RUS::Komi Republic,dfc,
+RUS::Kostroma Oblast,dfb,
 RUS::Krasnoyarsk Krai,dfc,Dfc
-RUS::Zabaykalsky Krai,dfc,Dfc
-RUS::Sverdlovsk Oblast,dfb,Dfb
-RUS::Volgograd Oblast,dfa,Dfa
-RUS::Irkutsk Oblast,dfc,Dfc
-RUS::Perm Krai,dfb,Dfb
-RUS::Pskov Oblast,dfb,Dfb
+RUS::Zabaykalsky Krai,dfc,
+RUS::Sverdlovsk Oblast,dfb,
+RUS::Volgograd Oblast,dfa,
+RUS::Irkutsk Oblast,dfc,
+RUS::Perm Krai,dfb,
+RUS::Pskov Oblast,dfb,
 RUS::Rostov Oblast,dfa,Dfa
-RUS::Ryazan Oblast,dfb,Dfb
+RUS::Ryazan Oblast,dfb,
 RUS::Adygea,cfa,Cfa
-RUS::Samara Oblast,dfb,Dfb
-RUS::Khakassia,dfb,Dfb
-RUS::Tambov Oblast,dfb,Dfb
-RUS::Tatarstan,dfb,Dfb
-RUS::Tomsk Oblast,dfc,Dfc
-RUS::Nizhny Novgorod Oblast,dfb,Dfb
-RUS::Republic of Karelia,dfc,Dfc
-RUS::Arkhangelsk Oblast,dfc,Dfc
-RUS::Astrakhan Oblast,bsk,BSk
-RUS::Belgorod Oblast,dfb,Dfb
-RUS::Bryansk Oblast,dfb,Dfb
-RUS::Buryatia,dfc,Dfc
-RUS::Chechnya,dfa,Dfa
-RUS::Chelyabinsk Oblast,dfb,Dfb
-RUS::Chuvashia,dfb,Dfb
-RUS::Tyumen Oblast,dfb,Dfb
-RUS::North Ossetia–Alania,dfb,Dfb
-RUS::Penza Oblast,dfb,Dfb
-RUS::Amur Oblast,dwb,Dwb
+RUS::Samara Oblast,dfb,
+RUS::Khakassia,dfb,
+RUS::Tambov Oblast,dfb,
+RUS::Tatarstan,dfb,
+RUS::Tomsk Oblast,dfc,
+RUS::Nizhny Novgorod Oblast,dfb,
+RUS::Republic of Karelia,dfc,
+RUS::Arkhangelsk Oblast,dfc,
+RUS::Astrakhan Oblast,bsk,
+RUS::Belgorod Oblast,dfb,
+RUS::Bryansk Oblast,dfb,
+RUS::Buryatia,dfc,
+RUS::Chechnya,dfa,
+RUS::Chelyabinsk Oblast,dfb,
+RUS::Chuvashia,dfb,
+RUS::Tyumen Oblast,dfb,
+RUS::North Ossetia–Alania,dfb,
+RUS::Penza Oblast,dfb,
+RUS::Amur Oblast,dwb,
 RUS::Kabardino-Balkaria,dfb,Dfb
 RUS::Krasnodar Krai,cfa,Cfa
-RUS::Kursk Oblast,dfb,Dfb
-RUS::Leningrad oblast,dfb,Dfb
-RUS::Mari El,dfb,Dfb
-RUS::Moscow,dfb,Dfb
-RUS::Moscow Oblast,dfb,Dfb
-RUS::Murmansk Oblast,dfc,Dfc
-RUS::Nenets Autonomous Okrug,et,ET
-RUS::Novgorod Oblast,dfb,Dfb
-RUS::Novosibirsk Oblast,dfb,Dfb
-RUS::Omsk Oblast,dfb,Dfb
-RUS::Oryol Oblast,dfb,Dfb
-RUS::Saint Petersburg,dfb,Dfb
+RUS::Kursk Oblast,dfb,
+RUS::Leningrad oblast,dfb,
+RUS::Mari El,dfb,
+RUS::Moscow,dfb,
+RUS::Moscow Oblast,dfb,
+RUS::Murmansk Oblast,dfc,
+RUS::Nenets Autonomous Okrug,et,
+RUS::Novgorod Oblast,dfb,
+RUS::Novosibirsk Oblast,dfb,
+RUS::Omsk Oblast,dfb,
+RUS::Oryol Oblast,dfb,
+RUS::Saint Petersburg,dfb,
 RUS::Sakhalin Oblast,dfc,Dfc
-RUS::Sakha Republic,dfc,Dfc
+RUS::Sakha Republic,dfc,
 RUS::Saratov Oblast,dfb,Dfb
-RUS::Smolensk Oblast,dfb,Dfb
-RUS::Stavropol Krai,dfa,Dfa
-RUS::Tuva,bsk,BSk
-RUS::Tver Oblast,dfb,Dfb
-RUS::Udmurtia,dfb,Dfb
-RUS::Kaluga Oblast,dfb,Dfb
-RUS::Lipetsk Oblast,dfb,Dfb
-RUS::Magadan Oblast,dfc,Dfc
-RUS::Ulyanovsk Oblast,dfb,Dfb
-RUS::Vladimir Oblast,dfb,Dfb
-RUS::Vologda Oblast,dfb,Dfb
-RUS::Yaroslavl Oblast,dfb,Dfb
-RUS::Voronezh Oblast,dfb,Dfb
+RUS::Smolensk Oblast,dfb,
+RUS::Stavropol Krai,dfa,
+RUS::Tuva,bsk,
+RUS::Tver Oblast,dfb,
+RUS::Udmurtia,dfb,
+RUS::Kaluga Oblast,dfb,
+RUS::Lipetsk Oblast,dfb,
+RUS::Magadan Oblast,dfc,
+RUS::Ulyanovsk Oblast,dfb,
+RUS::Vladimir Oblast,dfb,
+RUS::Vologda Oblast,dfb,
+RUS::Yaroslavl Oblast,dfb,
+RUS::Voronezh Oblast,dfb,
 RUS::Yamalo-Nenets Autonomous Okrug,et,ET
-RUS::Altai Republic,dfb,Dfb
-RUS::Ivanovo Oblast,dfb,Dfb
-RUS::Jewish Autonomous Oblast,dwb,Dwb
-RUS::Kalmykia,bsk,BSk
-RUS::Kamchatka Krai,dfc,Dfc
-RUS::Karachay-Cherkessia,dfb,Dfb
-RUS::Kemerovo Oblast,dfb,Dfb
-RUS::Khabarovsk Krai,dfc,Dfc
+RUS::Altai Republic,dfb,
+RUS::Ivanovo Oblast,dfb,
+RUS::Jewish Autonomous Oblast,dwb,
+RUS::Kalmykia,bsk,
+RUS::Kamchatka Krai,dfc,
+RUS::Karachay-Cherkessia,dfb,
+RUS::Kemerovo Oblast,dfb,
+RUS::Khabarovsk Krai,dfc,
 RUS::Chukotka Autonomous Okrug,et,ET
-RUS::Dagestan,bsk,BSk
-RUS::Kaliningrad,dfb,Dfb
-RUS::Orenburg Oblast,dfb,Dfb
-RUS::Primorsky Krai,dwb,Dwb
-RUS::Bashkortostan,dfb,Dfb
-AFG,bsk,BSk
-ALB,csa,Csa
-DZA,bwh,BWh
-AND,cfb,Cfb
+RUS::Dagestan,bsk,
+RUS::Kaliningrad,dfb,
+RUS::Orenburg Oblast,dfb,
+RUS::Primorsky Krai,dwb,
+RUS::Bashkortostan,dfb,
+AFG,bsk,
+ALB,csa,
+DZA,bwh,
+AND,cfb,
 AGO,cwa,Cwa
 ATA,ef,EF
 ATG,aw,Aw
 ARM,dfb,Dfb
-AUT,dfb,Dfb
-AZE,bsk,BSk
+AUT,dfb,
+AZE,bsk,
 BHS,aw,Aw
-BHR,bwh,BWh
-BGD,am,Am
+BHR,bwh,
+BGD,am,
 BRB,am,Am
-BLR,dfb,Dfb
-BEL,cfb,Cfb
+BLR,dfb,
+BEL,cfb,
 BLZ,am,Am
-BEN,aw,Aw
+BEN,aw,
 BTN,cwb,Cwb
-BOL,aw,Aw
+BOL,aw,
 BIH,cfb,Cfb
 BWA,bsh,BSh
-BRN,af,Af
-BGR,cfa,Cfa
+BRN,af,
+BGR,cfa,
 BFA,bsh,BSh
 MMR,am,Am
-BDI,aw,Aw
+BDI,aw,
 CPV,bwh,BWh
-KHM,aw,Aw
+KHM,aw,
 CMR,am,Am
-CAF,aw,Aw
-TCD,bwh,BWh
-CHL::*,csa,Csa
-CHL::RegiÃ³n de Arica y Parinacota,bwk,BWk
-CHL::RegiÃ³n de TarapacÃ¡,bwk,BWk
-CHL::RegiÃ³n de Antofagasta,bwk,BWk
-CHL::RegiÃ³n de Atacama,bwk,BWk
-CHL::RegiÃ³n de Coquimbo,bsk,BSk
-CHL::RegiÃ³n de La AraucanÃ­a,cfb,Cfb
-CHL::RegiÃ³n de Los RÃ­os,cfb,Cfb
-CHL::RegiÃ³n de Los Lagos,cfb,Cfb
-CHL::RegiÃ³n de AysÃ©n del Gral.IbaÃ±ez del Campo,cfb,Cfb
-CHL::RegiÃ³n de Magallanes y AntÃ¡rtica Chilena,et,ET
-COL,af,Af
+CAF,aw,
+TCD,bwh,
+CHL::*,csa,
+CHL::Región de Arica y Parinacota,bwk,
+CHL::Región de Tarapacá,bwk,
+CHL::Región de Antofagasta,bwk,
+CHL::Región de Atacama,bwk,
+CHL::Región de Coquimbo,bsk,BSk
+CHL::Región de La Araucanía,cfb,
+CHL::Región de Los Ríos,cfb,
+CHL::Región de Los Lagos,cfb,
+CHL::Región de Aysén del Gral. Ibáñez del Campo,cfb,Cfb
+CHL::Región de Magallanes y Antártica Chilena,et,ET
+COL,af,
 COM,af,Af
 COD,af,Af
-COG,af,Af
-CRI,am,Am
-CIV,aw,Aw
-HRV,cfa,Cfa
+COG,af,
+CRI,am,
+CIV,aw,
+HRV,cfa,
 CUB,aw,Aw
 CYP,csa,Csa
-CZE,dfb,Dfb
-DNK,cfb,Cfb
-DJI,bwh,BWh
+CZE,dfb,
+DNK,cfb,
+DJI,bwh,
 DMA,af,Af
 DOM,aw,Aw
-ECU,af,Af
-EGY,bwh,BWh
-SLV,aw,Aw
-GNQ,af,Af
-ERI,bwh,BWh
-EST,dfb,Dfb
+ECU,af,
+EGY,bwh,
+SLV,aw,
+GNQ,af,
+ERI,bwh,
+EST,dfb,
 ETH,cwb,Cwb
 FJI,af,Af
-FIN,dfc,Dfc
+FIN,dfc,
 FRA,cfb,Cfb
-GAB,af,Af
+GAB,af,
 GMB,aw,Aw
-GEO,cfa,Cfa
-DEU,cfb,Cfb
-GHA,aw,Aw
-GRC,csa,Csa
+GEO,cfa,
+DEU,cfb,
+GHA,aw,
+GRC,csa,
 GRL,ef,EF
 GRD,am,Am
-GTM,aw,Aw
-GIN,aw,Aw
-GNB,aw,Aw
-GUY,af,Af
-HTI,aw,Aw
+GTM,aw,
+GIN,aw,
+GNB,aw,
+GUY,af,
+HTI,aw,
 HND,aw,Aw
-HUN,dfb,Dfb
+HUN,dfb,
 ISL,et,ET
-IDN::*,af,Af
-IDN::Banten,am,Am
-IDN::Jakarta Special Capital Region,am,Am
-IDN::West Java,am,Am
+IDN::*,af,
+IDN::Banten,am,
+IDN::Jakarta Special Capital Region,am,
+IDN::West Java,am,
 IDN::Central Java,am,Am
-IDN::Special Region of Yogyakarta,am,Am
-IDN::East Java,am,Am
-IDN::Bali,am,Am
+IDN::Special Region of Yogyakarta,am,
+IDN::East Java,am,
+IDN::Bali,am,
 IDN::South Sulawesi,am,Am
-IDN::Southeast Sulawesi,am,Am
+IDN::Southeast Sulawesi,am,
 IDN::West Nusa Tenggara,aw,Aw
 IDN::East Nusa Tenggara,aw,Aw
 IRN,bsk,BSk
-IRQ,bwh,BWh
-IRL,cfb,Cfb
+IRQ,bwh,
+IRL,cfb,
 ISR,csa,Csa
 ITA,csa,Csa
 JAM,aw,Aw
-JPN::*,cfa,Cfa
+JPN::*,cfa,
 JPN::Hokkaido,dfb,Dfb
-JPN::Aomori,dfb,Dfb
+JPN::Aomori,dfb,
 JPN::Iwate,dfb,Dfb
-JPN::Akita,dfb,Dfb
-JPN::Yamagata,dfb,Dfb
+JPN::Akita,dfb,
+JPN::Yamagata,dfb,
 JPN::Nagano,dfb,Dfb
 JPN::Okinawa Prefecture,af,Af
-JOR,bwh,BWh
+JOR,bwh,
 KEN,bsh,BSh
 KIR,af,Af
-PRK,dwa,Dwa
-KOR,dwa,Dwa
+PRK,dwa,
+KOR,dwa,
 XKX,dfb,Dfb
-KWT,bwh,BWh
+KWT,bwh,
 KGZ,dfb,Dfb
-LAO,aw,Aw
-LVA,dfb,Dfb
-LBN,csa,Csa
+LAO,aw,
+LVA,dfb,
+LBN,csa,
 LSO,cwb,Cwb
 LBR,am,Am
-LBY,bwh,BWh
-LIE,cfb,Cfb
-LTU,dfb,Dfb
-LUX,cfb,Cfb
+LBY,bwh,
+LIE,cfb,
+LTU,dfb,
+LUX,cfb,
 MKD,cfb,Cfb
 MDG,aw,Aw
-MWI,cwa,Cwa
+MWI,cwa,
 MYS,af,Af
 MDV,am,Am
-MLI,bwh,BWh
+MLI,bwh,
 MLT,csa,Csa
 MHL,af,Af
-MRT,bwh,BWh
+MRT,bwh,
 MUS,am,Am
 FSM,af,Af
-MDA,dfb,Dfb
+MDA,dfb,
 MCO,csa,Csa
 MNG,bsk,BSk
-MNE,csa,Csa
+MNE,csa,
 MAR,csa,Csa
-MOZ,aw,Aw
+MOZ,aw,
 NAM,bwh,BWh
 NRU,af,Af
-NPL,cwa,Cwa
-NLD,cfb,Cfb
+NPL,cwa,
+NLD,cfb,
 NZL,cfb,Cfb
-NIC,aw,Aw
+NIC,aw,
 NER,bwh,BWh
 NGA,aw,Aw
-NOR,dfc,Dfc
-OMN,bwh,BWh
+NOR,dfc,
+OMN,bwh,
 PAK,bwh,BWh
 PLW,af,Af
 PAN,am,Am
 PNG,af,Af
-PRY,cfa,Cfa
-PER::*,cwb,Cwb
+PRY,cfa,
+PER::*,cwb,
 PER::Puno,et,ET
 PER::Tumbes,bsh,BSh
 PER::Piura,bwh,BWh
-PER::Lambayeque,bwh,BWh
-PER::La Libertad,bwh,BWh
+PER::Lambayeque,bwh,
+PER::La Libertad,bwh,
 PER::Lima,bwh,BWh
-PER::El Callao,bwh,BWh
-PER::Municipalidad Metropolitana de Lima,bwh,BWh
-PER::Ica,bwh,BWh
-PER::Arequipa,bwk,BWk
-PER::Moquegua,bwk,BWk
-PER::Tacna,bwk,BWk
-PER::Loreto,af,Af
-PER::Ucayali,af,Af
-PER::Madre de Dios,af,Af
-PER::San Martín,af,Af
-PER::Amazonas,af,Af
+PER::El Callao,bwh,
+PER::Municipalidad Metropolitana de Lima,bwh,
+PER::Ica,bwh,
+PER::Arequipa,bwk,
+PER::Moquegua,bwk,
+PER::Tacna,bwk,
+PER::Loreto,af,
+PER::Ucayali,af,
+PER::Madre de Dios,af,
+PER::San Martín,af,
+PER::Amazonas,af,
 PHL,am,Am
-POL,dfb,Dfb
-PRT,csa,Csa
-QAT,bwh,BWh
-ROU,dfb,Dfb
-RWA,aw,Aw
+POL,dfb,
+PRT,csa,
+QAT,bwh,
+ROU,dfb,
+RWA,aw,
 WSM,af,Af
 SMR,cfa,Cfa
 STP,af,Af
@@ -550,47 +551,60 @@ SAU,bwh,BWh
 SEN,bsh,BSh
 SRB,cfa,Cfa
 SYC,af,Af
-SLE,am,Am
-SGP,af,Af
-SVK,dfb,Dfb
+SLE,am,
+SGP,af,
+SVK,dfb,
 SVN,cfb,Cfb
 SLB,af,Af
-SOM,bwh,BWh
+SOM,bwh,
 SSD,aw,Aw
 ESP,csa,Csa
 LKA,af,Af
 KNA,aw,Aw
 LCA,af,Af
 VCT,af,Af
-SDN,bwh,BWh
-SUR,af,Af
+SDN,bwh,
+SUR,af,
 SWZ,cwa,Cwa
-SWE,dfc,Dfc
-CHE,cfb,Cfb
+SWE,dfc,
+CHE,cfb,
 SYR,bsh,BSh
 TWN,cfa,Cfa
-TJK,bsk,BSk
+TJK,bsk,
 TZA,aw,Aw
 THA,aw,Aw
-TLS,aw,Aw
-TGO,aw,Aw
+TLS,aw,
+TGO,aw,
 TON,af,Af
 TTO,am,Am
 TUN,csa,Csa
 TUR,csa,Csa
-TKM,bwk,BWk
+TKM,bwk,
 TUV,af,Af
-UGA,af,Af
-UKR,dfb,Dfb
-ARE,bwh,BWh
+UGA,af,
+UKR,dfb,
+ARE,bwh,
 GBR,cfb,Cfb
-URY,cfa,Cfa
+URY,cfa,
 UZB,bwk,BWk
 VUT,af,Af
 VAT,csa,Csa
 VEN,aw,Aw
-VNM,aw,Aw
-ESH,bwh,BWh
-YEM,bwh,BWh
-ZMB,cwa,Cwa
-ZWE,bsh,BSh
+VNM,aw,
+ESH,bwh,
+YEM,bwh,
+ZMB,cwa,
+ZWE,bsh,
+
+// Representative labels for wildcard-default climate clusters
+CHL::Región del Maule,csa,Csa
+IDN::Bangka-Belitung Islands,af,Af
+IDN::Central Sulawesi,af,Af
+IDN::Maluku,af,Af
+IDN::North Maluku,af,Af
+IDN::Riau Islands,af,Af
+IDN::Riau,af,Af
+JPN::Gifu Prefecture,cfa,Cfa
+JPN::Kochi Prefecture,cfa,Cfa
+PER::Cajamarca,cwb,Cwb
+PER::Junín,cwb,Cwb

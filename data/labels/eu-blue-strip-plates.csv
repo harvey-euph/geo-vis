@@ -3,10 +3,11 @@
 // @nameEn: EU-Style Left Blue Strip License Plates
 // @shortBadge: 🚗 左側藍邊車牌
 // @defaultVisible: false
+// @legend: true
 // @color.default: #1e2430
-// @color.eu_official: #2563eb
-// @color.non_eu_standard: #06b6d4
-// @color.partial_optional: #f59e0b
+// @color.eu_official: #2563eb | 歐盟官方藍邊 (27 國) | 標準歐盟 12 星＋國碼左側藍帶（含法屬海外省）
+// @color.non_eu_standard: #06b6d4 | 非歐盟標準左側藍邊 | 挪威、巴爾幹、土耳其、以色列、伊朗、阿聯、開曼等
+// @color.partial_optional: #f59e0b | 部分／新版／選配藍邊 | 英國(脫歐前/選配)、烏克蘭(2015+)、南韓(2020+)、塞內加爾(2019+)
 Target,Color,Label
 *,default,
 // 1. Official EU Member States (27) — standard EU blue Euroband on left

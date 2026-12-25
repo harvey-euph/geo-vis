@@ -1,0 +1,245 @@
+// @id: capitals
+// @nameZh: 全球國家首都 (巢狀下鑽高亮)
+// @nameEn: World National Capitals (Nested Drilldown)
+// @shortBadge: 🏛️ 全球首都
+// @defaultVisible: false
+// @legend: true
+// @color.default: #1e2430
+// @color.capital: #f59e0b | 國家首都 | 精準對應首都本體行政區（ADM0 / ADM1 / 巢狀 ADM2）
+// @color.capital_parent: #334155 | 首都所屬母區（巢狀下鑽） | 僅對此母省／大區展開至 ADM2，其餘無關區域維持不展開
+Target,Color,Label
+*,default,
+TWN::Taipei,capital,"Taipei"
+JPN::Tokyo,capital,"Tokyo"
+CHN::Beijing Municipality,capital,"Beijing"
+KOR::Seoul,capital,"Seoul"
+PRK::Pyongyang,capital,"Pyongyang"
+MNG::Ulaanbaatar,capital,"Ulaanbaatar"
+PHL::NCR,capital,"Manila"
+VNM::Hà Nội	,capital,"Hanoi"
+THA::Bangkok,capital,"Bangkok"
+MMR::Mandalay::*,capital_parent,
+MMR::Mandalay::Det Khi Na,capital,"Naypyidaw"
+KHM::Phnom Penh,capital,"Phnom Penh"
+LAO::Vientiane Capital,capital,"Vientiane"
+MYS::Kuala Lumpur,capital,"Kuala Lumpur"
+SGP,capital,"Singapore"
+IDN::Jakarta Special Capital Region,capital,"Jakarta"
+BRN::Brunei-Muara,capital,"Bandar Seri Begawan"
+TLS::Dili,capital,"Dili"
+IND::Delhi,capital,"New Delhi"
+PAK::Islamabad Capital Territory,capital,"Islamabad"
+BGD::Dhaka::*,capital_parent,
+BGD::Dhaka::Dhaka,capital,"Dhaka"
+LKA::Western Province::*,capital_parent,
+LKA::Western Province::Colombo District,capital,"Colombo"
+NPL::Bagmati::*,capital_parent,
+NPL::Bagmati::Kathmandu,capital,"Kathmandu"
+BTN::Thimpu,capital,"Thimphu"
+MDV,capital,"Malé"
+AFG::Kabul,capital,"Kabul"
+KAZ::Akmola Region::*,capital_parent,
+KAZ::Akmola Region::Tselinogradskiy,capital,"Astana"
+UZB::Tashkent,capital,"Tashkent"
+TKM::Ahal,capital,"Ashgabat"
+KGZ::Chuy Region,capital,"Bishkek"
+TJK::Districts of Republican Subordination::*,capital_parent,
+TJK::Districts of Republican Subordination::Rudaki District,capital,"Dushanbe"
+GEO::Tbilisi,capital,"Tbilisi"
+ARM::Yerevan,capital,"Yerevan"
+AZE::Contiguous Azerbaijan,capital,"Baku"
+TUR::Ankara,capital,"Ankara"
+IRN::Tehran,capital,"Tehran"
+IRQ::Baghdad,capital,"Baghdad"
+SYR::Damascus,capital,"Damascus"
+LBN::Beyrouth,capital,"Beirut"
+ISR::Jerusalem District,capital,"Jerusalem"
+JOR::Amman,capital,"Amman"
+SAU::Riyadh Region::*,capital_parent,
+SAU::Riyadh Region::Riyadh,capital,"Riyadh"
+YEM::Sanʿaʾ,capital,"Sanaa"
+OMN::Muscat,capital,"Muscat"
+ARE::Abu Dhabi,capital,"Abu Dhabi"
+QAT::Doha,capital,"Doha"
+BHR,capital,"Manama"
+KWT::Al Asimah,capital,"Kuwait City"
+CYP::Nicosia,capital,"Nicosia"
+GBR::England::*,capital_parent,
+GBR::England::Westminster,capital,"London"
+IRL::Leinster,capital,"Dublin"
+FRA::Île-de-France::*,capital_parent,
+FRA::Île-de-France::Paris,capital,"Paris"
+BEL::Brussels Hoofdstedelijk,capital,"Brussels"
+NLD::Noord-Holland::*,capital_parent,
+NLD::Noord-Holland::Amsterdam,capital,"Amsterdam"
+LUX,capital,"Luxembourg"
+DEU::Berlin,capital,"Berlin"
+CHE::Bern,capital,"Bern"
+AUT::Wien,capital,"Vienna"
+LIE,capital,"Vaduz"
+MCO,capital,"Monaco"
+AND,capital,"Andorra la Vella"
+ESP::Comunidad de Madrid,capital,"Madrid"
+PRT::Lisboa,capital,"Lisbon"
+ITA::Centro::*,capital_parent,
+ITA::Centro::Lazio,capital,"Rome"
+SMR,capital,"San Marino"
+VAT,capital,"Vatican City"
+MLT,capital,"Valletta"
+DNK::Hovedstaden::*,capital_parent,
+DNK::Hovedstaden::Copenhagen,capital,"Copenhagen"
+NOR::Oslo,capital,"Oslo"
+SWE::Stockholms län::*,capital_parent,
+SWE::Stockholms län::Stockholm,capital,"Stockholm"
+FIN::Uusimaa::*,capital_parent,
+FIN::Uusimaa::Helsinki sub-region,capital,"Helsinki"
+ISL::Capital Region::*,capital_parent,
+ISL::Capital Region::Reykjavíkurborg,capital,"Reykjavik"
+GRL::Qeqqata,capital,"Nuuk"
+POL::Masovian Voivodeship::*,capital_parent,
+POL::Masovian Voivodeship::Warszawa,capital,"Warsaw"
+CZE::Hlavní město Praha,capital,"Prague"
+SVK::Region of Bratislava,capital,"Bratislava"
+HUN::Pest,capital,"Budapest"
+ROU::Bucuresti,capital,"Bucharest"
+BGR::Sofia City,capital,"Sofia"
+GRC::Attica,capital,"Athens"
+ALB::Tiranë,capital,"Tirana"
+MKD::Skopje,capital,"Skopje"
+SRB::Belgrade,capital,"Belgrade"
+MNE::Podgorica Municipality,capital,"Podgorica"
+XKX::District of Prishtina::*,capital_parent,
+XKX::District of Prishtina::Municipality of Pristina,capital,"Pristina"
+BIH::Federation of Bosnia and Herzegovina::*,capital_parent,
+BIH::Federation of Bosnia and Herzegovina::Sarajevo Canton,capital,"Sarajevo"
+HRV::City of Zagreb,capital,"Zagreb"
+SVN::Zahodna Slovenija,capital,"Ljubljana"
+EST::Harju maakond::*,capital_parent,
+EST::Harju maakond::Tallinna linn,capital,"Tallinn"
+LVA::Rīga,capital,"Riga"
+LTU::Vilnius County,capital,"Vilnius"
+BLR::Minsk City,capital,"Minsk"
+UKR::Kyiv,capital,"Kyiv"
+MDA::Chisinau,capital,"Chisinau"
+RUS::Moscow,capital,"Moscow"
+USA::District of Columbia,capital,"Washington, D.C."
+CAN::Ontario::*,capital_parent,
+CAN::Ontario::Ottawa,capital,"Ottawa"
+MEX::Distrito Federal,capital,"Mexico City"
+GTM::Guatemala,capital,"Guatemala City"
+BLZ::Cayo::*,capital_parent,
+BLZ::Cayo::Belmopan,capital,"Belmopan"
+HND::Francisco Morazán::*,capital_parent,
+HND::Francisco Morazán::Distrito Central,capital,"Tegucigalpa"
+SLV::Departamento de San Salvador,capital,"San Salvador"
+NIC::Managua,capital,"Managua"
+CRI::Provincia San José,capital,"San José"
+PAN::Provincia de Panamá,capital,"Panama City"
+CUB::Havana,capital,"Havana"
+JAM::Kingston,capital,"Kingston"
+HTI::Département de l'Ouest::*,capital_parent,
+HTI::Département de l'Ouest::Port-au-Prince,capital,"Port-au-Prince"
+DOM::Santo Domingo,capital,"Santo Domingo"
+BHS,capital,"Nassau"
+TTO,capital,"Port of Spain"
+BRB,capital,"Bridgetown"
+ATG,capital,"St. John's"
+DMA,capital,"Roseau"
+GRD,capital,"St. George's"
+KNA,capital,"Basseterre"
+LCA,capital,"Castries"
+VCT,capital,"Kingstown"
+BRA::Distrito Federal,capital,"Brasília"
+ARG::Ciudad Autónoma de Buenos Aires,capital,"Buenos Aires"
+CHL::Región Metropolitana de Santiago,capital,"Santiago"
+COL::Bogota Capital District,capital,"Bogotá"
+VEN::Distrito Capital,capital,"Caracas"
+PER::Municipalidad Metropolitana de Lima,capital,"Lima"
+ECU::Pichincha::*,capital_parent,
+ECU::Pichincha::Quito,capital,"Quito"
+BOL::La Paz::*,capital_parent,
+BOL::La Paz::Murillo,capital,"La Paz"
+PRY::Asunción,capital,"Asunción"
+URY::Montevideo,capital,"Montevideo"
+GUY::Demerara-Mahaica,capital,"Georgetown"
+SUR::Paramaribo,capital,"Paramaribo"
+AUS::Australian Capital Territory,capital,"Canberra"
+NZL::Wellington Region::*,capital_parent,
+NZL::Wellington Region::Wellington City,capital,"Wellington"
+PNG::National Capital District,capital,"Port Moresby"
+FJI,capital,"Suva"
+SLB,capital,"Honiara"
+VUT,capital,"Port Vila"
+WSM,capital,"Apia"
+TON,capital,"Nuku'alofa"
+KIR,capital,"Tarawa"
+TUV,capital,"Funafuti"
+NRU,capital,"Yaren"
+FSM,capital,"Palikir"
+MHL,capital,"Majuro"
+PLW,capital,"Ngerulmud"
+EGY::Cairo Governorate,capital,"Cairo"
+LBY::Tajura' wa an Nawahi al Arba,capital,"Tripoli"
+TUN::Tunis,capital,"Tunis"
+DZA::Algiers,capital,"Algiers"
+MAR::Rabat-Salé-Kenitra::*,capital_parent,
+MAR::Rabat-Salé-Kenitra::Prefecture of Rabat,capital,"Rabat"
+MRT::Nouakchott,capital,"Nouakchott"
+SDN::Khartoum,capital,"Khartoum"
+NGA::Abuja Federal Capital Territory,capital,"Abuja"
+GHA::Greater Accra Region,capital,"Accra"
+CIV::District Autonome De Yamoussoukro,capital,"Yamoussoukro"
+SEN::Dakar,capital,"Dakar"
+MLI::Bamako,capital,"Bamako"
+NER::Niamey,capital,"Niamey"
+BFA::Centre,capital,"Ouagadougou"
+GIN::Conakry,capital,"Conakry"
+SLE::Western Area::*,capital_parent,
+SLE::Western Area::Western Area Urban,capital,"Freetown"
+LBR::Montserrado,capital,"Monrovia"
+TGO::Maritime Region::*,capital_parent,
+TGO::Maritime Region::Lome Commune,capital,"Lomé"
+BEN::Oueme,capital,"Porto-Novo"
+GMB::Banjul,capital,"Banjul"
+GNB::Bissau,capital,"Bissau"
+CPV,capital,"Praia"
+COD::Kinshasa,capital,"Kinshasa"
+COG::Brazzaville,capital,"Brazzaville"
+CMR::Centre::*,capital_parent,
+CMR::Centre::Mfoundi,capital,"Yaoundé"
+GAB::Estuaire::*,capital_parent,
+GAB::Estuaire::Libreville,capital,"Libreville"
+GNQ::Bioko Norte,capital,"Malabo"
+CAF::Bangui,capital,"Bangui"
+TCD::N'Djamena Region,capital,"N'Djamena"
+STP,capital,"São Tomé"
+ETH::Addis Ababa,capital,"Addis Ababa"
+KEN::Nairobi,capital,"Nairobi"
+TZA::Dodoma::*,capital_parent,
+TZA::Dodoma::Dodoma Urban,capital,"Dodoma"
+UGA::Central Region::*,capital_parent,
+UGA::Central Region::Kampala,capital,"Kampala"
+RWA::City of Kigali,capital,"Kigali"
+BDI::Gitega,capital,"Gitega"
+SSD::Central Equatoria::*,capital_parent,
+SSD::Central Equatoria::Juba,capital,"Juba"
+SOM::Banadir,capital,"Mogadishu"
+ERI::Maekel Region,capital,"Asmara"
+DJI::Djibouti,capital,"Djibouti"
+MDG::Analamanga,capital,"Antananarivo"
+COM,capital,"Moroni"
+MUS,capital,"Port Louis"
+SYC,capital,"Victoria"
+ZAF::Gauteng::*,capital_parent,
+ZAF::Gauteng::City of Tshwane,capital,"Pretoria"
+NAM::Khomas,capital,"Windhoek"
+BWA::South-East District,capital,"Gaborone"
+ZWE::Harare,capital,"Harare"
+ZMB::Lusaka::*,capital_parent,
+ZMB::Lusaka::Lusaka,capital,"Lusaka"
+MWI::Central Region::*,capital_parent,
+MWI::Central Region::Lilongwe,capital,"Lilongwe"
+MOZ::Maputo,capital,"Maputo"
+AGO::Luanda,capital,"Luanda"
+LSO::Maseru District,capital,"Maseru"
+SWZ::Hhohho,capital,"Mbabane"

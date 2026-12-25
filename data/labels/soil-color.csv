@@ -2,22 +2,23 @@
 // @nameZh: 常見土壤顏色
 // @nameEn: Common Soil Colors
 // @shortBadge: 🏜️ 土壤顏色
+// @legend: true
 // @color.default: #7a6855
-// @color.red_laterite: #a8422b
-// @color.red_ochre: #b55d38
-// @color.desert_orange: #c9864c
-// @color.desert_sand: #d4b886
-// @color.arid_pale: #bfb39b
-// @color.loess: #bfa167
-// @color.purple_soil: #875558
-// @color.chernozem: #3b352f
-// @color.dark_volcanic: #4a423d
-// @color.brown_forest: #7d6349
-// @color.warm_brown: #946d49
-// @color.alluvial_silt: #8f8470
-// @color.podzol_grey: #888a87
-// @color.tundra: #6c7273
-// @color.ice: #b8c4cf
+// @color.red_laterite: #a8422b | 深紅磚紅土 (Laterite) | 高溫多雨強烈氧化鐵（巴西、美東南、西澳、東南亞、非洲）
+// @color.red_ochre: #b55d38 | 紅赭／紅棕土 | 副熱帶與熱帶疏林常見紅褐色土壤
+// @color.desert_orange: #c9864c | 沙漠橘紅土 | 乾燥氧化鐵沙地（澳洲紅土內陸、納米布、撒哈拉紅沙）
+// @color.desert_sand: #d4b886 | 淡黃沙漠沙土 | 撒哈拉、阿拉伯與中亞廣闊淺色沙地
+// @color.arid_pale: #bfb39b | 乾旱灰白／鹽鹼土 | 極旱鹽沼、荒漠岩原與石灰質淺土
+// @color.loess: #bfa167 | 黃土 (Loess) | 風成細粉砂（中國黃土高原、中亞與美國中西部局部）
+// @color.purple_soil: #875558 | 紫色土 | 四川盆地富含礦物的紫紅色岩層風化土
+// @color.chernozem: #3b352f | 黑鈣土 (Chernozem) | 極肥沃深黑草原土（烏克蘭、南俄、北美玉米帶、東北、彭巴）
+// @color.dark_volcanic: #4a423d | 深黑火山灰土 (Andosol) | 火山帶肥沃深褐黑土（日本、爪哇、冰島、智利南、紐西蘭）
+// @color.brown_forest: #7d6349 | 溫帶褐森林土 | 歐美中緯度落葉與混交林常見棕土
+// @color.warm_brown: #946d49 | 地中海暖棕／栗鈣土 | 半乾旱與地中海型氣候常見暖褐色土
+// @color.alluvial_silt: #8f8470 | 沖積灰褐粉土 | 大河沖積平原與三角洲（恆河、湄公河、長江、尼羅河）
+// @color.podzol_grey: #888a87 | 寒帶灰化土 (Podzol) | 針葉泰加林酸性淋溶灰白土（北歐、加拿大、西伯利亞）
+// @color.tundra: #6c7273 | 苔原永凍土 | 高緯度或青藏高原暗灰凍土
+// @color.ice: #b8c4cf | 冰雪覆蓋 | 常年冰蓋與冰川（格陵蘭、南極）
 
 Target,Color,Label
 USA::Mississippi,red_laterite,
@@ -107,7 +108,7 @@ CHN::Henan Province,loess,
 CHN::Tibet Autonomous Region,arid_pale,
 CHN::Shandong Province,warm_brown,
 CHN::Qinghai Province,arid_pale,
-CHN::Ningxia Ningxia Hui Autonomous Region,loess,
+CHN::Ningxia Hui Autonomous Region,loess,
 CHN::Shaanxi Province,loess,
 CHN::Tianjin Municipality,alluvial_silt,
 CHN::Shanxi Province,loess,
@@ -121,14 +122,14 @@ CHN::Inner Mongolia Autonomous Region,arid_pale,
 CHN::Heilongjiang Province,chernozem,
 CHN::Macau Special Administrative Region,red_laterite,
 CHN::Hong Kong Special Administrative Region,red_laterite,
-CHN::Guangzhou Province,red_laterite,
+CHN::Guangdong Province,red_laterite,
 BRA::Roraima,red_ochre,
 BRA::Amapa,red_ochre,
 BRA::Amazonas,red_ochre,
 BRA::Para,red_ochre,
 BRA::Maranhao,red_ochre,
 BRA::Ceara,desert_orange,
-BRA::Rio Granda do Norte,desert_sand,
+BRA::Rio Grande do Norte,desert_sand,
 BRA::Paraiba,desert_orange,
 BRA::Piaui,desert_orange,
 BRA::Pernambuco,desert_orange,
@@ -144,7 +145,7 @@ BRA::Distrito Federal,red_laterite,
 BRA::Minas Gerais,red_laterite,
 BRA::Espirito Santo,red_laterite,
 BRA::Mato Grosso do Sul,red_laterite,
-BRA::Rio de Jeneiro,red_laterite,
+BRA::Rio de Janeiro,red_laterite,
 BRA::Sao Paulo,red_laterite,
 BRA::Parana,red_laterite,
 BRA::Santa Catarina,red_ochre,
@@ -204,7 +205,7 @@ ARG::Corrientes,red_ochre,
 ARG::Formosa,warm_brown,
 ARG::Jujuy,desert_orange,
 ARG::La Pampa,chernozem,
-ARG::La Roja,desert_orange,
+ARG::La Rioja,desert_orange,
 ARG::Mendoza,arid_pale,
 ARG::Misiones,red_laterite,
 ARG::Neuquén,arid_pale,
@@ -256,7 +257,7 @@ ZAF::KwaZulu-Natal,red_ochre,
 ZAF::Limpopo,red_laterite,
 ZAF::Mpumalanga,red_ochre,
 ZAF::North West,warm_brown,
-ZAF::Nothern Cape,desert_orange,
+ZAF::Northern Cape,desert_orange,
 ZAF::Western Cape,arid_pale,
 KAZ::Pavlodar Region,warm_brown,
 KAZ::Jambyl Region,arid_pale,
@@ -390,16 +391,16 @@ CMR,red_laterite,
 CAF,red_laterite,
 TCD,desert_orange,
 CHL::*,warm_brown,
-CHL::RegiÃ³n de Arica y Parinacota,arid_pale,
-CHL::RegiÃ³n de TarapacÃ¡,arid_pale,
-CHL::RegiÃ³n de Antofagasta,arid_pale,
-CHL::RegiÃ³n de Atacama,desert_orange,
-CHL::RegiÃ³n de Coquimbo,desert_orange,
-CHL::RegiÃ³n de La AraucanÃ­a,dark_volcanic,
-CHL::RegiÃ³n de Los RÃ­os,dark_volcanic,
-CHL::RegiÃ³n de Los Lagos,dark_volcanic,
-CHL::RegiÃ³n de AysÃ©n del Gral.IbaÃ±ez del Campo,podzol_grey,
-CHL::RegiÃ³n de Magallanes y AntÃ¡rtica Chilena,tundra,
+CHL::Región de Arica y Parinacota,arid_pale,
+CHL::Región de Tarapacá,arid_pale,
+CHL::Región de Antofagasta,arid_pale,
+CHL::Región de Atacama,desert_orange,
+CHL::Región de Coquimbo,desert_orange,
+CHL::Región de La Araucanía,dark_volcanic,
+CHL::Región de Los Ríos,dark_volcanic,
+CHL::Región de Los Lagos,dark_volcanic,
+CHL::Región de Aysén del Gral. Ibáñez del Campo,podzol_grey,
+CHL::Región de Magallanes y Antártica Chilena,tundra,
 COL,red_laterite,
 COM,dark_volcanic,
 COD,red_laterite,

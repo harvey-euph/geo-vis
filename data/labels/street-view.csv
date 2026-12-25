@@ -2,9 +2,10 @@
 // @nameZh: Google 官方街景
 // @nameEn: Google Official Street View
 // @shortBadge: 📍 官方街景
+// @legend: true
 // @color.default: #161f2e
-// @color.yes: #1ea8d6
-// @color.no: #161f2e
+// @color.yes: #1ea8d6 | 有 Google 官方街景 | 具正式街景車道路覆蓋
+// @color.no: #161f2e | 無官方道路街景 | 僅零星景點環景或尚未開放
 
 Target,Color,Label
 AFG,no,

@@ -9,3 +9,5 @@
 - [koppen-climate.md](./koppen-climate.md) — 全球柯本—蓋格氣候分類（對應 `data/labels/koppen-climate.csv`）的分類定義、Peel/Beck 標準色系對照、11 大國 ADM1 區域拆解與全球代表氣候事實。
 - [eu-blue-strip-plates.md](./eu-blue-strip-plates.md) — 類歐盟左側藍邊車牌（對應 `data/labels/eu-blue-strip-plates.csv`）的 3 層分類、歐洲以外與海外省陷阱，以及常見反例對照。
 - [roc-entry-difficulty.md](./roc-entry-difficulty.md) — ROC Taiwan 護照全球入境難度（對應 `data/labels/roc-entry-difficulty.csv`）以「手續複雜度 × 成功機率」評估的 6 級分層依據。
+- [us-front-license-plate.md](./us-front-license-plate.md) — 美國 50 州、華盛頓特區與 5 個海外領地前車牌規定（對應 `data/labels/us-front-license-plate.csv`），含 2020–2025 年修法廢除前牌的街景判讀注意事項。
+- [flora-landscapes.md](./flora-landscapes.md) — 全球特色植物與主要景觀（對應 `data/labels/flora-landscapes.csv`）的 11 大生態景觀配色、15 個大國 ADM1 細分重點與全球指標植物速記。

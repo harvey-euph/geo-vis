@@ -85,12 +85,14 @@ assert(flagsDs.items.every((it) => it.fillColor.startsWith("#")), "every flags r
 
 const drivingRaw = readFileSync(join(root, "public/data/labels/driving-side.csv"), "utf8");
 const drivingDs = parseLabelCsv(drivingRaw, "driving-side");
-assert(drivingDs.items.length === 199, `driving-side.csv expected 199 rows, got ${drivingDs.items.length}`);
+assert(drivingDs.items.length === 220, `driving-side.csv expected 220 rows, got ${drivingDs.items.length}`);
 assert(drivingDs.items.every((it) => it.labelDef === null), "driving-side.csv rows must leave Label empty");
 assert(
   drivingDs.items.find((it) => it.rawTarget === "JPN")?.rawColor === "left" &&
-    drivingDs.items.find((it) => it.rawTarget === "TWN")?.rawColor === "right",
-  "driving-side.csv JPN=left and TWN=right"
+    drivingDs.items.find((it) => it.rawTarget === "TWN")?.rawColor === "right" &&
+    drivingDs.items.find((it) => it.rawTarget === "RUS::*")?.rawColor === "right" &&
+    drivingDs.items.find((it) => it.rawTarget === "RUS::Primorsky Krai")?.rawColor === "right_rhd",
+  "driving-side.csv JPN=left, TWN=right, and RUS Far East/Siberia=right_rhd"
 );
 
 const svRaw = readFileSync(join(root, "public/data/labels/street-view.csv"), "utf8");
@@ -121,17 +123,25 @@ assert(
 
 const koppenRaw = readFileSync(join(root, "public/data/labels/koppen-climate.csv"), "utf8");
 const koppenDs = parseLabelCsv(koppenRaw, "koppen-climate");
-assert(koppenDs.items.length === 570, `koppen-climate.csv expected 570 rows, got ${koppenDs.items.length}`);
+assert(koppenDs.items.length === 581, `koppen-climate.csv expected 581 rows, got ${koppenDs.items.length}`);
+const koppenLabeledCount = koppenDs.items.filter((it) => it.labelDef !== null).length;
+assert(
+  koppenLabeledCount === 211,
+  `koppen-climate.csv expected 211 deduplicated cluster labels, got ${koppenLabeledCount}`
+);
 assert(
   koppenDs.items.find((it) => it.rawTarget === "USA::California")?.labelDef?.text === "Csa" &&
     koppenDs.items.find((it) => it.rawTarget === "BRA::Amazonas")?.labelDef?.text === "Af" &&
     koppenDs.items.find((it) => it.rawTarget === "TWN")?.labelDef?.text === "Cfa" &&
     koppenDs.items.find((it) => it.rawTarget === "GRL")?.labelDef?.text === "EF" &&
     koppenDs.items.find((it) => it.rawTarget === "JPN::Hokkaido")?.labelDef?.text === "Dfb" &&
-    koppenDs.items.find((it) => it.rawTarget === "CHL::*")?.labelDef?.text === "Csa" &&
+    koppenDs.items.find((it) => it.rawTarget === "JPN::*")?.labelDef === null &&
+    koppenDs.items.find((it) => it.rawTarget === "CHL::*")?.rawColor === "csa" &&
+    koppenDs.items.find((it) => it.rawTarget === "CHL::*")?.labelDef === null &&
     koppenDs.items.find((it) => it.rawTarget === "IDN::East Nusa Tenggara")?.labelDef?.text === "Aw" &&
-    koppenDs.items.find((it) => it.rawTarget === "PER::Loreto")?.labelDef?.text === "Af",
-  "koppen-climate.csv iconic zones verified"
+    koppenDs.items.find((it) => it.rawTarget === "PER::Loreto")?.rawColor === "af" &&
+    koppenDs.items.find((it) => it.rawTarget === "PER::Loreto")?.labelDef === null,
+  "koppen-climate.csv iconic zones and adjacent-cluster label deduplication verified"
 );
 
 // Verify 4 new regional CSV datasets (each starts with `*,default,` with empty Label)
@@ -554,6 +564,127 @@ assert(
     stopDs.items.find((it) => it.rawTarget === "SAU")?.rawColor === "qif" &&
     stopDs.items.find((it) => it.rawTarget === "RUS")?.labelDef?.text === "STOP",
   "stop-sign-text.csv global stop sign wording verified"
+);
+
+// Verify US front license plate requirements CSV (* + 56 USA ADM1)
+const usPlateRaw = readFileSync(join(root, "public/data/labels/us-front-license-plate.csv"), "utf8");
+const usPlateDs = parseLabelCsv(usPlateRaw, "us-front-license-plate");
+assert(usPlateDs.items.length === 57, `us-front-license-plate.csv expected 57 rows (* + 56), got ${usPlateDs.items.length}`);
+assert(
+  usPlateDs.items[0].rawTarget === "*" &&
+    usPlateDs.items[0].rawColor === "default" &&
+    usPlateDs.items[0].labelDef === null &&
+    Boolean(usPlateDs.metadata.goto),
+  "us-front-license-plate.csv wildcard default & @goto verified"
+);
+assert(
+  usPlateDs.items.find((it) => it.rawTarget === "USA::California")?.rawColor === "required" &&
+    usPlateDs.items.find((it) => it.rawTarget === "USA::Texas")?.rawColor === "required" &&
+    usPlateDs.items.find((it) => it.rawTarget === "USA::District of Columbia")?.rawColor === "required" &&
+    usPlateDs.items.find((it) => it.rawTarget === "USA::Nevada")?.rawColor === "conditional" &&
+    usPlateDs.items.find((it) => it.rawTarget === "USA::Florida")?.rawColor === "rear_only" &&
+    usPlateDs.items.find((it) => it.rawTarget === "USA::Utah")?.rawColor === "rear_only" &&
+    usPlateDs.items.find((it) => it.rawTarget === "USA::Ohio")?.rawColor === "rear_only" &&
+    usPlateDs.items.find((it) => it.rawTarget === "USA::Alaska")?.rawColor === "rear_only" &&
+    usPlateDs.items.find((it) => it.rawTarget === "USA::Puerto Rico")?.rawColor === "rear_only",
+  "us-front-license-plate.csv 2026 state & territory rules verified"
+);
+
+// Verify diagnostic roadside flora CSV (* + 647 entries: 187 ADM0 + 460 ADM1 across 15 countries)
+const floraRaw = readFileSync(join(root, "public/data/labels/flora-landscapes.csv"), "utf8");
+const floraDs = parseLabelCsv(floraRaw, "flora-landscapes");
+assert(floraDs.items.length === 648, `flora-landscapes.csv expected 648 rows (* + 647), got ${floraDs.items.length}`);
+assert(
+  floraDs.items[0].rawTarget === "*" &&
+    floraDs.items[0].rawColor === "default" &&
+    floraDs.items[0].labelDef === null,
+  "flora-landscapes.csv wildcard default verified"
+);
+assert(
+  floraDs.items.find((it) => it.rawTarget === "USA::Arizona")?.rawColor === "cactus_succulent" &&
+    floraDs.items.find((it) => it.rawTarget === "USA::Arizona")?.labelDef?.text?.includes("巨人柱仙人掌") &&
+    floraDs.items.find((it) => it.rawTarget === "MEX::Baja California")?.labelDef?.text?.includes("Cardón") &&
+    floraDs.items.find((it) => it.rawTarget === "BRA::Parana")?.rawColor === "araucaria_southern" &&
+    floraDs.items.find((it) => it.rawTarget === "BRA::Parana")?.labelDef?.text?.includes("巴西松") &&
+    floraDs.items.find((it) => it.rawTarget === "NZL")?.rawColor === "araucaria_southern" &&
+    floraDs.items.find((it) => it.rawTarget === "NZL")?.labelDef?.text?.includes("捲心菜樹") &&
+    floraDs.items.find((it) => it.rawTarget === "ZAF::Western Cape")?.rawColor === "mediterranean_olive" &&
+    floraDs.items.find((it) => it.rawTarget === "ZAF::Northern Cape")?.rawColor === "cactus_succulent" &&
+    floraDs.items.find((it) => it.rawTarget === "MDG")?.labelDef?.text?.includes("猴麵包樹") &&
+    floraDs.items.find((it) => it.rawTarget === "TWN")?.rawColor === "palm_tropical" &&
+    floraDs.items.find((it) => it.rawTarget === "TWN")?.labelDef?.text?.includes("檳榔樹") &&
+    floraDs.items.every((it) => !it.rawTarget.includes("|")),
+  "flora-landscapes.csv diagnostic roadside plant species verified"
+);
+
+// Verify global capitals CSV (* + 197 capitals across ADM0/ADM1/nested-ADM2 + 37 parent wildcards = 235 rows)
+const capRaw = readFileSync(join(root, "public/data/labels/capitals.csv"), "utf8");
+const capDs = parseLabelCsv(capRaw, "capitals");
+assert(capDs.items.length === 235, `capitals.csv expected 235 rows, got ${capDs.items.length}`);
+assert(
+  capDs.items[0].rawTarget === "*" &&
+    capDs.items[0].rawColor === "default" &&
+    capDs.items[0].labelDef === null,
+  "capitals.csv wildcard default verified"
+);
+assert(
+  capDs.items.find((it) => it.rawTarget === "SGP")?.rawColor === "capital" &&
+    capDs.items.find((it) => it.rawTarget === "TWN::Taipei")?.rawColor === "capital" &&
+    capDs.items.find((it) => it.rawTarget === "USA::District of Columbia")?.rawColor === "capital" &&
+    capDs.items.find((it) => it.rawTarget === "FRA::Île-de-France::*")?.rawColor === "capital_parent" &&
+    capDs.items.find((it) => it.rawTarget === "FRA::Île-de-France::Paris")?.rawColor === "capital" &&
+    capDs.items.find((it) => it.rawTarget === "CAN::Ontario::Ottawa")?.rawColor === "capital" &&
+    capDs.items.find((it) => it.rawTarget === "ITA::Centro::Lazio")?.rawColor === "capital" &&
+    capDs.items.find((it) => it.rawTarget === "ZAF::Gauteng::City of Tshwane")?.rawColor === "capital",
+  "capitals.csv nested ADM0/ADM1/ADM2 capital targets verified"
+);
+
+// Verify @legend: true meta (default false) and @color.<key>: <css> | <label> [| <description>] parser
+assert(flagsDs.metadata.legend === false, "flags.csv legend must default to false");
+assert(
+  drivingDs.metadata.legend === true &&
+    drivingDs.metadata.colorLegend.length === 3 &&
+    drivingDs.metadata.colorLegend[0].key === "right" &&
+    drivingDs.metadata.colorLegend[1].key === "right_rhd" &&
+    drivingDs.metadata.colorLegend[0].label.includes("靠右") &&
+    Boolean(drivingDs.metadata.colorLegend[0].description),
+  "driving-side.csv @legend: true and colorLegend verified"
+);
+assert(
+  rocEntryDs.metadata.legend === true &&
+    rocEntryDs.metadata.colorLegend.length === 7 &&
+    rocEntryDs.metadata.colorLegend[1].color === "#16a34a" &&
+    rocEntryDs.metadata.colorLegend[1].label.includes("Lv.1"),
+  "roc-entry-difficulty.csv @legend: true and 7-item colorLegend verified"
+);
+assert(
+  floraDs.metadata.legend === true && floraDs.metadata.colorLegend.length === 10,
+  "flora-landscapes.csv @legend: true and 10-item colorLegend verified"
+);
+assert(
+  capDs.metadata.legend === true && capDs.metadata.colorLegend.length === 2,
+  "capitals.csv @legend: true and 2-item colorLegend verified"
+);
+// Test fallback when @legend: true has no explicit pipe labels & rgba() CSS colors with spaces/commas
+const legendFallbackDs = parseLabelCsv(
+  [
+    "// @id: legend-test",
+    "// @legend: true",
+    "// @color.default: #1e2430",
+    "// @color.alpha: rgba(255, 128, 0, 0.85)",
+    "// @color.beta: #22c55e",
+    "Target,Color,Label",
+    "TWN,alpha,TW",
+  ].join("\n"),
+  "legend-test"
+);
+assert(
+  legendFallbackDs.metadata.legend === true &&
+    legendFallbackDs.metadata.colorLegend.length === 2 &&
+    legendFallbackDs.metadata.colorLegend[0].key === "alpha" &&
+    legendFallbackDs.metadata.colorLegend[0].color === "rgba(255, 128, 0, 0.85)" &&
+    legendFallbackDs.metadata.colorLegend[0].label === "alpha",
+  "@legend: true fallback and rgba() color parsing verified"
 );
 
 console.log("label anchors & csv format ok");

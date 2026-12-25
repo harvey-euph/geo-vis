@@ -11,6 +11,7 @@
     "nginx:status": "./scripts/nginx-cmd status",
     "lint": "next lint",
     "check:anchors": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-label-anchors.mts",
+    "download:data": "mkdir -p public/data && curl -fSL --retry 3 https://github.com/harvey-euph/geo-vis/releases/download/data-v1/geo-data.tar.xz -o /tmp/geo-data.tar.xz && tar -xaf /tmp/geo-data.tar.xz -C public/data && rm -f /tmp/geo-data.tar.xz",
     "package:data": "tar -cJf geo-data.tar.xz -C public/data adm0.fgb metadata.json by-country",
     "preprocess": "node --max-old-space-size=8192 scripts/preprocess-data.mjs"
   },

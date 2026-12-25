@@ -40,6 +40,7 @@ import { OptionsWindow } from "@/components/OptionsWindow";
 import { TopNavigationBar } from "@/components/TopNavigationBar";
 import { DevUnionToolbar } from "@/components/DevUnionToolbar";
 import { LeftHudInspector } from "@/components/LeftHudInspector";
+import { LegendWindow } from "@/components/LegendWindow";
 import { RightDevSidebar } from "@/components/RightDevSidebar";
 import { SelectedInfoPanel } from "@/components/SelectedInfoPanel";
 
@@ -723,6 +724,20 @@ export default function GeoVisApp() {
           onClearSelection={() => setSelectedTargetIds(new Set())}
         />
       )}
+
+      {/* FLOATING DRAGGABLE COLOR LEGEND WINDOW (when active CSV declares @legend: true) */}
+      {activeLabelDataset?.metadata.legend &&
+        activeLabelDataset.metadata.colorLegend.length > 0 && (
+          <LegendWindow
+            datasetId={activeLabelDataset.metadata.id}
+            title={activeLabelDataset.metadata.nameZh || activeLabelDataset.metadata.id}
+            shortBadge={activeLabelDataset.metadata.shortBadge}
+            items={activeLabelDataset.metadata.colorLegend}
+            mapContainerRef={mapContainerRef}
+            onClearMapHover={clearMapHover}
+            hoveredTargetIdRef={hoveredTargetIdRef}
+          />
+        )}
 
       {/* LEFT HUD: HOVER INSPECTOR & PROJECTION INFO */}
       <LeftHudInspector

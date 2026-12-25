@@ -148,6 +148,12 @@ export interface TargetHierarchyConstraints {
   enforcedAdm1Countries: Set<string>;
   /** Countries that must expand to ADM2 so targets appear */
   enforcedAdm2Countries: Set<string>;
+  /**
+   * For each country in `enforcedAdm2Countries`, the specific parent ADM1 names
+   * (or `"*"` for full-country ADM2) that should drill down into ADM2.
+   * Unrelated ADM1 regions in that country stay collapsed at ADM1!
+   */
+  enforcedAdm2Parents: Map<string, Set<string>>;
   /** Specific ADM1 shapeIDs that must not expand to ADM2 */
   enforcedAdm1Kept: Set<string>;
   /** Label items that intersect current viewport */
@@ -239,12 +245,14 @@ export function computeTargetHierarchyConstraints(
   const enforcedAdm0Countries = new Set<string>();
   const enforcedAdm1Countries = new Set<string>();
   const enforcedAdm2Countries = new Set<string>();
+  const enforcedAdm2Parents = new Map<string, Set<string>>();
   const enforcedAdm1Kept = new Set<string>();
   if (!dataset || dataset.items.length === 0 || !metadata) {
     return {
       enforcedAdm0Countries,
       enforcedAdm1Countries,
       enforcedAdm2Countries,
+      enforcedAdm2Parents,
       enforcedAdm1Kept,
       viewportLabelItems: [],
     };
@@ -297,6 +305,13 @@ export function computeTargetHierarchyConstraints(
       } else if (level === "ADM2") {
         if (hasExplicitSubdivision) {
           countryLevel.set(countryCode, "ADM2");
+          let parents = enforcedAdm2Parents.get(countryCode);
+          if (!parents) {
+            parents = new Set<string>();
+            enforcedAdm2Parents.set(countryCode, parents);
+          }
+          const parentAdm1 = (parts[1] || "*").trim();
+          parents.add(parentAdm1 || "*");
         } else if (!countryLevel.has(countryCode)) {
           countryLevel.set(countryCode, "ADM0");
         }
@@ -319,6 +334,7 @@ export function computeTargetHierarchyConstraints(
     enforcedAdm0Countries,
     enforcedAdm1Countries,
     enforcedAdm2Countries,
+    enforcedAdm2Parents,
     enforcedAdm1Kept,
     viewportLabelItems: dataset.items,
   };

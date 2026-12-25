@@ -3,9 +3,10 @@
 // @nameEn: ROC (Taiwan) Diplomatic Allies (12)
 // @shortBadge: 🇹🇼 中華民國邦交國
 // @defaultVisible: false
+// @legend: true
 // @color.default: #1e2430
-// @color.taiwan: #0ea5e9
-// @color.ally: #22c55e
+// @color.taiwan: #0ea5e9 | 中華民國 (台灣)
+// @color.ally: #22c55e | 現存正式邦交國 (12 國) | 歐 1、非 1、拉美與加勒比 7、亞太 3
 Target,Color,Label
 *,default,
 // Taiwan (ROC)

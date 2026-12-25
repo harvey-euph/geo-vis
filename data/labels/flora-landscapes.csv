@@ -1,0 +1,666 @@
+// @id: flora-landscapes
+// @nameZh: 全球辨識性植物與植被品種
+// @nameEn: Diagnostic Roadside Flora & Plant Species
+// @shortBadge: 🌵 辨識植物品種
+// @defaultVisible: false
+// @legend: true
+// @color.default: #1e2430
+// @color.cactus_succulent: #d97706 | 仙人掌／龍舌蘭／多肉帶 | 巨人柱、Cardón、團扇、Mandacaru、箭袋樹、燭台大戟
+// @color.palm_tropical: #15803d | 棕櫚／油棕／糖棕／檳榔 | 油棕園、糖棕、大王椰子、菜棕、蠟棕櫚、檳榔、號角樹
+// @color.araucaria_southern: #0f766e | 南半球特有針葉／樹蕨 | 巴西松、猴謎樹、紐西蘭捲心菜樹與銀蕨、南山毛櫸
+// @color.eucalyptus_acacia: #b45309 | 尤加利／金合歡／猴麵包樹 | 澳洲白皮桉與刺草、東非傘狀金合歡、猴麵包樹、塞拉多
+// @color.mediterranean_olive: #657a30 | 橄欖／絲柏／軟木櫟／凡波斯 | 義大利絲柏、剝皮軟木櫟、橄欖園、西開普凡波斯、智利酒椰
+// @color.birch_conifer: #1e4d3b | 白樺／赤松／雲杉／杉木 | 芬蘭與俄國白樺＋赤松、西伯利亞落葉松、花旗松、日本杉
+// @color.temperate_broadleaf: #2f6e52 | 橡樹／糖楓／山毛櫸／竹茶 | 英國樹籬石楠、美東糖楓、美南西班牙苔與葛藤、毛竹茶山
+// @color.grassland_crop: #a38b43 | 草原／向日葵／三齒蒿艾草 | 烏克蘭向日葵、美國大盆地艾草、玉米油菜帶、彭巴與針茅
+// @color.desert_oasis: #c8965a | 椰棗／梭梭／胡楊／龍血樹 | 阿拉伯與撒哈拉椰棗、中亞梭梭、新疆胡楊、索科特拉龍血樹
+// @color.tundra_moss: #8aa2b8 | 苔蘚／魯冰花／極地無樹帶 | 冰島魯冰花＋熔岩苔蘚、北極地衣、喜馬拉雅杜鵑與高寒草甸
+Target,Color,Label
+*,default,
+ATA,tundra_moss,"地衣·南極髮草\n(極地無木)"
+GRL,tundra_moss,"矮樺·北極柳\n地衣苔原"
+ISL,tundra_moss,"★ 紫色魯冰花 (Lupine)\n厚綠熔岩苔蘚(無樹)"
+117,tundra_moss,"★ 叢生 tussac 草\n(無原生樹)"
+NOR,birch_conifer,"挪威雲杉·毛樺\n歐洲赤松"
+SWE,birch_conifer,"★ 歐洲赤松+白樺\n挪威雲杉"
+FIN,birch_conifer,"★ 白樺(白皮)+赤松(橘皮)\n大片極齊針葉林"
+EST,birch_conifer,"白樺·歐洲赤松\n泥炭沼澤松"
+LVA,birch_conifer,"白樺·赤松\n歐洲雲杉"
+LTU,birch_conifer,"白樺·橡樹\n赤松路樹"
+GBR,temperate_broadleaf,"★ 山楂樹籬 (Hedgerow)\n紫色石楠花 (Heather)"
+IRL,temperate_broadleaf,"金雀花 (黃花刺灌)\n山楂樹籬·白蠟樹"
+FRA,temperate_broadleaf,"★ 薰衣草(普羅旺斯)\n懸鈴木路樹·葡萄園"
+MCO,mediterranean_olive,"加拿利海棗·夾竹桃"
+BEL,temperate_broadleaf,"歐洲山毛櫸·白楊\n成排路邊喬木"
+NLD,temperate_broadleaf,"★ 鬱金香花田\n頭狀修剪柳樹(運河邊)"
+LUX,temperate_broadleaf,"歐洲山毛櫸·橡樹"
+DEU,temperate_broadleaf,"歐洲雲杉·山毛櫸\n油菜花田"
+DNK,temperate_broadleaf,"歐洲山毛櫸·油菜田\n防風林灌木籬"
+POL,birch_conifer,"★ 白樺·赤松\n成排白皮路樹"
+CZE,temperate_broadleaf,"歐洲雲杉·啤酒花棚\n油菜田"
+SVK,temperate_broadleaf,"歐洲山毛櫸·雲杉"
+HUN,grassland_crop,"★ 刺槐 (Black Locust)\n大片向日葵田"
+CHE,birch_conifer,"歐洲落葉松·雲杉\n高山牧草"
+LIE,birch_conifer,"歐洲雲杉·山毛櫸"
+AUT,birch_conifer,"挪威雲杉·落葉松\n冷杉林"
+SVN,temperate_broadleaf,"山毛櫸·奧地利黑松"
+HRV,mediterranean_olive,"義大利絲柏·橄欖\n地中海松(沿海)"
+BIH,temperate_broadleaf,"歐洲山毛櫸·黑松"
+SRB,temperate_broadleaf,"橡樹·李樹園\n向日葵玉米田"
+MNE,mediterranean_olive,"地中海絲柏·黑松\n橄欖樹"
+XKX,temperate_broadleaf,"橡樹·山毛櫸"
+ALB,mediterranean_olive,"橄欖樹·義大利絲柏\n地中海灌叢"
+MKD,temperate_broadleaf,"橡樹·菸草田\n地中海松"
+ROU,temperate_broadleaf,"山毛櫸·刺槐\n向日葵田"
+MDA,grassland_crop,"核桃路樹·葡萄園\n向日葵"
+BGR,temperate_broadleaf,"★ 大馬士革玫瑰谷\n向日葵·山毛櫸"
+BLR,birch_conifer,"★ 白樺·赤松\n成排白幹路樹"
+UKR,grassland_crop,"★ 大片向日葵田\n鑽天楊 (Lombardy Poplar)"
+ESP,mediterranean_olive,"★ 橄欖園(安達盧西亞)\n剝皮軟木櫟·團扇仙人掌"
+AND,birch_conifer,"歐洲赤松·高山松"
+PRT,mediterranean_olive,"★ 剝皮軟木櫟 (Cork Oak)\n大片外來尤加利林"
+ITA,mediterranean_olive,"★ 義大利絲柏 (鉛筆尖樹)\n傘松 (Stone Pine)·橄欖"
+SMR,mediterranean_olive,"義大利絲柏·橄欖"
+VAT,mediterranean_olive,"義大利傘松 (Stone Pine)"
+MLT,cactus_succulent,"★ 團扇仙人掌 (Opuntia)\n角豆樹·石灰岩牆"
+GRC,mediterranean_olive,"★ 橄欖樹·義大利絲柏\n路邊粉白夾竹桃"
+CYP,mediterranean_olive,"橄欖·絲柏·角豆樹"
+TUR,mediterranean_olive,"鑽天楊 (內陸河谷)\n橄欖·安那托利亞黑松"
+GEO,temperate_broadleaf,"高加索冷杉·葡萄園\n核桃與板栗"
+ARM,grassland_crop,"杏樹·鑽天楊\n高山乾草原"
+AZE,grassland_crop,"石榴·懸鈴木\n半荒漠檉柳"
+SYR,desert_oasis,"橄欖·椰棗\n沙漠刺灌叢"
+LBN,mediterranean_olive,"★ 黎巴嫩雪松 (水平層冠)\n橄欖樹"
+ISR,mediterranean_olive,"椰棗·橄欖·絲柏\n外來尤加利"
+118,mediterranean_olive,"椰棗·橄欖·柑橘"
+129,mediterranean_olive,"古橄欖樹·絲柏"
+JOR,desert_oasis,"橄欖(北)·椰棗\n乾旱刺槐灌叢"
+IRQ,desert_oasis,"★ 椰棗林 (Date Palm)\n檉柳灌叢"
+IRN,desert_oasis,"開心果·鑽天楊\n椰棗(南)·鹽漠灌叢"
+KWT,desert_oasis,"椰棗·牧豆樹灌叢"
+BHR,desert_oasis,"椰棗·牧豆樹 (Tree of Life)"
+QAT,desert_oasis,"椰棗·灰紅樹林"
+ARE,desert_oasis,"★ 椰棗·蓋夫樹 (Ghaf)\n沙漠灌叢"
+OMN,desert_oasis,"★ 乳香樹 (Frankincense)\n椰棗綠洲"
+SAU,desert_oasis,"★ 椰棗 (Date Palm)\n沙漠金合歡 (Acacia)"
+YEM,desert_oasis,"★ 龍血樹 (索科特拉倒傘冠)\n卡特茶 (Qat) 梯田"
+AFG,desert_oasis,"鑽天楊·開心果\n興都庫什荒漠灌叢"
+PAK,desert_oasis,"喜馬拉雅雪松(北)\n印度黃檀·椰棗(南)"
+TKM,desert_oasis,"★ 梭梭 (Saxaul)\n卡拉庫姆荒漠灌叢"
+UZB,desert_oasis,"鑽天楊·棉花田\n梭梭荒漠灌木"
+KGZ,birch_conifer,"★ 天山雪嶺雲杉 (細長塔冠)\n核桃林·高山草甸"
+TJK,tundra_moss,"鑽天楊(河谷)·杜松\n帕米爾高寒灌叢"
+MNG,grassland_crop,"無樹羽茅草原\n西伯利亞落葉松(北)"
+TWN,palm_tropical,"★ 檳榔樹 (滿山細高幹)\n榕樹氣根·麻竹·檜木"
+KOR,birch_conifer,"★ 韓國赤松 (扭曲紅皮)\n銀杏路樹·水杉"
+PRK,birch_conifer,"赤松·蒙古櫟\n落葉松"
+NPL,tundra_moss,"★ 高山杜鵑 (Rhododendron)\n喜馬拉雅雪松·冷杉"
+BTN,birch_conifer,"喜馬拉雅藍松·柏樹\n杜鵑林"
+BGD,palm_tropical,"★ 檳榔樹·椰子·竹叢\n孫德爾本斯紅樹林"
+LKA,palm_tropical,"★ 錫蘭茶園(高地)\n密集椰林·橡膠樹"
+MDV,palm_tropical,"椰子樹·草海桐\n露兜樹"
+MMR,palm_tropical,"★ 柚木 (Teak)·糖棕\n高大叢生竹林"
+THA,palm_tropical,"★ 橡膠林(南)·糖棕(東北)\n油棕(南)·香蕉柚木"
+LAO,palm_tropical,"柚木·竹林\n熱帶季風龍腦香"
+KHM,palm_tropical,"★ 糖棕樹 (Sugar Palm)\n平地孤立黑幹扇葉"
+VNM,palm_tropical,"竹林·木麻黃·香蕉\n橡膠樹(南)·咖啡(高地)"
+MYS,palm_tropical,"★ 油棕園 (Oil Palm 整排羽葉)\n橡膠樹·龍腦香"
+SGP,palm_tropical,"★ 雨豆樹 (巨大傘冠路樹)\n旅人蕉·棕櫚"
+BRN,palm_tropical,"原始龍腦香巨樹\n水椰紅樹林"
+PHL,palm_tropical,"★ 密集椰子林 (Coconut)\n香蕉·竹叢·大花紫薇"
+TLS,eucalyptus_acacia,"白檀 (Sandalwood)\n帝汶桉樹·糖棕"
+PNG,palm_tropical,"西谷椰子 (Sago Palm)\n南洋杉·巨型雨林樹"
+NZL,araucaria_southern,"★ 捲心菜樹 (Cabbage Tree)\n銀蕨·巨型樹蕨·魯冰花"
+FJI,palm_tropical,"椰林·雨豆樹\n熱帶露兜樹"
+SLB,palm_tropical,"椰林·龍腦香雨林"
+VUT,palm_tropical,"巨大榕樹·椰林"
+WSM,palm_tropical,"麵包樹·椰子林"
+TON,palm_tropical,"椰林·諾福克松·露兜樹"
+KIR,palm_tropical,"椰子樹·露兜樹"
+TUV,palm_tropical,"椰子樹·麵包樹"
+NRU,palm_tropical,"椰林·瓊崖海棠"
+FSM,palm_tropical,"紅樹林·椰子·麵包樹"
+MHL,palm_tropical,"椰子樹·露兜樹"
+PLW,palm_tropical,"熱帶露兜樹·紅樹林"
+MAR,mediterranean_olive,"★ 阿甘樹 (Argan 羊爬樹)\n椰棗·阿特拉斯雪松"
+DZA,desert_oasis,"椰棗綠洲·阿勒頗松\n團扇仙人掌(北)"
+TUN,mediterranean_olive,"★ 密集橄欖園·團扇仙人掌\n南部椰棗綠洲"
+LBY,desert_oasis,"椰棗綠洲·檉柳\n沙漠刺槐"
+EGY,desert_oasis,"★ 椰棗樹 (Date Palm)\n尼羅河甘蔗與香蕉"
+ESH,desert_oasis,"耐旱大戟灌叢\n沙漠金合歡"
+MRT,desert_oasis,"沙漠金合歡·椰棗"
+MLI,eucalyptus_acacia,"猴麵包樹·乳木果\n薩赫勒刺槐"
+NER,desert_oasis,"薩赫勒金合歡\n猴麵包樹(南)"
+TCD,desert_oasis,"阿拉伯膠樹 (Acacia)\n沙漠椰棗(北)"
+SDN,desert_oasis,"★ 阿拉伯膠樹 (Acacia senegal)\n椰棗(尼羅河)"
+DJI,desert_oasis,"傘狀金合歡·多姆棕櫚"
+ERI,cactus_succulent,"燭台大戟 (Euphorbia)\n傘狀金合歡"
+SOM,desert_oasis,"★ 乳香與沒藥刺灌叢\n傘狀金合歡"
+SEN,eucalyptus_acacia,"★ 猴麵包樹 (Baobab 瓶幹)\n金合歡·腰果樹"
+GMB,eucalyptus_acacia,"猴麵包樹·紅樹林\n油棕"
+CPV,cactus_succulent,"龍血樹·木麻黃\n龍舌蘭·刺槐"
+GNB,palm_tropical,"油棕·腰果樹·紅樹林"
+GIN,palm_tropical,"油棕·木棉樹 (Kapok)\n芒果樹"
+SLE,palm_tropical,"油棕·木棉巨樹"
+LBR,palm_tropical,"★ 橡膠樹園 (Firestone)\n油棕·雨林"
+CIV,palm_tropical,"可可樹·油棕·橡膠林"
+GHA,palm_tropical,"油棕·可可·木棉\n乳木果(北)"
+TGO,palm_tropical,"油棕·猴麵包樹(北)\n柚木"
+BEN,palm_tropical,"油棕·乳木果·猴麵包樹"
+BFA,eucalyptus_acacia,"★ 乳木果樹 (Shea)\n猴麵包樹·金合歡"
+NGA,palm_tropical,"油棕(南)·猴麵包樹(北)\n紅樹林·芒果樹"
+CMR,palm_tropical,"油棕·香蕉·木棉\n金合歡(北)"
+GNQ,palm_tropical,"赤道雨林·油棕·木棉"
+STP,palm_tropical,"可可樹·油棕·麵包樹"
+GAB,palm_tropical,"★ 奧古曼木 (Okoumé)\n密集剛果雨林"
+COG,palm_tropical,"油棕·剛果巨樹密林"
+COD,palm_tropical,"油棕·木棉·剛果雨林"
+CAF,eucalyptus_acacia,"稀樹草原疏林·油棕"
+SSD,eucalyptus_acacia,"紙莎草 (蘇德沼澤)\n金合歡"
+ETH,cactus_succulent,"★ 燭台大戟 (似仙人掌)\n外來尤加利·咖啡·傘槐"
+KEN,eucalyptus_acacia,"★ 傘狀金合歡 (平頂刺槐)\n茶園·尤加利·燭台大戟"
+TZA,eucalyptus_acacia,"★ 傘狀金合歡·猴麵包樹\n劍麻田 (Sisal)"
+UGA,palm_tropical,"★ 芭蕉園 (Matoke)\n燭台大戟·傘槐"
+RWA,eucalyptus_acacia,"茶園·外來尤加利\n芭蕉梯田"
+BDI,eucalyptus_acacia,"芭蕉·咖啡·尤加利"
+AGO,eucalyptus_acacia,"米翁博 (Miombo) 疏林\n猴麵包樹·百歲蘭(西南)"
+ZMB,eucalyptus_acacia,"★ 米翁博 (Miombo) 疏林\n猴麵包樹"
+MWI,eucalyptus_acacia,"猴麵包樹·米翁博\n茶園(南)"
+MOZ,eucalyptus_acacia,"椰子樹(沿海)·腰果\n猴麵包樹·米翁博"
+ZWE,eucalyptus_acacia,"猴麵包樹·米翁博\n藍花楹 (Jacaranda)"
+BWA,eucalyptus_acacia,"★ 莫帕尼樹 (Mopane 蝶形葉)\n猴麵包樹·傘槐"
+NAM,cactus_succulent,"★ 箭袋樹 (Quiver Tree)\n百歲蘭 (Welwitschia)"
+LSO,grassland_crop,"螺旋蘆薈 (Spiral Aloe)\n無樹高山草原"
+SWZ,eucalyptus_acacia,"甘蔗·馬魯拉樹·蘆薈"
+MDG,eucalyptus_acacia,"★ 猴麵包樹 (6特有種)\n旅人蕉(巨扇)·章魚樹(南)"
+COM,palm_tropical,"依蘭花樹·丁香·椰林"
+MUS,palm_tropical,"甘蔗田·旅人蕉·木麻黃"
+SYC,palm_tropical,"★ 海椰子 (Coco de Mer)\n椰林"
+GTM,palm_tropical,"號角樹 (Cecropia)\n咖啡遮蔭樹·中美洲松"
+BLZ,palm_tropical,"桃花心木·加勒比松\n紅樹林"
+HND,palm_tropical,"加勒比松·香蕉園\n號角樹"
+SLV,palm_tropical,"咖啡遮蔭林·熱帶落葉樹"
+NIC,palm_tropical,"雞蛋花·號角樹\n大王椰子"
+CRI,palm_tropical,"★ 號角樹 (白底掌葉)\n巨葉雨林·油棕(太平洋)"
+PAN,palm_tropical,"巴拿馬樹·號角樹\n紅樹林·香蕉"
+CUB,palm_tropical,"★ 大王椰子 (光滑白柱幹)\n大片甘蔗田"
+BHS,palm_tropical,"加勒比松·椰林·木麻黃"
+JAM,palm_tropical,"椰林·藍山咖啡·香蕉\n竹叢"
+HTI,cactus_succulent,"仙人掌刺灌叢·大王椰子\n芒果樹"
+DOM,palm_tropical,"★ 大王椰子 (Royal Palm)\n椰林·加勒比松"
+TTO,palm_tropical,"大王椰子·竹林·紅樹林"
+BRB,palm_tropical,"甘蔗·大王椰子·木麻黃"
+ATG,palm_tropical,"刺槐乾林·椰林"
+DMA,palm_tropical,"香蕉·樹蕨·密林"
+GRD,palm_tropical,"肉豆蔻樹·可可·椰林"
+KNA,palm_tropical,"甘蔗·猴莢樹·棕櫚"
+LCA,palm_tropical,"香蕉園·椰林"
+VCT,palm_tropical,"香蕉·麵包樹·椰林"
+COL,palm_tropical,"★ 蠟棕櫚 (60m極細高棕)\n號角樹 (Cecropia)·咖啡"
+VEN,eucalyptus_acacia,"莫里切棕 (Moriche)\n亞諾斯草原·燭台仙人掌(北)"
+GUY,palm_tropical,"綠心木·紅樹林·椰林"
+SUR,palm_tropical,"亞馬遜密林·號角樹"
+ECU,palm_tropical,"香蕉園·號角樹\n安地斯尤加利(高地)"
+BOL,cactus_succulent,"安地斯柱狀仙人掌\n托拉灌木 (Thola)·古柯"
+PRY,eucalyptus_acacia,"★ 酒瓶樹 (Palo Borracho)\n破斧樹 (Quebracho)·馬黛"
+URY,grassland_crop,"★ 外來尤加利防風林\n布蒂亞棕櫚 (東)·牧草"
+ARG::Buenos Aires,grassland_crop,"彭巴草 (Pampas Grass)\n外來尤加利防風帶"
+ARG::Catamarca,cactus_succulent,
+ARG::Chaco,eucalyptus_acacia,"★ 破斧樹 (Quebracho)\n酒瓶樹 (Palo Borracho)"
+ARG::Chubut,grassland_crop,
+ARG::Ciudad Autónoma de Buenos Aires,grassland_crop,
+ARG::Corrientes,palm_tropical,"雅泰棕櫚 (Yatay)\n尤加利·松樹林"
+ARG::Córdoba,grassland_crop,"牧豆樹 (Algarrobo)\n彭巴大豆牧原"
+ARG::Formosa,eucalyptus_acacia,
+ARG::Jujuy,cactus_succulent,
+ARG::La Pampa,grassland_crop,
+ARG::La Rioja,cactus_succulent,"雜酚油灌木 (Jarilla)\n柱狀仙人掌"
+ARG::Mendoza,mediterranean_olive,"雜酚油灌木·鑽天楊路樹\n大片葡萄園"
+ARG::Misiones,araucaria_southern,"★ 巴西松 (Paraná Pine)\n馬黛茶園 (Yerba Mate)"
+ARG::Neuquén,araucaria_southern,"★ 猴謎樹 (Monkey Puzzle)\n南山毛櫸"
+ARG::Río Negro,grassland_crop,"巴塔哥尼亞刺叢 (Coirón)\n低矮風吹灌木"
+ARG::Salta,cactus_succulent,"★ 安地斯大柱仙人掌\n(Cardón Grande 直立高柱)"
+ARG::San Juan,cactus_succulent,
+ARG::San Luis,grassland_crop,
+ARG::Santa Cruz,grassland_crop,"金黃針茅叢草 (Coirón)\n(幾乎無樹)"
+ARG::Santa Fe,grassland_crop,
+ARG::Santiago del Estero,eucalyptus_acacia,
+ARG::Tierra del Fuego,araucaria_southern,"南山毛櫸 (Lenga 紅秋葉)\n泥炭沼澤"
+ARG::Tucumán,palm_tropical,
+AUS::Australian Capital Territory,eucalyptus_acacia,
+AUS::New South Wales,eucalyptus_acacia,"★ 尤加利/桉樹 (白灰脫皮幹)\n金合歡 (Wattle 黃花)"
+AUS::Northern Territory,eucalyptus_acacia,"★ 刺草 (Spinifex) + 白蟻丘\n稀樹桉樹 (Gum)"
+AUS::Other Territories,palm_tropical,
+AUS::Queensland,eucalyptus_acacia,"尤加利疏林·瓶幹樹\n甘蔗與熱帶棕櫚(北)"
+AUS::South Australia,eucalyptus_acacia,"矮生多幹桉樹 (Mallee)\n鹽灌木 (Saltbush)"
+AUS::Tasmania,araucaria_southern,"★ 巨型樹蕨 (Dicksonia)\n塔斯馬尼亞南山毛櫸"
+AUS::Victoria,eucalyptus_acacia,"巨型山灰桉 (Mountain Ash)\n樹蕨·牧草"
+AUS::Western Australia,eucalyptus_acacia,"★ 草樹 (Xanthorrhoea 黑幹)\n刺草 (Spinifex)·紅土桉樹"
+BRA::Acre,palm_tropical,"野生橡膠樹·巴西堅果"
+BRA::Alagoas,cactus_succulent,
+BRA::Amapa,palm_tropical,
+BRA::Amazonas,palm_tropical,"號角樹 (Cecropia)·巴西堅果\n阿薩伊棕櫚 (Açaí)"
+BRA::Bahia,cactus_succulent,"★ 燭台仙人掌 (Mandacaru)\n白幹刺灌叢 (Caatinga)"
+BRA::Ceara,cactus_succulent,"★ 卡諾巴棕櫚 (Carnaúba)\nMandacaru 仙人掌"
+BRA::Distrito Federal,eucalyptus_acacia,
+BRA::Espirito Santo,palm_tropical,
+BRA::Goias,eucalyptus_acacia,"★ 塞拉多扭曲厚皮樹\n布里蒂棕櫚 (Buriti 溪邊)"
+BRA::Maranhao,palm_tropical,"★ 巴巴蘇棕櫚 (Babassu)\n極密集高大羽狀棕"
+BRA::Mato Grosso,eucalyptus_acacia,"塞拉多扭曲矮木\n大片大豆與牧場"
+BRA::Mato Grosso do Sul,eucalyptus_acacia,"黃花風鈴木 (Ipê)\n卡蘭達棕櫚 (潘塔納)"
+BRA::Minas Gerais,eucalyptus_acacia,"外來尤加利·咖啡\n塞拉多矮木·風鈴木"
+BRA::Para,palm_tropical,"阿薩伊棕櫚·巴西堅果\n牧場孤立巨樹"
+BRA::Paraiba,cactus_succulent,
+BRA::Parana,araucaria_southern,"★ 巴西松 (Paraná Pine)\n極具辨識度平頂傘狀冠"
+BRA::Pernambuco,cactus_succulent,
+BRA::Piaui,cactus_succulent,
+BRA::Rio Grande do Norte,cactus_succulent,
+BRA::Rio Grande do Sul,grassland_crop,"牧草草原·外來尤加利\n巴西松(北端)"
+BRA::Rio de Janeiro,palm_tropical,"號角樹 (Cecropia)\n大王椰子·花崗岩林"
+BRA::Rondonia,palm_tropical,
+BRA::Roraima,palm_tropical,
+BRA::Santa Catarina,araucaria_southern,"★ 巴西松 (Paraná Pine)\n外來松樹"
+BRA::Sao Paulo,temperate_broadleaf,"甘蔗田·外來尤加利\n號角樹·大西洋林"
+BRA::Sergipe,cactus_succulent,
+BRA::Tocantins,eucalyptus_acacia,
+CAN::Alberta,grassland_crop,"★ 亮黃油菜花田 (Canola)\n白雲杉·顫楊"
+CAN::British Columbia,birch_conifer,"★ 花旗松·西部紅雪松\n西加雲杉 (極高筆直)"
+CAN::Manitoba,birch_conifer,"黑雲杉·班克松\n小麥油菜(南)"
+CAN::New Brunswick,temperate_broadleaf,"香脂冷杉·糖楓\n紅雲杉"
+CAN::Newfoundland and Labrador,birch_conifer,"香脂冷杉·黑雲杉\n泥炭苔原"
+CAN::Northwest Territories,tundra_moss,"矮化黑雲杉\n地衣苔原"
+CAN::Nova Scotia,temperate_broadleaf,
+CAN::Nunavut,tundra_moss,"極地地衣·矮柳\n(完全無樹)"
+CAN::Ontario,birch_conifer,"★ 糖楓(南)·黑雲杉(北)\n紙皮樺·白松"
+CAN::Prince Edward Island,temperate_broadleaf,
+CAN::Quebec,birch_conifer,"糖楓·香脂冷杉\n黑雲杉泰加林"
+CAN::Saskatchewan,grassland_crop,"小麥·油菜花田\n矮顫楊林 (Aspen Parkland)"
+CAN::Yukon,birch_conifer,"白雲杉·黑雲杉\n極地矮樺"
+CHL::Región Metropolitana de Santiago,mediterranean_olive,"★ 智利酒椰 (粗灰象腿幹)\n葡萄園·刺槐 (Espino)"
+CHL::Región de Antofagasta,desert_oasis,"★ 幾乎零植物 (極旱沙漠)\n零星羅望子樹 (Tamarugo)"
+CHL::Región de Arica y Parinacota,desert_oasis,
+CHL::Región de Atacama,cactus_succulent,
+CHL::Región de Aysén del Gral. Ibáñez del Campo,araucaria_southern,"南山毛櫸 (Lenga)\n巴塔哥尼亞柏"
+CHL::Región de Coquimbo,cactus_succulent,"★ 科帕奧柱狀仙人掌\n(Eulychnia 霧漠多臂)"
+CHL::Región de La Araucanía,araucaria_southern,"★ 猴謎樹 (Monkey Puzzle)\n鱗片狀枝條南洋杉"
+CHL::Región de Los Lagos,araucaria_southern,"★ 大葉智利大黃 (Nalca)\n南山毛櫸·智利柏"
+CHL::Región de Los Ríos,araucaria_southern,
+CHL::Región de Magallanes y Antártica Chilena,tundra_moss,"風吹歪南山毛櫸\n金黃叢生針茅草"
+CHL::Región de Tarapacá,desert_oasis,
+CHL::Región de Valparaíso,mediterranean_olive,
+CHL::Región de Ñuble,araucaria_southern,
+CHL::Región del Bío-Bío,araucaria_southern,
+CHL::Región del Libertador Bernardo O'Higgins,mediterranean_olive,
+CHL::Región del Maule,mediterranean_olive,
+CHN::Anhui Province,temperate_broadleaf,
+CHN::Beijing Municipality,temperate_broadleaf,
+CHN::Chongqing Municipality,temperate_broadleaf,
+CHN::Fujian Province,temperate_broadleaf,"馬尾松·茶園·毛竹\n榕樹(沿海)"
+CHN::Gansu Province,desert_oasis,"紅柳·梭梭·白楊防風帶"
+CHN::Guangxi Zhuang Autonomous Region,palm_tropical,"大片桉樹人工林·甘蔗\n竹叢·榕樹"
+CHN::Guangdong Province,palm_tropical,"★ 榕樹 (垂鬚氣根)\n桉樹人工林·荔枝"
+CHN::Guizhou Province,temperate_broadleaf,"馬尾松·柏木·竹叢"
+CHN::Hainan Province,palm_tropical,"椰子林·橡膠樹\n檳榔園"
+CHN::Hebei Province,temperate_broadleaf,"★ 成排楊樹 (白楊路樹)\n冬小麥與果園"
+CHN::Heilongjiang Province,birch_conifer,"興安落葉松·紅松\n白樺 (黑土針闊林)"
+CHN::Henan Province,temperate_broadleaf,
+CHN::Hong Kong Special Administrative Region,palm_tropical,
+CHN::Hubei Province,temperate_broadleaf,
+CHN::Hunan Province,temperate_broadleaf,"杉木·毛竹·油茶樹"
+CHN::Inner Mongolia Autonomous Region,grassland_crop,"針茅大草原·白樺(東)\n梭梭荒漠(西)"
+CHN::Jiangsu Province,temperate_broadleaf,"水杉路樹·楊柳\n稻麥農田"
+CHN::Jiangxi Province,temperate_broadleaf,
+CHN::Jilin Province,birch_conifer,"長白山紅松·白樺\n玉米田"
+CHN::Liaoning Province,temperate_broadleaf,
+CHN::Macau Special Administrative Region,palm_tropical,
+CHN::Ningxia Hui Autonomous Region,desert_oasis,
+CHN::Qinghai Province,tundra_moss,"高寒草原·油菜花(青海湖)"
+CHN::Shaanxi Province,grassland_crop,"刺槐·楊樹 (黃土固沙)\n秦嶺冷杉"
+CHN::Shandong Province,temperate_broadleaf,
+CHN::Shanghai Municipality,temperate_broadleaf,
+CHN::Shanxi Province,grassland_crop,
+CHN::Sichuan Province,temperate_broadleaf,"慈竹·楠竹林\n川西雲杉冷杉"
+CHN::Tianjin Municipality,temperate_broadleaf,
+CHN::Tibet Autonomous Region,tundra_moss,"高寒嵩草草甸\n墊狀灌木(無喬木)"
+CHN::Xinjiang Uyghur Autonomous Region,desert_oasis,"★ 胡楊 (Populus euphratica)\n天山雪嶺雲杉·紅柳"
+CHN::Yunnan Province,palm_tropical,"橡膠樹(南)·普洱茶樹\n雲南松·外來尤加利"
+CHN::Zhejiang Province,temperate_broadleaf,"★ 毛竹林·龍井茶山\n水杉與樟樹"
+IDN::Aceh,palm_tropical,
+IDN::Bali,palm_tropical,"椰子樹·雞蛋花\n稻田香蕉"
+IDN::Bangka-Belitung Islands,palm_tropical,
+IDN::Banten,palm_tropical,
+IDN::Bengkulu,palm_tropical,
+IDN::Central Java,palm_tropical,
+IDN::Central Kalimantan,palm_tropical,"★ 油棕園·龍腦香巨樹\n橡膠樹"
+IDN::Central Sulawesi,palm_tropical,"椰林·丁香·可可\n西谷椰子"
+IDN::East Java,palm_tropical,"柚木人工林·甘蔗\n椰林·木麻黃"
+IDN::East Kalimantan,palm_tropical,
+IDN::East Nusa Tenggara,eucalyptus_acacia,"★ 朗塔棕櫚 (Lontar 扇葉)\n乾燥金合歡·檀香"
+IDN::Gorontalo,palm_tropical,
+IDN::Jakarta Special Capital Region,palm_tropical,
+IDN::Jambi,palm_tropical,
+IDN::Lampung,palm_tropical,
+IDN::Maluku,palm_tropical,"★ 丁香·肉豆蔻香料樹\n西谷椰子"
+IDN::North Kalimantan,palm_tropical,
+IDN::North Maluku,palm_tropical,
+IDN::North Sulawesi,palm_tropical,
+IDN::North Sumatra,palm_tropical,"★ 油棕園 (Oil Palm 整排)\n橡膠樹·蘇門答臘松"
+IDN::Papua,palm_tropical,"西谷椰子·南洋杉\n原始龍腦香雨林"
+IDN::Riau,palm_tropical,"★ 無盡油棕園 (Oil Palm)\n泥炭相思樹"
+IDN::Riau Islands,palm_tropical,
+IDN::South Kalimantan,palm_tropical,
+IDN::South Sulawesi,palm_tropical,
+IDN::South Sumatra,palm_tropical,
+IDN::Southeast Sulawesi,palm_tropical,
+IDN::Special Region of Yogyakarta,palm_tropical,
+IDN::West Java,palm_tropical,"茶園·香蕉·椰林\n合歡樹 (Sengon)"
+IDN::West Kalimantan,palm_tropical,
+IDN::West Nusa Tenggara,eucalyptus_acacia,
+IDN::West Papua,palm_tropical,
+IDN::West Sulawesi,palm_tropical,
+IDN::West Sumatra,palm_tropical,
+IND::Andaman and Nicobar Islands,palm_tropical,"紅樹林·龍腦香巨樹"
+IND::Andhra Pradesh,palm_tropical,"糖棕 (Palmyra)·椰子\n印楝與芒果"
+IND::Arunāchal Pradesh,temperate_broadleaf,
+IND::Assam,temperate_broadleaf,"★ 阿薩姆茶園 (配遮蔭樹)\n巨竹·檳榔樹"
+IND::Bihār,temperate_broadleaf,
+IND::Chandīgarh,grassland_crop,
+IND::Chhattīsgarh,eucalyptus_acacia,
+IND::Delhi,eucalyptus_acacia,
+IND::Dādra and Nagar Haveli and Damān and Diu,eucalyptus_acacia,
+IND::Goa,palm_tropical,
+IND::Gujarāt,eucalyptus_acacia,"牧豆樹刺灌叢·棉花\n印楝樹 (Neem)"
+IND::Haryāna,grassland_crop,
+IND::Himāchal Pradesh,birch_conifer,"★ 喜馬拉雅雪松 (Deodar)\n藍松·蘋果園"
+IND::Jammu and Kashmīr,birch_conifer,"★ 喀什米爾懸鈴木 (Chinar)\n鑽天楊·喜馬拉雅雪松"
+IND::Jhārkhand,eucalyptus_acacia,
+IND::Karnātaka,palm_tropical,"檳榔園·檀香·咖啡\n椰林"
+IND::Kerala,palm_tropical,"★ 超高密椰子林 (Coconut)\n橡膠樹·香蕉·檳榔"
+IND::Ladākh,tundra_moss,"河谷白楊與柳樹\n高寒荒漠(幾無草木)"
+IND::Lakshadweep,palm_tropical,
+IND::Madhya Pradesh,eucalyptus_acacia,"柚木 (Teak)·娑羅樹\n榕樹與印楝"
+IND::Mahārāshtra,eucalyptus_acacia,"柚木·刺槐·甘蔗\n榕樹"
+IND::Manipur,temperate_broadleaf,
+IND::Meghālaya,temperate_broadleaf,
+IND::Mizoram,temperate_broadleaf,
+IND::Nāgāland,temperate_broadleaf,
+IND::Odisha,palm_tropical,"椰林·娑羅樹·木麻黃"
+IND::Puducherry,palm_tropical,
+IND::Punjab,grassland_crop,"成排白楊·外來尤加利\n小麥稻田"
+IND::Rājasthān,cactus_succulent,"★ 凱吉里樹 (Khejri 刺槐)\n燭台大戟 (似仙人掌)"
+IND::Sikkim,tundra_moss,
+IND::Tamil Nādu,palm_tropical,"★ 糖棕樹 (Palmyra 單幹扇葉)\n椰林·香蕉·羅望子"
+IND::Telangāna,eucalyptus_acacia,
+IND::Tripura,palm_tropical,
+IND::Uttar Pradesh,temperate_broadleaf,"★ 印楝樹 (Neem)·芒果林\n榕樹·菩提樹"
+IND::Uttarākhand,birch_conifer,
+IND::West Bengal,palm_tropical,"椰林·檳榔·竹叢\n大吉嶺茶園(北)"
+JPN::Aichi Prefecture,temperate_broadleaf,
+JPN::Akita,birch_conifer,
+JPN::Aomori,birch_conifer,
+JPN::Chiba,temperate_broadleaf,
+JPN::Ehime Prefecture,temperate_broadleaf,
+JPN::Fukui Prefecture,birch_conifer,
+JPN::Fukuoka Prefecture,temperate_broadleaf,
+JPN::Fukushima,birch_conifer,
+JPN::Gifu Prefecture,birch_conifer,
+JPN::Gunma,birch_conifer,
+JPN::Hiroshima,temperate_broadleaf,"日本赤松·孟宗竹林\n日本扁柏 (Hinoki)"
+JPN::Hokkaido,birch_conifer,"★ 白樺·庫頁冷杉\n落葉松防風林(極齊)"
+JPN::Hyogo Prefecture,temperate_broadleaf,
+JPN::Ibaraki,temperate_broadleaf,
+JPN::Ishikawa Prefecture,birch_conifer,
+JPN::Iwate,birch_conifer,"★ 日本杉 (Sugi 筆直錐冠)\n日本山毛櫸"
+JPN::Kagawa Prefecture,temperate_broadleaf,
+JPN::Kagoshima Prefecture,palm_tropical,"樟樹·榕樹·蘇鐵\n日本杉"
+JPN::Kanagawa,temperate_broadleaf,
+JPN::Kochi Prefecture,temperate_broadleaf,
+JPN::Kumamoto,temperate_broadleaf,
+JPN::Kyoto Prefecture,temperate_broadleaf,
+JPN::Mie Prefecture,temperate_broadleaf,
+JPN::Miyagi,birch_conifer,
+JPN::Miyazaki Prefecture,palm_tropical,
+JPN::Nagano,birch_conifer,"日本落葉松·赤松\n白樺(高地)"
+JPN::Nagasaki Prefecture,temperate_broadleaf,
+JPN::Nara Prefecture,temperate_broadleaf,
+JPN::Niigata,birch_conifer,
+JPN::Oita,temperate_broadleaf,
+JPN::Okayama Prefecture,temperate_broadleaf,
+JPN::Okinawa Prefecture,palm_tropical,"★ 蘇鐵·榕樹·琉球松\n甘蔗·紅樹林"
+JPN::Osaka Prefecture,temperate_broadleaf,
+JPN::Saga Prefecture,temperate_broadleaf,
+JPN::Saitama,temperate_broadleaf,
+JPN::Shiga,temperate_broadleaf,
+JPN::Shimane,temperate_broadleaf,
+JPN::Shizuoka,temperate_broadleaf,"★ 整齊茶樹丘陵\n日本杉·孟宗竹"
+JPN::Tochigi,birch_conifer,
+JPN::Tokushima Prefecture,temperate_broadleaf,
+JPN::Tokyo,temperate_broadleaf,
+JPN::Tottori Prefecture,temperate_broadleaf,
+JPN::Toyama,birch_conifer,
+JPN::Wakayama Prefecture,temperate_broadleaf,
+JPN::Yamagata,birch_conifer,
+JPN::Yamaguchi,temperate_broadleaf,
+JPN::Yamanashi,birch_conifer,
+KAZ::Akmola Region,grassland_crop,
+KAZ::Aktobe Region,desert_oasis,
+KAZ::Almaty,birch_conifer,
+KAZ::Almaty Region,birch_conifer,"★ 天山雪嶺雲杉\n野生蘋果起源林"
+KAZ::Astana,grassland_crop,
+KAZ::Atyrau Region,desert_oasis,
+KAZ::East Kazakhstan Region,birch_conifer,"西伯利亞落葉松·白樺"
+KAZ::Jambyl Region,desert_oasis,
+KAZ::Karaganda Region,desert_oasis,"艾草半荒漠草原\n(幾乎無樹)"
+KAZ::Kostanay Region,grassland_crop,"小麥·羽茅草原\n孤立白樺林帶"
+KAZ::Kyzylorda Region,desert_oasis,"★ 梭梭 (Saxaul)\n檉柳灌叢"
+KAZ::Mangystau Region,desert_oasis,"鹽生灌叢·梭梭\n荒漠無樹"
+KAZ::North Kazakhstan Region,grassland_crop,
+KAZ::Pavlodar Region,grassland_crop,
+KAZ::South Kazakhstan Region,desert_oasis,
+KAZ::West Kazakhstan Region,grassland_crop,
+MEX::Aguascalientes,cactus_succulent,
+MEX::Baja California,cactus_succulent,"★ 巨燭台仙人掌 (Cardón)\n象樹/倒胡蘿蔔樹 (Boojum)"
+MEX::Baja California Sur,cactus_succulent,"巨燭台仙人掌 (Cardón)\n管風琴仙人掌"
+MEX::Campeche,palm_tropical,
+MEX::Chiapas,palm_tropical,"熱帶雲霧松林\n號角樹·樹蕨"
+MEX::Chihuahua,cactus_succulent,"團扇仙人掌 (Opuntia)\n絲蘭·刺枝仙人掌·龍舌蘭"
+MEX::Coahuila de Zaragoza,cactus_succulent,
+MEX::Colima,palm_tropical,
+MEX::Distrito Federal,birch_conifer,
+MEX::Durango,birch_conifer,"墨西哥松櫟林\n乾燥仙人掌(東)"
+MEX::Guanajuato,cactus_succulent,
+MEX::Guerrero,eucalyptus_acacia,
+MEX::Hidalgo,cactus_succulent,
+MEX::Jalisco,cactus_succulent,"★ 藍色龍舌蘭 (Blue Agave)\n大片整齊藍綠尖葉田"
+MEX::Mexico,birch_conifer,"神聖冷杉 (Oyamel)\n墨西哥松·團扇仙人掌"
+MEX::Michoacan de Ocampo,birch_conifer,"神聖冷杉 (帝王斑蝶林)\n酪梨園"
+MEX::Morelos,cactus_succulent,
+MEX::Nayarit,palm_tropical,
+MEX::Nuevo Leon,cactus_succulent,
+MEX::Oaxaca,cactus_succulent,"★ 梅茲卡爾龍舌蘭 (Maguey)\n巨大管風琴仙人掌"
+MEX::Puebla,cactus_succulent,"★ 特瓦坎柱狀仙人掌林\n(Neobuxbaumia 密集高柱)"
+MEX::Queretaro de Arteaga,cactus_succulent,
+MEX::Quintana Roo,palm_tropical,
+MEX::San Luis Potosi,cactus_succulent,
+MEX::Sinaloa,cactus_succulent,
+MEX::Sonora,cactus_succulent,"★ 巨人柱 (Saguaro)\n管風琴仙人掌 (Organ Pipe)"
+MEX::Tabasco,palm_tropical,
+MEX::Tamaulipas,cactus_succulent,
+MEX::Tlaxcala,birch_conifer,
+MEX::Veracruz de Ignacio de la Llave,palm_tropical,"號角樹·香蕉·咖啡\n皇家棕櫚"
+MEX::Yucatan,palm_tropical,"★ 劍麻 (Henequen 龍舌蘭)\n低矮石灰岩熱帶林"
+MEX::Zacatecas,cactus_succulent,
+PER::Amazonas,palm_tropical,
+PER::Ancash,cactus_succulent,"★ 巨型普亞鳳梨 (10m花序)\n聖佩德羅柱狀仙人掌"
+PER::Apurímac,eucalyptus_acacia,
+PER::Arequipa,cactus_succulent,"秘魯火炬柱狀仙人掌\n乾旱灌叢"
+PER::Ayacucho,cactus_succulent,
+PER::Cajamarca,eucalyptus_acacia,
+PER::Cusco,eucalyptus_acacia,"★ 外來尤加利樹(安地斯谷)\n普亞鳳梨 (Puya)·仙人掌"
+PER::El Callao,desert_oasis,
+PER::Huancavelica,tundra_moss,
+PER::Huánuco,palm_tropical,
+PER::Ica,desert_oasis,"瓜蘭戈角豆樹 (Huarango)\n沙丘椰棗綠洲"
+PER::Junín,eucalyptus_acacia,
+PER::La Libertad,desert_oasis,
+PER::Lambayeque,desert_oasis,
+PER::Lima,desert_oasis,"★ 霧漠空氣鳳梨 (Tillandsia)\n幾無喬木沙原"
+PER::Loreto,palm_tropical,"阿瓜赫棕櫚 (Aguaje)\n號角樹·巨樹雨林"
+PER::Madre de Dios,palm_tropical,"巴西堅果巨樹\n亞馬遜雨林"
+PER::Moquegua,desert_oasis,
+PER::Municipalidad Metropolitana de Lima,desert_oasis,
+PER::Pasco,palm_tropical,
+PER::Piura,eucalyptus_acacia,"角豆樹 (Algarrobo) 旱林"
+PER::Puno,tundra_moss,"★ 托托拉蘆葦 (的的喀喀)\n金色伊丘草 (Ichu)"
+PER::San Martín,palm_tropical,
+PER::Tacna,desert_oasis,
+PER::Tumbes,eucalyptus_acacia,
+PER::Ucayali,palm_tropical,
+RUS::Adygea,temperate_broadleaf,
+RUS::Altai Krai,grassland_crop,
+RUS::Altai Republic,birch_conifer,"西伯利亞落葉松·紅松"
+RUS::Amur Oblast,birch_conifer,
+RUS::Arkhangelsk Oblast,birch_conifer,
+RUS::Astrakhan Oblast,desert_oasis,
+RUS::Bashkortostan,temperate_broadleaf,
+RUS::Belgorod Oblast,grassland_crop,
+RUS::Bryansk Oblast,temperate_broadleaf,
+RUS::Buryatia,birch_conifer,
+RUS::Chechnya,temperate_broadleaf,
+RUS::Chelyabinsk Oblast,grassland_crop,
+RUS::Chukotka Autonomous Okrug,tundra_moss,"馴鹿地衣·矮樺\n北極無樹苔原"
+RUS::Chuvashia,temperate_broadleaf,
+RUS::Dagestan,grassland_crop,"高加索杜松·乾旱灌木"
+RUS::Ingushetia,temperate_broadleaf,
+RUS::Irkutsk Oblast,birch_conifer,"歐洲赤松·白樺\n西伯利亞落葉松"
+RUS::Ivanovo Oblast,birch_conifer,
+RUS::Jewish Autonomous Oblast,temperate_broadleaf,
+RUS::Kabardino-Balkaria,temperate_broadleaf,
+RUS::Kaliningrad,temperate_broadleaf,
+RUS::Kalmykia,desert_oasis,"艾草 (Wormwood) 荒漠\n(幾乎無樹)"
+RUS::Kaluga Oblast,temperate_broadleaf,
+RUS::Kamchatka Krai,tundra_moss,"★ 岳樺 (彎曲白幹)\n矮偃松·巨大熊蔥草"
+RUS::Karachay-Cherkessia,temperate_broadleaf,
+RUS::Kemerovo Oblast,birch_conifer,
+RUS::Khabarovsk Krai,birch_conifer,"落葉松·魚鱗雲杉"
+RUS::Khakassia,grassland_crop,
+RUS::Khanty-Mansiysk Autonomous Okrug – Ugra,birch_conifer,"沼澤赤松·西伯利亞雲杉\n白樺"
+RUS::Kirov Oblast,birch_conifer,
+RUS::Komi Republic,birch_conifer,"西伯利亞雲杉·冷杉"
+RUS::Kostroma Oblast,birch_conifer,
+RUS::Krasnodar Krai,grassland_crop,
+RUS::Krasnoyarsk Krai,birch_conifer,"西伯利亞落葉松\n西伯利亞松·白樺"
+RUS::Kurgan Oblast,grassland_crop,
+RUS::Kursk Oblast,grassland_crop,
+RUS::Leningrad oblast,birch_conifer,
+RUS::Lipetsk Oblast,grassland_crop,
+RUS::Magadan Oblast,tundra_moss,
+RUS::Mari El,birch_conifer,
+RUS::Moscow,birch_conifer,
+RUS::Moscow Oblast,birch_conifer,"★ 白樺 (Silver Birch 成片)\n挪威雲杉·赤松"
+RUS::Murmansk Oblast,tundra_moss,"扭曲毛樺·極圈苔蘚"
+RUS::Nenets Autonomous Okrug,tundra_moss,
+RUS::Nizhny Novgorod Oblast,birch_conifer,
+RUS::North Ossetia–Alania,temperate_broadleaf,
+RUS::Novgorod Oblast,birch_conifer,
+RUS::Novosibirsk Oblast,birch_conifer,"★ 成團白樺斑塊 (Kolki)\n夾雜草原農田"
+RUS::Omsk Oblast,grassland_crop,
+RUS::Orenburg Oblast,grassland_crop,"羽茅大草原·零星白樺"
+RUS::Oryol Oblast,temperate_broadleaf,
+RUS::Penza Oblast,temperate_broadleaf,
+RUS::Perm Krai,birch_conifer,
+RUS::Primorsky Krai,temperate_broadleaf,"紅松·蒙古櫟\n水曲柳 (遠東闊葉)"
+RUS::Pskov Oblast,birch_conifer,
+RUS::Republic of Karelia,birch_conifer,"★ 歐洲赤松+白樺\n(與芬蘭高度相似)"
+RUS::Republic of Mordovia,temperate_broadleaf,
+RUS::Rostov Oblast,grassland_crop,"★ 向日葵田·鑽天楊\n防風林帶"
+RUS::Ryazan Oblast,temperate_broadleaf,
+RUS::Saint Petersburg,birch_conifer,
+RUS::Sakha Republic,birch_conifer,"★ 興安落葉松 (Larch)\n(耐-60°C 落葉針葉)"
+RUS::Sakhalin Oblast,birch_conifer,
+RUS::Samara Oblast,grassland_crop,
+RUS::Saratov Oblast,grassland_crop,
+RUS::Smolensk Oblast,birch_conifer,
+RUS::Stavropol Krai,grassland_crop,
+RUS::Sverdlovsk Oblast,birch_conifer,
+RUS::Tambov Oblast,grassland_crop,
+RUS::Tatarstan,temperate_broadleaf,"白樺·歐洲橡樹\n椴樹 (Linden)"
+RUS::Tomsk Oblast,birch_conifer,
+RUS::Tula Oblast,temperate_broadleaf,
+RUS::Tuva,grassland_crop,
+RUS::Tver Oblast,birch_conifer,
+RUS::Tyumen Oblast,birch_conifer,
+RUS::Udmurtia,birch_conifer,
+RUS::Ulyanovsk Oblast,temperate_broadleaf,
+RUS::Vladimir Oblast,birch_conifer,
+RUS::Volgograd Oblast,grassland_crop,
+RUS::Vologda Oblast,birch_conifer,
+RUS::Voronezh Oblast,grassland_crop,
+RUS::Yamalo-Nenets Autonomous Okrug,tundra_moss,"地衣·極地矮柳\n矮化落葉松(南)"
+RUS::Yaroslavl Oblast,birch_conifer,
+RUS::Zabaykalsky Krai,birch_conifer,
+USA::Alabama,temperate_broadleaf,"長葉松·火炬松\n葛藤 (Kudzu 覆蓋路邊)"
+USA::Alaska,birch_conifer,"★ 黑雲杉 (極細聖誕樹狀)\n白樺·極地苔原"
+USA::American Samoa,palm_tropical,"椰林·麵包樹"
+USA::Arizona,cactus_succulent,"★ 巨人柱仙人掌 (Saguaro)\n管風琴仙人掌·帕洛佛得樹"
+USA::Arkansas,temperate_broadleaf,"短葉松·橡櫟林"
+USA::California,mediterranean_olive,"★ 海岸紅木(北)·約書亞樹(南)\n華盛頓細高棕櫚·外來尤加利"
+USA::Colorado,birch_conifer,"★ 顫楊 (白幹秋黃 Aspen)\n恩氏雲杉·扭葉松"
+USA::Commonwealth of the Northern Mariana Islands,palm_tropical,"鳳凰木·椰林"
+USA::Connecticut,temperate_broadleaf,
+USA::Delaware,temperate_broadleaf,
+USA::District of Columbia,temperate_broadleaf,
+USA::Florida,palm_tropical,"★ 菜棕 (Sabal Palm 交叉紋幹)\n濕地松·垂絲橡+西班牙苔"
+USA::Georgia,temperate_broadleaf,"★ 火炬松+紅土\n葛藤 (Kudzu)·垂絲橡"
+USA::Guam,palm_tropical,"椰林·鐵樹 (Cycas)"
+USA::Hawaii,palm_tropical,"★ 桃金孃 (Ohia)·椰林\n猴莢樹·諾福克松"
+USA::Idaho,birch_conifer,"黃松·花旗松(北)\n三齒蒿艾草(南)"
+USA::Illinois,grassland_crop,"玉米大豆田·白橡樹"
+USA::Indiana,temperate_broadleaf,
+USA::Iowa,grassland_crop,"★ 無盡玉米大豆田\n零星橡樹防風帶"
+USA::Kansas,grassland_crop,"冬小麥·向日葵\n棉白楊 (Cottonwood)"
+USA::Kentucky,temperate_broadleaf,"肯塔基藍草·橡櫟\n白蠟樹"
+USA::Louisiana,temperate_broadleaf,"★ 落羽松沼澤 (Bald Cypress)\n垂絲橡樹+西班牙苔蘚"
+USA::Maine,birch_conifer,"香脂冷杉·紅雲杉\n紙皮樺·糖楓"
+USA::Maryland,temperate_broadleaf,
+USA::Massachusetts,temperate_broadleaf,
+USA::Michigan,temperate_broadleaf,"白松·糖楓·櫻桃園"
+USA::Minnesota,birch_conifer,"紙皮樺·紅松\n黑雲杉(北)"
+USA::Mississippi,temperate_broadleaf,"火炬松·垂絲橡樹\n玉蘭樹"
+USA::Missouri,temperate_broadleaf,"橡樹·山核桃·雪松"
+USA::Montana,birch_conifer,"黃松 (Ponderosa)·冷杉\n北部大草原"
+USA::Nebraska,grassland_crop,"玉米田·沙丘草\n棉白楊"
+USA::Nevada,grassland_crop,"★ 三齒蒿艾草 (Sagebrush)\n約書亞樹(最南端)"
+USA::New Hampshire,temperate_broadleaf,
+USA::New Jersey,temperate_broadleaf,
+USA::New Mexico,cactus_succulent,"★ 絲蘭 (Yucca)·仙人掌梨\n刺枝仙人掌 (Cholla)·松柏"
+USA::New York,temperate_broadleaf,"糖楓·紅橡樹\n東部白松"
+USA::North Carolina,temperate_broadleaf,"火炬松(東)·橡樹(西)\n葛藤覆蓋"
+USA::North Dakota,grassland_crop,"小麥·向日葵·防風楊樹"
+USA::Ohio,temperate_broadleaf,"七葉樹 (Buckeye)·橡樹\n玉米田"
+USA::Oklahoma,grassland_crop,"紅雪松灌木·短葉松\n牧草平原"
+USA::Oregon,birch_conifer,"花旗松·黃松(東)\n西部紅雪松"
+USA::Pennsylvania,temperate_broadleaf,"東部鐵杉·橡樹\n山核桃 (Hickory)"
+USA::Puerto Rico,palm_tropical,"大王椰子·鳳凰木\n號角樹 (Yagrumo)"
+USA::Rhode Island,temperate_broadleaf,
+USA::South Carolina,palm_tropical,"★ 菜棕 (Sabal Palm)\n垂絲橡樹+西班牙苔蘚"
+USA::South Dakota,grassland_crop,"草原草叢·黃松(黑山)"
+USA::Tennessee,temperate_broadleaf,"鵝掌楸·山核桃\n葛藤 (Kudzu)"
+USA::Texas,cactus_succulent,"★ 牧豆樹 (Mesquite)\n團扇仙人掌 (Prickly Pear)"
+USA::United States Virgin Islands,palm_tropical,"木麻黃·棕櫚"
+USA::Utah,grassland_crop,"矮松+杜松 (Pinyon-Juniper)\n三齒蒿艾草"
+USA::Vermont,temperate_broadleaf,"★ 糖楓 (Sugar Maple)\n紙皮樺·東部鐵杉"
+USA::Virginia,temperate_broadleaf,"鵝掌楸 (Tulip Tree)\n橡樹·火炬松"
+USA::Washington,birch_conifer,"★ 花旗松 (Douglas Fir)\n西部紅雪松·巨葉楓"
+USA::West Virginia,temperate_broadleaf,
+USA::Wisconsin,temperate_broadleaf,"糖楓·紙皮樺·白松"
+USA::Wyoming,grassland_crop,"三齒蒿艾草 (Sagebrush)\n扭葉松 (Lodgepole Pine)"
+ZAF::Eastern Cape,cactus_succulent,"★ 好望角蘆薈 (Aloe ferox)\n刺狀多肉灌叢 (Thicket)"
+ZAF::Free State,grassland_crop,"高地草叢·外來尤加利\n大片玉米向日葵"
+ZAF::Gauteng,grassland_crop,
+ZAF::KwaZulu-Natal,temperate_broadleaf,"甘蔗田·外來尤加利林\n樹狀蘆薈"
+ZAF::Limpopo,eucalyptus_acacia,"★ 猴麵包樹·馬魯拉樹\n傘狀金合歡 (Acacia)"
+ZAF::Mpumalanga,eucalyptus_acacia,
+ZAF::North West,eucalyptus_acacia,
+ZAF::Northern Cape,cactus_succulent,"★ 箭袋樹 (Quiver Tree)\n卡魯低矮多肉灌叢"
+ZAF::Western Cape,mediterranean_olive,"★ 凡波斯 (Fynbos 帝王花)\n低矮針葉灌叢·外來松/尤加利"
